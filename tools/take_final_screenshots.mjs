@@ -207,6 +207,35 @@ try {
   assert.ok(await evaluate(`document.documentElement.scrollWidth <= window.innerWidth`), 'Mi táctica: no horizontal overflow at 420px');
   await snap('10-mi-tactica-420px.png');
 
+  await send('Emulation.setDeviceMetricsOverride', {width:1360,height:920,deviceScaleFactor:1,mobile:false});
+  await evaluate(`location.hash='comparison'`);
+  await wait(`document.querySelector('.comparison-result')`, 'player comparison');
+  await set('#compare-left','10'); await set('#compare-right','11');
+  await set('#compare-ip-position','MC');await set('#compare-oop-position','MC');
+  await wait(`document.querySelector('.comparison-result')`, 'shared midfield roles');
+  await snap('12-comparar-jugadores.png');
+  await send('Emulation.setDeviceMetricsOverride', {width:420,height:920,deviceScaleFactor:1,mobile:false});
+  assert.ok(await evaluate(`document.documentElement.scrollWidth<=innerWidth`));
+  await snap('15-comparar-jugadores-420px.png');
+  await send('Emulation.setDeviceMetricsOverride', {width:1360,height:920,deviceScaleFactor:1,mobile:false});
+  await evaluate(`location.hash='scenarios'`);
+  await wait(`document.querySelector('#scenario-form')`, 'scenarios');
+  await set('#scenario-name','Mi once','input');
+  await evaluate(`document.querySelector('#scenario-form').requestSubmit()`);
+  await wait(`document.querySelectorAll('.scenario-card').length===1`, 'current scenario saved');
+  await set('#scenario-name','Alternativa','input');await set('#scenario-kind','proposal');
+  await evaluate(`document.querySelector('#scenario-form').requestSubmit()`);
+  await wait(`document.querySelectorAll('.scenario-card').length===2`, 'proposal scenario saved');
+  await snap('13-escenarios-guardados.png');
+  await fetch(url+'/__test/change',{method:'POST',headers:{'Content-Type':'application/json','X-FM-App':'1'},body:JSON.stringify({id:'growth-screenshot',date:'2026-11-24',passing_delta:1})});
+  await wait(`fetch('/api/planning').then(r=>r.json()).then(p=>p.history.some(h=>h.dataset_id==='growth-screenshot'))`, 'second observation');
+  await evaluate(`location.hash='history'`);
+  await wait(`document.querySelector('#history-player')`, 'evolution');
+  await snap('14-evolucion-jugadores.png');
+  await send('Emulation.setDeviceMetricsOverride', {width:420,height:920,deviceScaleFactor:1,mobile:false});
+  assert.ok(await evaluate(`document.documentElement.scrollWidth<=innerWidth`));
+  await snap('16-evolucion-420px.png');
+
   console.log('ALL SCREENSHOTS CAPTURED SUCCESSFULLY');
 } finally {
   socket?.close();

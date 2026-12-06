@@ -6,11 +6,12 @@ from fm_app.fm26 import ROLES, CATALOG, LOCALE, TI, PI, PLAYER_MENU, SCREENSHOT_
 from fm_app.contracts import clean_player, get_transfer_window_status
 from pathlib import Path
 from fm_app.current_tactic import POSITIONS, refresh_stored_tactics
+from fm_app.data_quality import contract_report, scouting_report
 
 LIVERPOOL_REF = json.loads((Path(__file__).parent / 'data/liverpool_reference.json').read_text(encoding='utf-8'))
 
 
-def load_dataset(folder):
+def load_dataset(folder, storage=None):
     report=json.loads((folder/'validation.json').read_text(encoding='utf-8'))
     if not isinstance(report, dict) or not isinstance(report.get('club'), dict) or not isinstance(report.get('managed_clubs'), list):
         raise ValueError('Informe de extracción inválido.')
@@ -56,82 +57,12 @@ def load_dataset(folder):
     if len({p['uid'] for p in players + loans}) != len(players + loans):
         raise ValueError('Identificadores de jugadores duplicados.')
 
-    game_date_str = report.get('game_date')
-    contract_alerts = []
-    if game_date_str:
-        from datetime import datetime
-        try:
-            g_dt = datetime.fromisoformat(game_date_str)
-            for p in players:
-                c = p.get('contract') or {}
-                c_end = c.get('end')
-                if c_end:
-                    e_dt = datetime.fromisoformat(c_end)
-                    days_left = (e_dt - g_dt).days
-                    months_left = max(0, round(days_left / 30.4))
-                    urgency = 'danger' if months_left <= 10 else ('warning' if months_left <= 22 else 'info')
-                    badge = '🔴 Vence en < 10 meses' if months_left <= 10 else ('🟡 Vence en 1-2 años' if months_left <= 22 else '🟢 En término')
-                    action = 'Renovar urgente o vender: entra a los últimos meses y puede firmar libre.' if months_left <= 10 else ('Iniciar negociaciones para blindar su valor.' if months_left <= 22 else 'Situación contractual estable.')
-                    if c.get('has_extension_option'):
-                        action += ' (El club tiene opción de extensión unilateral por 1 año más).'
-                    contract_alerts.append({
-                        'player_uid': p['uid'],
-                        'player_name': p['name'],
-                        'team_slot': p.get('team_slot'),
-                        'wage': c.get('wage'),
-                        'contract_end': c_end,
-                        'months_remaining': months_left,
-                        'days_remaining': days_left,
-                        'has_extension_option': c.get('has_extension_option', False),
-                        'urgency': urgency,
-                        'badge': badge,
-                        'action': action,
-                        'transfer_value': p.get('transfer_value')
-                    })
-            contract_alerts.sort(key=lambda x: (x['days_remaining'], -(x['transfer_value'] or 0)))
-        except Exception:
-            contract_alerts = []
-
-    scouting_file = folder / 'scouting.json'
-    shared_scouting = folder.parent.parent / 'scouting_cache.json'
-    if not scouting_file.exists():
-        import shutil
-        if shared_scouting.exists():
-            try:
-                shutil.copy2(shared_scouting, scouting_file)
-            except Exception:
-                pass
-        else:
-            for other_imp in folder.parent.glob('*/output/scouting.json'):
-                if other_imp.exists():
-                    try:
-                        shutil.copy2(other_imp, scouting_file)
-                        shutil.copy2(other_imp, shared_scouting)
-                        break
-                    except Exception:
-                        pass
-    scouting = json.loads(scouting_file.read_text(encoding='utf-8')) if scouting_file.exists() else (
-        json.loads(shared_scouting.read_text(encoding='utf-8')) if shared_scouting.exists() else []
-    )
-
-    # Filter scouting to match squad gender (male squads exclude female players)
-    club_uid = report.get('club', {}).get('uid', 0)
-    is_male_club = (club_uid < 2000000000)
-    if is_male_club and scouting:
-        FEMALE_ONLY_CLUBS = {
-            'OL Lyonnes', 'London City Lionesses', 'KC Current', 'Washington Spirit',
-            'Gotham FC', 'Chicago Stars FC', 'Angel City FC', 'Denver Summit FC',
-            'Orlando Pride', 'San Diego Wave FC', 'Seattle Reign FC', 'Bay FC'
-        }
-        scouting = [
-            p for p in scouting
-            if p.get('gender') != 'F'
-            and (p.get('club_uid') is None or p.get('club_uid') < 2000000000)
-            and p.get('club_name') not in FEMALE_ONLY_CLUBS
-        ]
+    contract_alerts, contract_coverage = contract_report(players, report.get('game_date'))
+    scouting, scouting_source = scouting_report(folder, career_id, report, storage)
 
     return {'id':report['save_sha256'][:16], 'career_id':career_id, 'club':report['club']['name'],
-            'contract_alerts': contract_alerts, 'scouting': scouting,
+            'contract_alerts': contract_alerts, 'contract_coverage': contract_coverage,
+            'scouting': scouting, 'scouting_source': scouting_source,
             'manager':manager.get('manager_name'), 'source':source,'default_primary_slot':slots[0],
             'date':report['game_date'],'build':report['build'], 'players':players,'loans':loans,
             'slots':slots, 'slot_labels':slot_labels,

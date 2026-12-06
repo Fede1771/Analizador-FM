@@ -15,6 +15,8 @@ from fm_app.contracts import ACTIVE_STATES, MAX_SAVE, cache_key
 from fm_app.dataset import load_dataset
 from fm_app.fm26 import ENGINE_VERSION
 from fm_app.storage import ROOT, STORAGE, ImportStorage, atomic_json, read_json
+from fm_app.planning import PlanningStore
+from fm_app.data_quality import scouting_fingerprint
 
 logger = logging.getLogger(__name__)
 
@@ -26,6 +28,7 @@ class AppState:
         self.jobs, self.cache = OrderedDict(), OrderedDict()
         self.store = ImportStorage(storage)
         self.storage = self.store.root
+        self.planning = PlanningStore(self.storage)
         self.dataset, self.restore_error = None, None
         self.closing = threading.Event()
         self.process = None
@@ -36,11 +39,12 @@ class AppState:
             folder = self.store.current()
             if folder is None:
                 return
-            data = load_dataset(folder/'output')
+            data = load_dataset(folder/'output', storage=self.storage)
             bundle = read_json(folder/'output/analysis_bundle.json', {})
             if not isinstance(bundle, dict):
                 bundle = {}
-            styles = bundle.get('styles', {}) if bundle.get('engine_version') == ENGINE_VERSION and bundle.get('dataset_id') == data['id'] else {}
+            fingerprint = scouting_fingerprint(data)
+            styles = bundle.get('styles', {}) if bundle.get('engine_version') == ENGINE_VERSION and bundle.get('dataset_id') == data['id'] and bundle.get('scouting_fingerprint') == fingerprint else {}
             if not isinstance(styles, dict):
                 styles = {}
             rebuilt = False
@@ -59,10 +63,11 @@ class AppState:
                 self.cache[cache_key(data['id'], style, data['default_primary_slot'])] = result
             if rebuilt or bundle.get('engine_version') != ENGINE_VERSION or bundle.get('dataset_id') != data['id']:
                 try:
-                    atomic_json(folder/'output/analysis_bundle.json', {'engine_version': ENGINE_VERSION, 'dataset_id': data['id'], 'styles': styles_to_save})
+                    atomic_json(folder/'output/analysis_bundle.json', {'engine_version': ENGINE_VERSION, 'dataset_id': data['id'], 'scouting_fingerprint': fingerprint, 'styles': styles_to_save})
                 except Exception:
                     logger.warning('No se pudo persistir el bundle reconstruido en _restore()', exc_info=True)
             self.dataset = data
+            self.record_history(data)
         except (ValueError, KeyError, TypeError, OSError) as error:
             self.cache.clear()
             self.restore_error = f'No se pudo restaurar la última partida: {error}. Podés cargarla nuevamente.'
@@ -70,6 +75,13 @@ class AppState:
     def busy(self):
         with self.lock:
             return any(j['status'] in ACTIVE_STATES for j in self.jobs.values())
+
+    def record_history(self, data):
+        try:
+            with self.lock:
+                self.planning.record(data)
+        except (OSError, ValueError, TypeError, KeyError):
+            logger.exception('No se pudo guardar la observación de evolución')
 
     def reserve(self, status, message):
         with self.lock:
@@ -198,7 +210,7 @@ class AppState:
             self._extract(source, folder)
             if self.closing.is_set():
                 raise InterruptedError('Importación cancelada al cerrar.')
-            data = load_dataset(folder/'output')
+            data = load_dataset(folder/'output', storage=self.storage)
             styles = {}
             for index, style in enumerate(STYLES):
                 if self.closing.is_set():
@@ -208,7 +220,7 @@ class AppState:
             metadata = read_json(folder/'import.json', {})
             metadata['completed_at'] = datetime.now(timezone.utc).isoformat()
             atomic_json(folder/'import.json', metadata)
-            atomic_json(folder/'output/analysis_bundle.json', {'engine_version': ENGINE_VERSION, 'dataset_id': data['id'], 'styles': styles})
+            atomic_json(folder/'output/analysis_bundle.json', {'engine_version': ENGINE_VERSION, 'dataset_id': data['id'], 'scouting_fingerprint': scouting_fingerprint(data), 'styles': styles})
             with self.lock:
                 if self.closing.is_set():
                     raise InterruptedError('Importación cancelada al cerrar.')
@@ -217,6 +229,7 @@ class AppState:
                 self.cache.clear()
                 self.cache.update({cache_key(data['id'], style, data['default_primary_slot']): result for style, result in styles.items()})
                 self.progress(job_id, 'done', f"Análisis listo: {data['club']}.", 100)
+                self.record_history(data)
             try:
                 self.store.prune(protected=[job_id])
             except Exception:

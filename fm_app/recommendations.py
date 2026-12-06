@@ -122,14 +122,6 @@ def choose(player,phase,position,style,kind=None):
         ids = [r for r in ids if not ('wide_centre_back' in r or 'overlapping_centre_back' in r)]
     if position == 'DM' and kind not in ('dm_dual', 'dm_pair', 'box_to_box', 'wide_covering'):
         ids = [r for r in ids if not ('box_to_box' in r or r.startswith('pressing_') or r.startswith('wide_covering_'))]
-    if position == 'DC' and kind not in ('wcb', 'wide_cb'):
-        ids = [r for r in ids if not ('wide_centre_back' in r or 'overlapping_centre_back' in r)]
-    if position == 'DM' and kind not in ('dm_dual', 'dm_pair', 'box_to_box', 'wide_covering'):
-        ids = [r for r in ids if not ('box_to_box' in r or r.startswith('pressing_') or r.startswith('wide_covering_'))]
-    if position == 'DC' and kind not in ('wcb', 'wide_cb'):
-        ids = [r for r in ids if not ('wide_centre_back' in r or 'overlapping_centre_back' in r)]
-    if position == 'DM' and kind not in ('dm_dual', 'dm_pair', 'box_to_box', 'wide_covering'):
-        ids = [r for r in ids if not ('box_to_box' in r or r.startswith('pressing_') or r.startswith('wide_covering_'))]
     if phase=='ip' and kind=='cb':
 
         ids=[r for r in ids if r!='ball_playing_centre_back_ip']
@@ -1049,7 +1041,7 @@ def evaluate_squad_overcrowding(lineup, seniors, profiles, form=None, byid=None)
             plist,
             key=lambda x: (
                 1 if x['uid'] in starter_uids else 0,
-                profiles.get(x['uid'], {}).get('score', 0)
+                profiles.get(x['uid'], {}).get('score') if profiles.get(x['uid'], {}).get('score') is not None else -1
             ),
             reverse=True
         )
@@ -1061,23 +1053,29 @@ def evaluate_squad_overcrowding(lineup, seniors, profiles, form=None, byid=None)
         candidates = []
         for rank_offset, sp in enumerate(surplus):
             overall_rank = active_slots + rank_offset + 1
-            age = sp.get('age') or 25
+            age = sp.get('age')
             c = sp.get('contract') or {}
             wage = c.get('wage')
             wage_fmt = f"€{wage:,.0f}/sem".replace(',', '.') if wage else None
-            score_val = profiles.get(sp['uid'], {}).get('score') or 70.0
+            score_val = profiles.get(sp['uid'], {}).get('score')
+            score_text = f'{score_val:.1f}/100' if score_val is not None else 'encaje no disponible'
 
-            if age <= 22:
+            if age is None or score_val is None:
+                action = 'review'
+                action_label = 'Completar datos'
+                badge_class = 'badge-info'
+                reason = f'Figura entre las opciones excedentes en {pos_label}, pero faltan edad o encaje. Confirmá los datos antes de decidir una cesión o venta.'
+            elif age <= 22:
                 action = 'loan'
                 action_label = 'Mandar a préstamo'
                 badge_class = 'badge-loan'
-                reason = f"Con {age} años, es la {overall_rank}ª opción en {pos_label} ({score_val:.1f}/100). Conviene gestionar una cesión con minutos garantizados para potenciar su desarrollo sin frenar su progresión."
+                reason = f"Con {age} años, es la {overall_rank}ª opción en {pos_label} ({score_text}). Conviene gestionar una cesión con minutos garantizados para potenciar su desarrollo sin frenar su progresión."
             else:
                 action = 'sell'
                 action_label = 'Evaluar venta'
                 badge_class = 'badge-sell'
                 wage_clause = f" con un salario de {wage_fmt}" if wage_fmt else ""
-                reason = f"Con {age} años{wage_clause}, queda relegado como {overall_rank}ª opción en {pos_label} ({score_val:.1f}/100). Conviene considerar una transferencia para capitalizar su valor de mercado y optimizar la masa salarial."
+                reason = f"Con {age} años{wage_clause}, queda relegado como {overall_rank}ª opción en {pos_label} ({score_text}). Conviene considerar una transferencia para capitalizar su valor de mercado y optimizar la masa salarial."
 
             candidate_info = {
                 'uid': sp['uid'],

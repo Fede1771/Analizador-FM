@@ -1,0 +1,242 @@
+/* FM26 Reconstruction Styles */
+.role-behaviors-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+.behavior-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  background: rgba(56, 189, 248, 0.12);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 4px;
+  padding: 2px 6px;
+  line-height: 1.3;
+}
+.subpos-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  border-radius: 4px;
+  padding: 2px 6px;
+  margin-top: 4px;
+}
+.role-abbrev-tag {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.inst-badge-lock {
+  display: inline-block;
+  font-size: 0.68rem;
+  color: #f87171;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  border-radius: 3px;
+  padding: 1px 4px;
+  margin-left: 4px;
+}
+.inst-badge-edit {
+  display: inline-block;
+  font-size: 0.68rem;
+  color: #34d399;
+  background: rgba(52, 211, 153, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.25);
+  border-radius: 3px;
+  padding: 1px 4px;
+  margin-left: 4px;
+}
+.inst-badge-unverified {
+  display: inline-block;
+  font-size: 0.68rem;
+  color: #94a3b8;
+  background: rgba(148, 163, 184, 0.1);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 3px;
+  padding: 1px 4px;
+  margin-left: 4px;
+}
+.inst-badge-masked {
+  display: inline-block;
+  font-size: 0.68rem;
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+  border-radius: 3px;
+  padding: 1px 4px;
+  margin-left: 4px;
+}
+.inst-badge-origin {
+  display: inline-block;
+  font-size: 0.68rem;
+  border-radius: 3px;
+  padding: 1px 5px;
+  margin-left: 4px;
+  font-weight: 600;
+}
+.inst-badge-origin.origin-save {
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+.inst-badge-origin.origin-manual {
+  color: #a7f3d0;
+  background: rgba(52, 211, 153, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+}
+.inst-badge-origin.origin-role {
+  color: #c4b5fd;
+  background: rgba(167, 139, 250, 0.14);
+  border: 1px solid rgba(167, 139, 250, 0.3);
+}
+.inst-badge-origin.origin-rec {
+  color: #fde68a;
+  background: rgba(251, 191, 36, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+}
+.inst-badge-origin.origin-empty {
+  color: #94a3b8;
+  background: rgba(148, 163, 184, 0.08);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  font-weight: 500;
+}
+.marking-sub-input {
+  margin-top: 6px;
+  padding: 6px 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border-left: 3px solid #38bdf8;
+  border-radius: 0 4px 4px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+}
+.marking-sub-input input, .marking-sub-input select {
+  font-size: 0.82rem;
+  padding: 4px 8px;
+}
+.scope-toggle-label {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.scope-toggle-label select {
+  font-size: 0.82rem;
+  padding: 3px 6px;
+}
+.team-view-card {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  padding: 10px 14px;
+  margin-bottom: 8px;
+}
+.team-view-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.team-view-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+.team-view-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.team-view-item {
+  font-size: 0.75rem;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 4px;
+  padding: 3px 8px;
+  color: #cbd5e1;
+}
+.team-view-item strong {
+  color: #f1f5f9;
+}
+
+
+/* Touchline Current View Grid & Responsive Layout */
+.current-main-grid {
+  display: grid;
+  grid-template-columns: minmax(320px, 1.15fr) minmax(300px, 0.85fr);
+  gap: 16px;
+  align-items: start;
+  margin-bottom: 20px;
+}
+
+.current-pitch-panel,
+.current-priorities-panel {
+  margin-bottom: 0;
+}
+
+.current-pitch-panel .split {
+  margin-bottom: 12px;
+}
+
+.current-pitch-panel .pitch {
+  margin: 0 auto;
+}
+
+.current-summary-panel {
+  margin-bottom: 16px;
+}
+
+.current-details-panel {
+  margin-bottom: 16px;
+}
+
+/* Compact headers and controls on narrow viewports */
+@media (max-width: 960px) {
+  .current-main-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .main-shell {
+    padding: 12px 10px;
+  }
+  .page-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .page-heading .actions {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .topbar .actions {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .executive-dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+  .table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+

@@ -106,6 +106,20 @@ class ImportTests(unittest.TestCase):
             state=AppState(root);self.addCleanup(state.close)
             self.assertNotIn('outdated',state.cache[cache_key('a'*16,'possession',0)])
 
+    def test_scouting_changes_invalidate_bundle_after_restart(self):
+        from fm_app.analysis import analyze
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp)/'imports';output=root/('c'*32)/'output';write_snapshot(output)
+            root.joinpath('current.json').write_text(json.dumps({'folder':'c'*32}))
+            state=AppState(root);state.close()
+            rows=json.loads((output/'scouting.json').read_text(encoding='utf-8'))
+            rows[0]['score']=91
+            (output/'scouting.json').write_text(json.dumps(rows),encoding='utf-8')
+            with patch('fm_app.jobs.analyze',wraps=analyze) as recalculate:
+                restored=AppState(root);self.addCleanup(restored.close)
+            self.assertEqual(recalculate.call_count,4)
+            self.assertEqual(restored.dataset['scouting'][0]['score'],91)
+
     def test_corrupt_snapshot_keeps_loading_available(self):
         with TemporaryDirectory() as tmp:
             root=Path(tmp);(root/'current.json').write_text('{broken')

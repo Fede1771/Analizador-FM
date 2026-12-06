@@ -16,6 +16,8 @@ try {
 } catch (_) {}
 
 import {api, upload, RequestGate} from './api.js';
+import {comparisonView,scenariosView,historyView} from './planning-view.js';
+import {planningController} from './planning.js';
 import {currentView, freshDraft, storedDraft, reconcileCurrentDraft, isDraftComplete} from './current-view.js';
 import {reconcile, preferenceKey, contextKey} from './session.js';
 import {esc, date} from './format.js';
@@ -28,6 +30,7 @@ const state = {data:null, analysis:null, simulation:null, byId:new Map(), prefs:
   currentDraft:null, currentResult:null, currentBusy:false, currentError:'', currentVersion:0, promptDraft:'', overrideDraft:{}, contractsFilter:{urgency:'all',query:''}, scoutingFilter:{position:'all',query:'',sort:'score'}, filters:{query:'',group:'all',order:'score'}, job:null, sync:null};
 let trackedJob=null, loadVersion=0, saveQueue=Promise.resolve(), stopped=false;
 const handledJobs=new Set();
+const planning=planningController({state,render,toast,showDialog,refresh,saveCurrentDraft,loadDataset});
 
 function toast(message, error=false) {
   const el=$('#toast');
@@ -74,7 +77,7 @@ function render({focusHeading=false}={}) {
     const active = key===state.view ? 'aria-current="page"' : '';
     return `<a href="#${key}" ${active} title="${label}"><span class="nav-icon" aria-hidden="true">${icon}</span><span class="nav-label">${label}</span></a>`;
   };
-  $('#nav').innerHTML=[['Juego',['overview','current','tactics']],['Plantel',['squad','academy','loans']],['Gestión',['contracts','scouting']],['Ayuda',['method']]].map(([label,keys])=>`<div class="nav-group"><p class="workspace-label">${label}</p>${keys.map(navLink).join('')}</div>`).join('');
+  $('#nav').innerHTML=[['Juego',['overview','current','tactics','scenarios']],['Plantel',['squad','academy','loans','comparison','history']],['Gestión',['contracts','scouting']],['Ayuda',['method']]].map(([label,keys])=>`<div class="nav-group"><p class="workspace-label">${label}</p>${keys.map(navLink).join('')}</div>`).join('');
   if(navFocus&&document.body.classList.contains('menu-open'))[...$('#nav').querySelectorAll('a')].find(a=>a.getAttribute('href')===navFocus)?.focus();
   $('#source-label').textContent=state.data?`${state.data.source.filename} · ${date(state.data.date)}`:'Análisis local · Football Manager 26';
   $('#groups-button').hidden=!state.data;
@@ -87,8 +90,21 @@ function render({focusHeading=false}={}) {
   else if(state.view==='contracts') html=contractsView(state);
   else if(state.view==='scouting') html=scoutingView(state);
   else if(state.view==='method') html=methodology(state);
+  else if(state.view==='comparison') html=comparisonView(state);
+  else if(state.view==='scenarios') html=scenariosView(state);
+  else if(state.view==='history') html=historyView(state);
   else html=roster(state,state.view);
   content.innerHTML=html;
+  if(state.data&&state.error&&state.view!=='tactics') {
+    const notice=document.createElement('div');notice.className='notice warning';notice.setAttribute('role','alert');
+    notice.innerHTML=`${esc(state.error)} <button class="text-button" data-action="retry">Reintentar análisis</button>`;
+    content.prepend(notice);
+  }
+  if(state.data&&['current','tactics'].includes(state.view)) {
+    const toolbar=document.createElement('div');toolbar.className='planning-shortcuts';
+    toolbar.innerHTML=`<button class="text-button" data-view="scenarios">Escenarios guardados</button><button class="text-button" data-view="comparison">Comparar jugadores</button>${state.scenarioUndo?'<button class="text-button" data-action="undo-scenario">Volver a la configuración anterior</button>':''}`;
+    content.querySelector('.page-heading')?.after(toolbar);
+  }
   content.setAttribute('aria-busy',String(state.busy));
   if(state.data?.warnings.length) {
     const warning=document.createElement('details'); warning.className='notice warning';
@@ -144,8 +160,13 @@ async function loadDataset(provided) {
   gate.invalidate();
   const data=provided===undefined?await api('/api/data'):provided;
   if(version!==loadVersion) return;
-  if(!data) {state.data=null;state.analysis=null;state.simulation=null;render();return;}
+  if(!data) {state.data=null;state.analysis=null;state.simulation=null;state.planning=null;state.scenarioUndo=null;state.comparison=null;state.comparisonResult=null;render();return;}
   const sameCareer=state.data?.career_id===data.career_id;
+  state.comparisonResult=null;state.comparisonBusy=false;state.comparisonError='';state.scenarioResults=null;state.scenariosBusy=false;
+  if(!sameCareer) {
+    state.planning=null;state.planningError='';state.comparison=null;state.historySelection=null;state.scenarioSelection=null;state.scenarioUndo=null;state.loadedScenario=null;
+    try {const undo=JSON.parse(localStorage.getItem('touchline:scenario-undo:'+data.career_id)||'null');if(undo?.career_id===data.career_id)state.scenarioUndo=undo;}catch{}
+  }
   let saved=sameCareer?state.prefs:null;
   if(!saved) {
     try {saved=await api('/api/preferences');} catch {}
@@ -169,7 +190,8 @@ async function loadDataset(provided) {
   } else {
     state.currentDraft.confirmed=false;
   }
-  await refresh();
+  await Promise.all([refresh(),planning.load(data)]);
+  if(version===loadVersion&&state.view==='comparison')planning.enterComparison();
 }
 
 async function poll() {
@@ -230,6 +252,7 @@ function navigate(view) {
     auditCurrent();
   }
   render({focusHeading:true});
+  if(state.view==='comparison'&&state.data)planning.enterComparison();
 }
 
 function closeMenu({focusButton=false}={}) {
@@ -264,6 +287,10 @@ async function auditCurrent() {
 }
 
 async function action(name, button) {
+  if(await planning.action(name,button))return;
+  if(name==='edit-current-slot') {
+    $('#dialog').close();$('#current-editor-accordion').open=true;const input=$('#current-player-'+button.dataset.index);input?.scrollIntoView({block:'center'});input?.focus({preventScroll:true});return;
+  }
   if(name==='companion')return showDialog(companionView(state));
   if(name==='popout-companion') {
     window.open('/?companion=1#'+(state.view==='current'?'current':'tactics'),'TouchlineCompanion','width=460,height=720,menubar=no,toolbar=no,location=no,status=no,resizable=yes');
@@ -402,6 +429,7 @@ document.addEventListener('input',event=>{
 document.addEventListener('change',event=>{
   const input=event.target;
   Promise.resolve().then(async()=>{
+    if(planning.change(input))return;
     if(input.dataset.current) {
       const draft=state.currentDraft, field=input.dataset.current;
       if(field==='confirmed'){draft.confirmed=input.checked;return;}
@@ -488,6 +516,7 @@ document.addEventListener('change',event=>{
 });
 
 document.addEventListener('submit',event=>{
+  if(['scenario-form','scenario-rename-form'].includes(event.target.id)){event.preventDefault();planning.submit(event.target).catch(error=>toast(error.message,true));return;}
   if(!['groups-form','sync-form','retention-form'].includes(event.target.id))return;
   event.preventDefault();const form=event.target,fd=new FormData(form);
   Promise.resolve().then(async()=>{

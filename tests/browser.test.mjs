@@ -52,7 +52,10 @@ try {
       const entry=value.params.entry;
       const expectedValidation = entry.text.includes('400') &&
         (entry.url?.includes('/api/simulate') || (expectingLegacyConflict && entry.url?.includes('/api/analyze')));
-      if(!expectedValidation)errors.push(entry.text);
+      // Save-change fixtures can replace the server snapshot before the client
+      // observes it. A handled 409 on these endpoints is the stale-write guard.
+      const expectedSnapshotConflict = entry.text.includes('409') && /\/api\/(current-tactic|planning|preferences)$/.test(entry.url || '');
+      if(!expectedValidation&&!expectedSnapshotConflict)errors.push(`${entry.text} [${entry.url||''}]`);
     }
   });
   function send(method,params={}){return new Promise((resolve,reject)=>{const id=++sequence;pending.set(id,{resolve,reject});socket.send(JSON.stringify({id,method,params}));});}
@@ -207,7 +210,7 @@ try {
   await check('preferences survive a new save',async()=>{await change({id:'save-next'});await wait(`document.querySelector('#source-label') && !document.querySelector('#activity').hidden`,'dataset refresh');await wait(`document.querySelector('#activity').hidden`,'refresh finished');await navigate('tactics');await ready();assert.equal(await evaluate(`document.querySelector('#formation-select').value`),'352');assert.equal(await evaluate(`document.querySelector('#style-select').value`),'press');});
   await check('sidebar icons and collapsible menu toggle', async () => {
     const navSvgCount = await evaluate(`document.querySelectorAll('#nav a .nav-icon svg').length`);
-    assert.equal(navSvgCount, 9);
+    assert.equal(navSvgCount, 12);
     assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#nav .workspace-label')).map(e=>e.textContent)`),['Juego','Plantel','Gestión','Ayuda']);
     assert.equal(await evaluate(`document.querySelector('#nav a[href="#insights"]')`),null);
     const toggle = await evaluate(`document.querySelector('#sidebar-toggle') !== null`);
@@ -330,6 +333,84 @@ try {
     await evaluate(`document.querySelector('#phase-oop').click()`);
     assert.equal(await evaluate(`document.querySelectorAll('.zone-cell').length`),25);
     assert.notEqual(await evaluate(`document.querySelector('.zone-grid').textContent`),before);
+  });
+  await check('unknown contracts are visible and never called stable',async()=>{
+    await navigate('contracts');
+    assert.ok(await evaluate(`document.querySelector('#content').textContent.includes('26 sin datos verificables')`));
+    await evaluate(`document.querySelector('[data-contract-filter="unknown"]').click()`);
+    assert.equal(await evaluate(`document.querySelectorAll('tbody tr').length`),26);
+    await navigate('overview');
+    assert.ok(await evaluate(`document.querySelector('.exec-card-contracts').textContent.includes('Datos incompletos')`));
+  });
+  await check('player comparison recalculates a shared role and both phases',async()=>{
+    await navigate('comparison');
+    await wait(`document.querySelector('.comparison-result')`,'comparison result');
+    await set('#compare-left','1');await set('#compare-right','2');
+    await wait(`document.querySelector('.comparison-result')?.textContent.includes('Jugador 2')`,'right player compared');
+    assert.ok(await evaluate(`document.querySelector('.comparison-result').textContent.includes('+5,0')`));
+    await set('#compare-ip-position','MC');
+    await wait(`document.querySelector('.comparison-result')`,'new position comparison');
+    assert.ok(await evaluate(`document.querySelector('#compare-ip-role').value.endsWith('_ip')`));
+    await set('#compare-oop-position','MC');
+    await wait(`document.querySelector('.comparison-result')`,'defensive position comparison');
+    assert.ok(await evaluate(`document.querySelector('#compare-oop-role').value.endsWith('_oop')`));
+    for(const width of [1360,760,420]) {
+      await send('Emulation.setDeviceMetricsOverride',{width,height:920,deviceScaleFactor:1,mobile:false});
+      await evaluate(`new Promise(r=>requestAnimationFrame(r))`);
+      assert.ok(await evaluate(`document.documentElement.scrollWidth<=innerWidth`));
+      const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(folder,`comparison-${width}.png`),Buffer.from(shot.data,'base64'));
+    }
+    await send('Emulation.setDeviceMetricsOverride',{width:1360,height:1000,deviceScaleFactor:1,mobile:false});
+  });
+  await check('scenarios persist, compare, reload and restore the previous configuration',async()=>{
+    await navigate('current');
+    await evaluate(`document.querySelector('[data-action="load-stored-current"]').click()`);
+    await wait(`document.querySelector('#current-result')`,'complete saved tactic');
+    await navigate('scenarios');
+    await set('#scenario-name','Once guardado','input');
+    await evaluate(`document.querySelector('#scenario-form').requestSubmit()`);
+    await wait(`document.querySelectorAll('.scenario-card').length===1`,'first scenario');
+    await set('#scenario-name','Alternativa','input');await set('#scenario-kind','proposal');
+    await evaluate(`document.querySelector('#scenario-form').requestSubmit()`);
+    await wait(`document.querySelectorAll('.scenario-card').length===2`,'second scenario');
+    await evaluate(`document.querySelector('[data-action="compare-scenarios"]').click()`);
+    await wait(`document.querySelector('caption')?.textContent.includes('Resultados recalculados')`,'scenario comparison');
+    assert.ok(await evaluate(`!document.querySelector('#content').textContent.includes('Once incompleto')`));
+    await reload();await wait(`document.querySelectorAll('.scenario-card').length===2`,'scenarios restored after reload');
+    await evaluate(`document.querySelector('[data-action="load-scenario"]').click()`);
+    await wait(`location.hash==='#current' && document.querySelector('#current-result')`,'scenario loaded and audited');
+    assert.ok(await evaluate(`document.querySelector('[data-action="undo-scenario"]')`));
+    await evaluate(`document.querySelector('[data-action="undo-scenario"]').click()`);
+    await wait(`!document.querySelector('[data-action="undo-scenario"]')`,'previous configuration restored');
+    await navigate('scenarios');
+    await evaluate(`document.querySelector('[data-action="rename-scenario"]').click()`);
+    await set('#scenario-rename-form input[name="name"]','Mi once','input');
+    await evaluate(`document.querySelector('#scenario-rename-form').requestSubmit()`);
+    await wait(`!document.querySelector('#dialog').open && document.querySelector('.scenario-card h2')?.textContent==='Mi once'`,'scenario renamed');
+    const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(folder,'scenarios-desktop.png'),Buffer.from(shot.data,'base64'));
+  });
+  await check('history records attribute changes without comparing old scores',async()=>{
+    await change({id:'history-growth',date:'2026-11-24',passing_delta:1});
+    await wait(`fetch('/api/planning').then(r=>r.json()).then(p=>p.history.some(h=>h.dataset_id==='history-growth'))`,'growth observation recorded');
+    await navigate('history');await set('#history-player','1');
+    await set('#history-to','history-growth');
+    assert.ok(await evaluate(`document.querySelector('[data-attribute="passing"]').textContent.includes('+1,0')`));
+    assert.equal(await evaluate(`document.querySelectorAll('.history-chart svg').length`),1);
+    for(const width of [1360,420]) {
+      await send('Emulation.setDeviceMetricsOverride',{width,height:920,deviceScaleFactor:1,mobile:false});
+      await evaluate(`new Promise(r=>requestAnimationFrame(r))`);
+      assert.ok(await evaluate(`document.documentElement.scrollWidth<=innerWidth`));
+      const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(folder,`history-${width}.png`),Buffer.from(shot.data,'base64'));
+    }
+    await send('Emulation.setDeviceMetricsOverride',{width:1360,height:1000,deviceScaleFactor:1,mobile:false});
+  });
+  await check('planning and scenarios are isolated between careers',async()=>{
+    await change({id:'other-career-save',career_id:'another-career'});
+    await wait(`fetch('/api/planning').then(r=>r.json()).then(p=>p.career_id==='another-career' && p.history.length===1)`,'other career loaded');
+    await navigate('scenarios');assert.equal(await evaluate(`document.querySelectorAll('.scenario-card').length`),0);
+    await change({id:'original-career-return'});
+    await wait(`document.querySelectorAll('.scenario-card').length===2`,'original career scenarios restored');
+    await navigate('history');
   });
   await check('insufficient squad stops without retry loop' ,async()=>{await change({id:'short-save',short:true});await wait(`document.querySelector('[role="alert"]')?.textContent.includes('suficientes')`,'insufficient squad');const before=await (await fetch(url+'/__test/counts')).json();await sleep(5500);const after=await (await fetch(url+'/__test/counts')).json();assert.equal(after['/api/simulate'],before['/api/simulate']);});
   await check('welcome and synchronization settings',async()=>{await change({empty:true});await send('Page.reload');await wait(`document.querySelector('.upload-drop')`,'welcome');await evaluate(`document.querySelector('#sync-button').click()`);await wait(`document.querySelector('#sync-form')`,'sync dialog');assert.ok(await evaluate(`document.querySelector('#retention-form')`));await evaluate(`document.querySelector('#dialog-close').click()`);});

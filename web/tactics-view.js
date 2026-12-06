@@ -51,7 +51,7 @@ export function pitch(tactic, phase, byId) {
       const p=byId.get(l.uid), role=l[key];
       const alertSev = adviceMap.get(l.uid);
       const dot = alertSev ? `<span class="pitch-alert-dot dot-${esc(alertSev)}" title="Ajuste táctico"></span>` : '';
-      return `<button class="pitch-player ${role.position === 'GK' ? 'keeper' : ''}" data-player="${p.uid}" style="left:${l[phase][0]}%;top:${l[phase][1]}%" aria-label="${esc(p.name)}, ${esc(role.name)}, encaje ${number(role.score)}">${dot}<span class="shirt" aria-hidden="true">${index+1}</span><span class="player-plate"><strong>${esc(p.name.split(' ').slice(-1)[0])}</strong><small><span>${esc(role.role_abbrev)}</span><b>${number(role.score,0)}</b></small></span></button>`;
+      return `<button class="pitch-player ${role.position === 'GK' ? 'keeper' : ''}" data-player="${p.uid}" title="${esc(p.name)} · ${esc(role.name)}" style="left:${l[phase][0]}%;top:${l[phase][1]}%" aria-label="${esc(p.name)}, ${esc(role.name)}, encaje ${number(role.score)}">${dot}<span class="shirt" aria-hidden="true">${index+1}</span><span class="player-plate"><strong>${esc(p.name.split(' ').slice(-2).join(' '))}</strong><small><span>${esc(role.role_abbrev)}</span><b>${number(role.score,0)}</b></small></span></button>`;
     }).join('')}</div>`;
 }
 

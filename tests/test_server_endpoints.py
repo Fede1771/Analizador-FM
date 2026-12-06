@@ -99,6 +99,19 @@ class ServerEndpointsTest(unittest.TestCase):
         self.assertEqual(self.request('/api/retention',{'max_snapshots':3,'max_total_mb':1024})[0],200)
         self.assertEqual(self.request('/api/retention',{'max_snapshots':0,'max_total_mb':1})[0],400)
 
+    def test_planning_is_persisted_and_bound_to_current_career(self):
+        payload=self.payload(career_id=self.data['career_id'],action='record_snapshot')
+        status,body,_=self.request('/api/planning',payload)
+        self.assertEqual(status,200)
+        self.assertEqual(len(json.loads(body)['history']),1)
+        self.assertEqual(self.request('/api/planning',{**payload,'career_id':'other'})[0],409)
+        status,body,_=self.request('/api/planning',{**payload,'action':'save_scenario','name':'Rotación','preferences':{'formation':'433'}})
+        self.assertEqual(status,200)
+        self.assertEqual(json.loads(body)['scenarios'][0]['name'],'Rotación')
+        self.assertEqual(self.request('/api/compare',{**payload,'left':1,'right':2})[0],200)
+        self.assertEqual(self.request('/api/compare',{**payload,'left':True,'right':2})[0],400)
+        self.assertEqual(self.request('/api/compare',{**payload,'dataset_id':'old','left':1,'right':2})[0],409)
+
     def test_parallel_status_and_configuration_do_not_deadlock(self):
         from concurrent.futures import ThreadPoolExecutor
         with ThreadPoolExecutor(max_workers=4) as executor:

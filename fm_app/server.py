@@ -17,6 +17,8 @@ from fm_app.dataset import load_dataset
 from fm_app.jobs import AppState
 from fm_app.storage import ROOT, STORAGE, atomic_json, read_json
 from fm_app.watcher import SaveWatcher
+from fm_app.planning import compare_players
+from fm_app.data_quality import legacy_scouting, link_legacy_scouting, scouting_report
 
 STATIC = ROOT/'web'
 logger = logging.getLogger(__name__)
@@ -64,6 +66,19 @@ class Handler(BaseHTTPRequestHandler):
             with state.lock:
                 data = state.dataset
             return self.reply(200, data)
+        if path == '/api/planning':
+            try:
+                with state.lock:
+                    data = state.dataset
+                    value = state.planning.read(data) if data else None
+            except (ValueError, OSError) as error:
+                return self.reply(400, {'error': str(error)})
+            return self.reply(200, value)
+        if path == '/api/scouting/legacy':
+            with state.lock:
+                data = state.dataset
+                value = legacy_scouting(state.storage, state.store.current()) if data else {'players': []}
+            return self.reply(200, {**value, 'dataset_id': data['id'] if data else None})
         if path == '/api/status':
             with state.lock:
                 data = state.dataset
@@ -141,6 +156,34 @@ class Handler(BaseHTTPRequestHandler):
                 data = state.dataset
             if data is None:
                 return self.reply(409, {'error': 'Cargá una partida .fm para continuar.'})
+            if self.path in ('/api/planning', '/api/compare', '/api/scouting/link'):
+                with state.lock:
+                    if state.dataset is not data or params.get('dataset_id') != data['id'] or params.get('career_id') != data['career_id']:
+                        return self.reply(409, {'error': 'La partida cambió. Actualizá la pantalla.'})
+                    if self.path == '/api/compare':
+                        value = compare_players(data, params)
+                    elif self.path == '/api/scouting/link':
+                        folder = state.store.current()
+                        legacy = legacy_scouting(state.storage, folder)
+                        if params.get('source_id') != legacy.get('source_id'):
+                            raise ValueError('El origen del ojeo cambió. Revisá los datos nuevamente.')
+                        link_legacy_scouting(state.storage, data, legacy)
+                        if folder:
+                            rows, source = scouting_report(folder/'output', data['career_id'], {}, state.storage)
+                        else:
+                            rows, source = legacy['players'], {'origin': 'manual_link', 'date': None, 'count': len(legacy['players'])}
+                        state.dataset = {**data, 'scouting': rows, 'scouting_source': source}
+                        state.cache.clear()
+                        value = state.dataset
+                    elif params.get('action') == 'record_snapshot':
+                        value = state.planning.record(data)
+                    elif params.get('action') == 'save_scenario':
+                        value = state.planning.save_scenario(data, params)
+                    elif params.get('action') == 'delete_scenario':
+                        value = state.planning.delete_scenario(data, params.get('scenario_id'))
+                    else:
+                        raise ValueError('Acción de planificación desconocida.')
+                return self.reply(200, value)
             if self.path == '/api/tactics/refresh':
                 if params.get('dataset_id') != data['id']:
                     return self.reply(409, {'error':'La partida cambió. Volvé a cargar la táctica.'})

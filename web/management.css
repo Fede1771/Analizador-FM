@@ -1,0 +1,431 @@
+/* --- MÓDULO DE CONTRATOS Y RENOVACIONES --- */
+.contract-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.contract-summary-pill {
+  background: #111f2c;
+  border: 1px solid #233a4d;
+  border-radius: 8px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+.contract-summary-pill.urgency-danger { border-top: 3px solid #ef4444; }
+.contract-summary-pill.urgency-warning { border-top: 3px solid #f59e0b; }
+.contract-summary-pill.urgency-option { border-top: 3px solid #8b5cf6; }
+.contract-summary-pill.urgency-stable { border-top: 3px solid #10b981; }
+
+.contract-summary-pill strong {
+  font-size: 1.4rem;
+  color: #fff;
+}
+.contract-summary-pill small {
+  font-size: .75rem;
+  color: var(--muted);
+}
+
+.urgent-contracts-panel {
+  border-left: 4px solid #ef4444;
+  margin-bottom: 24px;
+}
+.alert-title-danger {
+  color: #f87171;
+  font-size: 1.15rem;
+  margin: 0 0 4px 0;
+}
+.urgent-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+.urgent-contract-card {
+  background: #0f1c27;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-left: 3px solid #ef4444;
+  border-radius: 8px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.urgent-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.urgent-player-name {
+  font-size: 1.05rem;
+  color: #fff;
+  margin: 0 0 3px 0;
+}
+.urgent-badge-pill {
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: .75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.urgent-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: .82rem;
+  color: var(--muted);
+}
+.urgent-card-meta span strong {
+  color: #e2e8f0;
+}
+.urgent-action-box {
+  background: #172a38;
+  border-radius: 6px;
+  padding: 8px 10px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.urgent-action-icon {
+  font-size: 1rem;
+}
+.urgent-action-text {
+  font-size: .78rem;
+  color: #e2e8f0;
+  margin: 0;
+  line-height: 1.35;
+}
+
+.contracts-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.badge-time {
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: .8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.badge-time.badge-danger {
+  background: rgba(239, 68, 68, 0.18);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+}
+.badge-time.badge-warning {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+.badge-time.badge-info {
+  background: rgba(16, 185, 129, 0.18);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+}
+.extension-tag {
+  background: rgba(139, 92, 246, 0.18);
+  color: #c4b5fd;
+  border: 1px solid rgba(139, 92, 246, 0.4);
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: .75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.contract-rec-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.contract-status-badge {
+  font-size: .78rem;
+  font-weight: 700;
+}
+.contract-status-badge.badge-danger { color: #f87171; }
+.contract-status-badge.badge-warning { color: #fbbf24; }
+.contract-status-badge.badge-info { color: #34d399; }
+.contract-rec-desc {
+  font-size: .74rem;
+  color: var(--muted);
+  line-height: 1.3;
+}
+
+/* --- MÓDULO DE OJEO / MERCADO DE FICHAJES --- */
+.scouting-banner-strip {
+  background: #0f1e2b;
+  border: 1px solid #233a4d;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 18px;
+}
+.scouting-status-badge {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.scanner-icon {
+  font-size: 1.6rem;
+}
+.scouting-status-badge strong {
+  color: #38bdf8;
+  font-size: .95rem;
+  display: block;
+}
+.scouting-status-badge small {
+  color: var(--muted);
+  font-size: .8rem;
+}
+.scouting-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.scouting-search-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.scouting-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+}
+.scout-card {
+  background: #111f2c;
+  border: 1px solid #233a4d;
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform .15s ease, border-color .15s ease;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+}
+.scout-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(56, 189, 248, 0.5);
+}
+.scout-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.scout-card-name {
+  font-size: 1.12rem;
+  color: #fff;
+  margin: 0 0 3px 0;
+}
+.scout-card-sub {
+  font-size: .8rem;
+  color: var(--muted);
+}
+.scout-card-tags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pos-badge-primary {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 800;
+  font-size: .78rem;
+  padding: 2px 7px;
+  border-radius: 5px;
+}
+.scout-card-attrs {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.attrs-label {
+  font-size: .72rem;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.attr-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.attr-chip {
+  background: #182e3d;
+  border: 1px solid #294c63;
+  border-radius: 4px;
+  padding: 2px 7px;
+  font-size: .75rem;
+  color: #bae6fd;
+}
+.scout-card-financials {
+  display: flex;
+  justify-content: space-between;
+  font-size: .78rem;
+  color: var(--muted);
+  border-top: 1px solid #1a2f3f;
+  padding-top: 8px;
+}
+.scout-card-financials strong {
+  color: #e2e8f0;
+}
+.scout-card-verdict {
+  background: #152735;
+  border-radius: 6px;
+  padding: 8px 10px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.verdict-icon {
+  font-size: .95rem;
+}
+.verdict-text {
+  font-size: .78rem;
+  color: #e2e8f0;
+  line-height: 1.4;
+  margin: 0;
+}
+.verdict-text strong {
+  color: #38bdf8;
+}
+.verdict-text em {
+  color: #93c5fd;
+  font-style: normal;
+  font-weight: 600;
+}
+
+/* --- TARJETAS DE OJEO EN REFUERZOS TÁCTICOS --- */
+.market-scout-box {
+  margin-top: 12px;
+  background: #0d1a24;
+  border: 1px solid #1d3345;
+  border-radius: 8px;
+  padding: 12px;
+}
+.scout-box-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.scout-tag {
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .05em;
+  color: #38bdf8;
+}
+.scout-targets-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.scout-target-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #142533;
+  border: 1px solid #223c52;
+  border-radius: 6px;
+  padding: 8px 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.scout-target-main {
+  display: flex;
+  flex-direction: column;
+}
+.scout-target-main strong {
+  color: #fff;
+  font-size: .9rem;
+}
+.scout-sub {
+  font-size: .75rem;
+  color: var(--muted);
+}
+.scout-target-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wage-pill {
+  background: #1a3326;
+  color: #86efac;
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  font-size: .72rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+/* --- DETECTOR DE VENTANAS DE FICHAJES Y REPESCAS --- */
+.window-pill {
+  font-size: .75rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.window-pill.window-closed {
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+}
+.window-pill.window-open {
+  background: rgba(34, 197, 94, 0.18);
+  color: #86efac;
+  border: 1px solid rgba(34, 197, 94, 0.4);
+}
+.window-general-tag {
+  font-size: .75rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  background: #182e3d;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+.recall-countdown {
+  font-size: .78rem;
+  color: #93c5fd;
+  margin: 4px 0 2px 0;
+}
+.recall-window-note {
+  font-size: .76rem;
+  color: var(--muted);
+  line-height: 1.35;
+}
+.recall-guide-box {
+  background: #11202e;
+  border: 1px solid #1e394d;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin-top: 10px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: #cbd5e1;
+  font-size: .78rem;
+  line-height: 1.4;
+}
+.recall-guide-icon {
+  font-size: 1rem;
+}
+

@@ -248,6 +248,11 @@ def audit_tactic(dataset, params):
             if alternative>=entry['score']+3:candidates.append((alternative,other))
         if candidates:
             value,other=max(candidates,key=lambda v:(v[0],-v[1]['uid']))
+            phase_change = {}
+            for phase, weight in (('ip', .8), ('oop', .2)):
+                before = role_score(p, row[phase+'_role'], style, row[phase+'_position'])
+                after = role_score(other, row[phase+'_role'], style, row[phase+'_position'])
+                phase_change[phase] = {'before': before, 'after': after, 'delta': round(after-before, 1), 'weight': weight}
             advice.append({
                 'title':f'Alternativa para {p["name"]}',
                 'player_uid': p['uid'],
@@ -256,6 +261,8 @@ def audit_tactic(dataset, params):
                 'phase_label': 'Ambas fases',
                 'detail':f'{other["name"]} ofrece {value:.1f} frente a {entry["score"]:.1f} en los mismos roles y puestos de ambas fases. Probarlo conserva la estructura.',
                 'category':'player_alt',
+                'alternative_uid': other['uid'],
+                'phase_change': phase_change,
                 'severity':'success',
                 'badge':'🟢 Mejor encaje de plantel',
                 'action':f'Probar a {other["name"]} ({value:.1f} vs {entry["score"]:.1f})',

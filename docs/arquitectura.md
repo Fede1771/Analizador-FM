@@ -7,6 +7,8 @@
 | `app_desktop.py` | Ventana/navegador, logs, instancia local y cierre coordinado |
 | `fm_app/server.py` | HTTP local, autorización de origen y transporte JSON/archivos |
 | `fm_app/contracts.py` | Validación de jugadores, estadísticas, solicitudes y preferencias; claves canónicas de caché |
+| `fm_app/data_quality.py` | Cobertura contractual y procedencia de ojeo por carrera |
+| `fm_app/planning.py` | Escenarios, observaciones y comparación de jugadores con criterios compartidos |
 | `fm_app/dataset.py` | Dataset visible validado y metadatos de metodología |
 | `fm_app/jobs.py` | Reserva de trabajos, copia, extracción, análisis, publicación y cancelación |
 | `fm_app/storage.py` | JSON atómico, puntero de importación y retención acotada |
@@ -19,6 +21,8 @@
 | `web/session.js` | Preferencias, reconciliación de jugadores/grupos y filtros |
 | `web/instruction-context.js` | Correspondencia de puesto, costado y ámbito en el editor individual |
 | `web/views.js`, `web/tactics-view.js` | Presentación del club y de las propuestas tácticas |
+| `web/planning.js`, `web/planning-view.js` | Flujos y presentación de escenarios, comparación y evolución |
+| `web/style.css` | Importaciones ordenadas de estilos por componente; refinamientos en `planning.css` |
 | `web/app.js` | Eventos, navegación y coordinación de actualizaciones |
 
 ## Invariantes
@@ -57,3 +61,13 @@ La retención se ejecuta después de un éxito y protege siempre la copia activa
 ## Verificación
 
 Las pruebas Python usan fixtures sintéticos y directorios temporales. Cubren coherencia de fases, ranking completo, puntuación de reemplazos, negaciones, estadísticas, conservación de datos ante fallos, caché, retención, concurrencia HTTP y confirmación del monitor. Las pruebas Node cubren persistencia, filtros, formato y rechazo de respuestas anteriores.
+
+## Planificación y calidad de datos
+
+`PlanningStore` guarda hasta 20 escenarios y 120 observaciones en un documento por carrera. Los accesos concurrentes se serializan bajo `AppState.lock`. Un archivo ilegible se conserva y se informa al usuario; no se sustituye silenciosamente por uno vacío. Las escrituras HTTP requieren el dataset y la carrera actuales, además de los controles de origen existentes.
+
+Las observaciones se deduplican por hash del guardado y conservan atributos originales, familiaridad, fecha del juego, archivo de origen y versiones del motor y de la fórmula. El historial se muestra por fecha y permite elegir explícitamente los guardados comparados. Guardados distintos con la misma fecha advierten sobre posibles ramas de una carrera.
+
+Los escenarios conservan instrucciones y once como configuración independiente: su carga no sustituye el plan por la táctica del nuevo guardado. Se reconcilian jugadores, roles y preferencias; un once incompleto no recibe una puntuación. La comparación usa el motor actual y descarta respuestas anteriores si cambian los parámetros o el dataset.
+
+La cobertura contractual distingue fechas válidas, ausentes e inválidas por jugador. El ojeo con procedencia se almacena por carrera; la caché global antigua solo puede reutilizarse mediante una vinculación explícita en la interfaz, conservando su origen manual y fecha desconocida.

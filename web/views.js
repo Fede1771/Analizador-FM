@@ -3,9 +3,12 @@ import {filteredPlayers} from './session.js';
 import {formationCards, tacticResult, rolePlan, supportRunsRecovery} from './tactics-view.js';
 import {actionKey, isActionChecked} from './current-view.js';
 
-export const navigation = {overview:'Centro del club',current:'Mi táctica',tactics:'Propuestas',contracts:'Contratos',scouting:'Ojeo',squad:'Plantilla',academy:'Inferiores',loans:'Cedidos',method:'Cómo se calcula'};
+export const navigation = {overview:'Centro del club',current:'Mi táctica',tactics:'Propuestas',contracts:'Contratos',scouting:'Ojeo',squad:'Plantilla',academy:'Inferiores',loans:'Cedidos',method:'Cómo se calcula',comparison:'Comparar jugadores',history:'Evolución',scenarios:'Escenarios'};
 
 export const navIcons = {
+  comparison: '<svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M17 3v18M3 7h8M13 17h8M3 12h8M13 12h8"></path></svg>',
+  history: '<svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M6 16l5-5 4 2 6-8"></path></svg>',
+  scenarios: '<svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="18" rx="1"></rect><rect x="14" y="3" width="7" height="18" rx="1"></rect><path d="M6 8h1M17 8h1M6 12h1M17 12h1"></path></svg>',
   overview: '<svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>',
   current: '<svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="3" y1="12" x2="21" y2="12"></line><circle cx="12" cy="12" r="3.5"></circle><line x1="12" y1="3" x2="12" y2="5"></line><line x1="12" y1="19" x2="12" y2="21"></line></svg>',
   tactics: '<svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6"></path><path d="M10 22h4"></path><path d="M12 2a7 7 0 0 0-7 7c0 2.38 1.19 4.47 3 5.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26c1.81-1.27 3-3.36 3-5.74a7 7 0 0 0-7-7z"></path></svg>',
@@ -29,6 +32,7 @@ export function overview(state) {
   const senior = data.players.filter(p=>p.team_slot===prefs.primary_slot);
   const youth = data.players.filter(p=>p.team_slot!==prefs.primary_slot);
   const urgentContracts = (data.contract_alerts || []).filter(a=>a.urgency==='danger');
+  const coverage = data.contract_coverage || {total:data.players.length,evaluated:(data.contract_alerts||[]).length,unknown:Math.max(0,data.players.length-(data.contract_alerts||[]).length)};
   const scoutingCount = (data.scouting || []).length;
   const academyTrials = (analysis?.academy || []).filter(a=>a.action==='Probar con el primer equipo');
   const weakPos = first?.reinforcements?.[0]?.position_label || 'Plantilla balanceada';
@@ -64,8 +68,8 @@ export function overview(state) {
                 return `<strong>${alerts.length} ${alerts.length === 1 ? 'ajuste táctico detectado' : 'ajustes tácticos detectados'}</strong>
                 <p>${esc(alerts.slice(0, 2).map(a => a.action || a.title).join('. '))}${alerts.length > 2 ? '…' : ''}</p>`;
               }
-              return `<strong>Estructura equilibrada</strong>
-              <p>Tu táctica no presenta alertas críticas registradas.</p>`;
+              return `<strong>${audited?'Sin ajustes detectados':'Táctica actual sin revisar'}</strong>
+              <p>${audited?'No se detectaron ajustes con las reglas disponibles.':'Revisá tu once para obtener un diagnóstico de la táctica actual.'}</p>`;
             })()}
           </div>
         </div>
@@ -81,11 +85,11 @@ export function overview(state) {
           <span class="exec-icon" aria-hidden="true">02</span>
           <div>
             <h3>Contratos & Fugas</h3>
-            <small>${(data.contract_alerts || []).length} contratos monitoreados</small>
+            <small>${coverage.evaluated} de ${coverage.total} contratos evaluados</small>
           </div>
         </div>
         <span class="badge-time ${urgentContracts.length ? 'badge-danger' : 'badge-info'}">
-          ${urgentContracts.length ? `${urgentContracts.length} en riesgo` : 'En término'}
+          ${urgentContracts.length ? `${urgentContracts.length} en riesgo` : coverage.unknown ? 'Datos incompletos' : 'Sin vencimientos urgentes'}
         </span>
       </div>
       <div class="exec-card-body">
@@ -98,7 +102,7 @@ export function overview(state) {
             </div>
           </div>
         ` : `
-          <p class="muted">Situación contractual estable. Sin alertas críticas de fuga libre.</p>
+          <p class="muted">${coverage.unknown ? `${coverage.unknown} contratos sin fecha verificable. Completá los datos antes de evaluar el riesgo.` : 'Sin vencimientos urgentes en los contratos evaluados.'}</p>
         `}
       </div>
       <div class="exec-card-footer">
@@ -292,7 +296,7 @@ function squadOvercrowdingPanel(overcrowding, tactic) {
       <span class="icon">✅</span>
       <div>
         <strong>Plantilla equilibrada sin sobrepoblación</strong>
-        <p>No se detectaron puestos con exceso de futbolistas para el esquema propuesto (${esc(tactic?.name || 'táctico')}). Todos los puestos cuentan con una cobertura adecuada de 1 a 2 jugadores sin sobrecosto salarial ni juveniles tapados.</p>
+        <p>No se detectaron puestos con exceso de futbolistas para el esquema propuesto (${esc(tactic?.name || 'táctico')}). La ausencia de sobrepoblación no confirma cobertura, disponibilidad ni costos adecuados en todos los puestos.</p>
       </div>
     </div>`;
   }
@@ -321,10 +325,10 @@ function squadOvercrowdingPanel(overcrowding, tactic) {
                 <div class="oc-candidate-info">
                   <div class="oc-candidate-name-row">
                     <button class="player-link text-button" data-player="${c.uid}"><strong>${esc(c.name)}</strong></button>
-                    <span class="oc-action-badge ${c.action === 'loan' ? 'loan' : 'sell'}">${c.action === 'loan' ? '📤 Mandar a préstamo' : '🏷️ Evaluar venta'}</span>
+                    <span class="oc-action-badge ${c.action === 'loan' ? 'loan' : 'sell'}">${esc(c.action_label||'Completar datos')}</span>
                   </div>
                   <div class="oc-candidate-sub">
-                    <span>${c.age} años</span>
+                    <span>${c.age??'—'} años</span>
                     <span>${score(c.score)}</span>
                     ${c.wage_formatted ? `<span class="wage-pill">${esc(c.wage_formatted)}</span>` : ''}
                     <span class="muted">${c.rank}ª opción</span>
@@ -380,11 +384,12 @@ export function playerDialog(state,id) {
   const surplus = tactic?.surplus_players?.[p.uid] || state.analysis?.surplus_players?.[p.uid];
   return `<div class="profile-heading"><span class="eyebrow">${slot?(state.view==='current'?'En tu once confirmado':'En el once propuesto'):'Mejor encaje individual'}</span><h2 id="dialog-title">${esc(p.name)}</h2><p>${p.age??'—'} años · ${esc(p.natural_positions.map(pos).join(' / '))} · ${esc(p.club_name||state.data.club)}</p></div>${rolePlan((slot||prof).in_possession)}${rolePlan((slot||prof).out_of_possession)}
     ${surplus ? `<section class="panel squad-candidate-notice ${surplus.action === 'loan' ? 'notice-loan' : 'notice-sell'}">
-      <h3>${surplus.action === 'loan' ? '📤 Sugerencia de plantilla: Mandar a préstamo' : '🏷️ Sugerencia de plantilla: Evaluar venta'}</h3>
+      <h3>${esc(surplus.action_label||'Completar datos')}</h3>
       <p>${esc(surplus.reason)}</p>
       ${surplus.wage_formatted ? `<p class="muted"><small>Salario actual: <strong>${esc(surplus.wage_formatted)}</strong>${surplus.contract_end ? ` · Fin de contrato: ${esc(surplus.contract_end)}` : ''}</small></p>` : ''}
     </section>` : ''}
     ${a?`<section class="panel"><h3>${esc(a.action)}</h3><p>${esc(a.plan)}</p><p>${esc(a.development)}</p>${a.comparison.map(c=>`<div class="split"><span>${esc(c.name)}</span>${score(c.score)}</div>`).join('')}</section>`:''}
+    <div class="actions player-tools"><button class="button" data-action="compare-player" data-uid="${p.uid}">Comparar con otro jugador</button><button class="button" data-action="player-history" data-uid="${p.uid}">Ver evolución</button>${state.view==='current'&&slot?`<button class="button" data-action="edit-current-slot" data-index="${state.currentResult.lineup.indexOf(slot)}">Editar este puesto</button>`:''}</div>
     <details><summary>Atributos visibles y familiaridad</summary><div class="attribute-grid">${Object.entries(state.data.attributes).map(([k,label])=>`<div><span>${esc(label)}</span><b>${p.attributes[k]}</b></div>`).join('')}</div><p>${esc(Object.entries(p.positions).filter(([,v])=>v>=10).map(([k,v])=>`${pos(k)} ${v}/20`).join(' · '))}</p><p>Pie izquierdo ${p.left_foot??'—'}/20 · derecho ${p.right_foot??'—'}/20</p></details><button class="button" data-download-player="${p.uid}">Descargar plan del jugador</button>`;
 }
 
@@ -404,13 +409,15 @@ export function syncDialog(status, retention) {
 export function contractsView(state) {
   const {data, prefs, byId} = state;
   const alerts = data.contract_alerts || [];
+  const coverage = data.contract_coverage || {total:data.players.length,evaluated:alerts.length,unknown:Math.max(0,data.players.length-alerts.length),unknown_players:[]};
   const cf = state.contractsFilter || {urgency: 'all', query: ''};
 
+  const unknownRows=(coverage.unknown_players||[]).map(p=>({...p,urgency:'unknown',badge:'Sin datos',action:p.reason,months_remaining:null,contract_end:null}));
   const danger = alerts.filter(a => a.urgency === 'danger');
   const warning = alerts.filter(a => a.urgency === 'warning');
   const withOption = alerts.filter(a => a.has_extension_option);
 
-  let filtered = alerts;
+  let filtered = [...alerts,...unknownRows];
   if (cf.urgency !== 'all') {
     if (cf.urgency === 'option') filtered = filtered.filter(a => a.has_extension_option);
     else filtered = filtered.filter(a => a.urgency === cf.urgency);
@@ -429,26 +436,27 @@ export function contractsView(state) {
     <button class="button" data-action="export">Exportar análisis</button>
   </div>
 
+  <p class="notice ${coverage.unknown?'warning':''}">${coverage.evaluated} de ${coverage.total} contratos evaluados${coverage.unknown?` · ${coverage.unknown} sin datos verificables`:' · cobertura completa'}. Las fechas se comparan con la fecha de tu partida.</p>
   <div class="contract-summary-strip">
     <div class="contract-summary-pill urgency-danger">
-      <span class="loan-pill-title">🔴 Vencen en &lt; 10 meses</span>
+      <span class="loan-pill-title">🔴 Vencen en hasta 10 meses</span>
       <strong>${danger.length}</strong>
-      <small>Riesgo de firma libre en enero / julio</small>
+      <small>Revisar reglas de negociación en FM</small>
     </div>
     <div class="contract-summary-pill urgency-warning">
-      <span class="loan-pill-title">🟡 Vencen en 1-2 años</span>
+      <span class="loan-pill-title">🟡 Vencen en 11–22 meses</span>
       <strong>${warning.length}</strong>
       <small>Ventana óptima para negociar renovación</small>
     </div>
     <div class="contract-summary-pill urgency-option">
       <span class="loan-pill-title">🛡️ Opción unilateral del club</span>
       <strong>${withOption.length}</strong>
-      <small>El club puede extender +1 año sin negociar</small>
+      <small>Duración y condiciones a verificar en FM</small>
     </div>
     <div class="contract-summary-pill urgency-stable">
-      <span class="loan-pill-title">🟢 En término (&gt; 2 años)</span>
+      <span class="loan-pill-title">🟢 En término (&gt; 22 meses)</span>
       <strong>${alerts.length - danger.length - warning.length}</strong>
-      <small>Situación contractual asegurada</small>
+      <small>Sin alerta con la fecha disponible</small>
     </div>
   </div>
 
@@ -457,7 +465,7 @@ export function contractsView(state) {
       <div class="split">
         <div>
           <h2 class="alert-title-danger">⚠️ Atención inmediata: contratos en sus últimos meses</h2>
-          <p class="muted">Estos futbolistas podrán negociar libremente con otros clubes a partir del 1 de enero si no renovás su contrato.</p>
+          <p class="muted">Estos vencimientos requieren revisión. Verificá en FM las reglas de negociación y las cláusulas de cada contrato.</p>
         </div>
       </div>
       <div class="urgent-cards-grid">
@@ -470,12 +478,12 @@ export function contractsView(state) {
                   <h3 class="urgent-player-name">${esc(a.player_name)}</h3>
                   <span class="tag">${p ? esc(groupName(data, prefs, p.team_slot)) : 'Plantilla'}</span>
                 </div>
-                <span class="urgent-badge-pill">${a.months_remaining} meses</span>
+                <span class="urgent-badge-pill">${a.months_remaining==null?'Sin datos':a.months_remaining+' meses'}</span>
               </div>
               <div class="urgent-card-meta">
                 <span><strong>Salario:</strong> ${a.wage ? '€' + number(a.wage) + '/sem' : '—'}</span>
                 <span><strong>Vence:</strong> ${esc(date(a.contract_end))}</span>
-                ${a.has_extension_option ? '<span class="extension-tag">🛡️ Opción +1 año</span>' : ''}
+                ${a.has_extension_option ? '<span class="extension-tag">🛡️ Opción de extensión</span>' : ''}
               </div>
               <div class="urgent-action-box">
                 <span class="urgent-action-icon">💡</span>
@@ -492,9 +500,10 @@ export function contractsView(state) {
     <div class="contracts-toolbar">
       <label class="search">Buscar jugador<input id="contracts-search" type="search" value="${esc(cf.query)}" placeholder="Nombre de jugador..."></label>
       <div class="formation-pills" role="group" aria-label="Filtro de urgencia">
-        <button type="button" class="formation-pill ${cf.urgency==='all'?'active':''}" data-contract-filter="all">Todos (${alerts.length})</button>
-        <button type="button" class="formation-pill ${cf.urgency==='danger'?'active':''}" data-contract-filter="danger">🔴 &lt; 10 meses (${danger.length})</button>
-        <button type="button" class="formation-pill ${cf.urgency==='warning'?'active':''}" data-contract-filter="warning">🟡 1-2 años (${warning.length})</button>
+        <button type="button" class="formation-pill ${cf.urgency==='all'?'active':''}" data-contract-filter="all">Todos (${alerts.length+unknownRows.length})</button>
+        <button type="button" class="formation-pill ${cf.urgency==='danger'?'active':''}" data-contract-filter="danger">🔴 Hasta 10 meses (${danger.length})</button>
+        <button type="button" class="formation-pill ${cf.urgency==='warning'?'active':''}" data-contract-filter="warning">🟡 11–22 meses (${warning.length})</button>
+        <button type="button" class="formation-pill ${cf.urgency==='unknown'?'active':''}" data-contract-filter="unknown">Sin datos (${coverage.unknown})</button>
         <button type="button" class="formation-pill ${cf.urgency==='option'?'active':''}" data-contract-filter="option">🛡️ Con opción club (${withOption.length})</button>
       </div>
     </div>
@@ -521,9 +530,9 @@ export function contractsView(state) {
                 <td>${p ? playerButton(p) : `<strong>${esc(a.player_name)}</strong>`}</td>
                 <td>${p ? esc(groupName(data, prefs, p.team_slot)) : '—'}</td>
                 <td>${esc(date(a.contract_end))}</td>
-                <td><span class="badge-time badge-${esc(a.urgency)}">${a.months_remaining} meses</span></td>
+                <td><span class="badge-time badge-${esc(a.urgency)}">${a.months_remaining==null?'Sin datos':a.months_remaining+' meses'}</span></td>
                 <td>${a.wage ? '€' + number(a.wage) : '—'}</td>
-                <td>${a.has_extension_option ? '<span class="extension-tag">🛡️ +1 año (Club)</span>' : '<span class="muted">No</span>'}</td>
+                <td>${a.has_extension_option ? '<span class="extension-tag">🛡️ Opción del club</span>' : '<span class="muted">No</span>'}</td>
                 <td>
                   <div class="contract-rec-cell">
                     <span class="contract-status-badge badge-${esc(a.urgency)}">${esc(a.badge)}</span>
@@ -582,12 +591,13 @@ export function scoutingView(state) {
     <button class="button" data-action="export">Exportar análisis</button>
   </div>
 
+  ${data.scouting_source?.legacy_available?'<p class="notice warning">Hay ojeo anterior sin carrera verificable. <button class="text-button" data-action="review-scouting">Revisar y vincular datos anteriores</button></p>':''}
   <div class="scouting-banner-strip">
     <div class="scouting-status-badge">
       <span class="scanner-icon" aria-hidden="true">◎</span>
       <div>
-        <strong>${scoutingList.length} jugadores escaneados desde tu archivo .fm</strong>
-        <small>Extracción directa de la partida guardada con atributos reales, contratos y roles FM26 calculados.</small>
+        <strong>${scoutingList.length} jugadores disponibles para ojeo</strong>
+        <small>${esc(({snapshot:'Datos de esta importación',career_cache:'Datos anteriores de esta carrera',manual_link:'Datos vinculados manualmente · origen anterior sin verificar',unverified_legacy:'Datos anteriores pendientes de vincular',unavailable:'No hay ojeo verificable para esta carrera'})[data.scouting_source?.origin]||'Origen no verificado')} · ${esc(date(data.scouting_source?.date))}. Los datos de otras carreras no se reutilizan automáticamente.</small>
       </div>
     </div>
   </div>

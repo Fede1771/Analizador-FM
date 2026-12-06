@@ -56,6 +56,12 @@ class TestHandler(Handler):
             body=self.body()
             data=deepcopy(original)
             data['id']=body.get('id','new-save')
+            if body.get('career_id'):
+                data['career_id']=body['career_id']
+            if body.get('date'):
+                data['date']=body['date']
+            if body.get('passing_delta'):
+                data['players'][0]['attributes']['passing']+=body['passing_delta']
             if body.get('short'):
                 data['players']=data['players'][:10]
             if body.get('empty'):

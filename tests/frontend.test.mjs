@@ -7,8 +7,32 @@ import {matchesObservedContext} from '../web/instruction-context.js';
 import {supportRunsRecovery,rolePlan} from '../web/tactics-view.js';
 import {storedDraft,reconcileCurrentDraft,draftPitch,currentView,CURRENT_READER_VERSION,actionKey,isActionChecked} from '../web/current-view.js';
 import {companionView} from '../web/views.js';
+import {historyView,observationPair,comparisonResult,defaultComparison} from '../web/planning-view.js';
 
 const data={id:'save1',career_id:'career',default_primary_slot:0,slots:[0,1],styles:{possession:{},press:{}},players:[{uid:1,name:'Álvarez',team_slot:0,natural_positions:['STC'],age:23},{uid:2,name:'Gómez',team_slot:1,natural_positions:['MC'],age:18}],formations_catalog:[{id:'352'}],instruction_options:{tempo:[{value:'Lower'}]}};
+
+test('history handles first navigation, missing attributes and mixed engine versions',()=>{
+  const observations=[{dataset_id:'old',date:'2026-10-01',filename:'Old.fm',engine_version:12,players:[{uid:1,name:'<Player>',attributes:{passing:12},positions:{mc:20}}]},
+    {dataset_id:'new',date:'2026-11-01',filename:'New.fm',engine_version:13,players:[{uid:1,name:'<Player>',attributes:{passing:13},positions:{mc:20}}]}];
+  const state={data:{players:[{uid:1}],attributes:{passing:'Pases',pace:'Velocidad'}},planning:{history:observations},historySelection:null};
+  const html=historyView(state);
+  assert.ok(html.includes('+1,0'));
+  assert.ok(html.includes('versiones del motor son distintas'));
+  assert.ok(html.includes('&lt;Player&gt;'));
+  assert.equal(html.includes('NaN'),false);
+  assert.equal(observationPair(observations,2,null).observations.length,0);
+  assert.doesNotThrow(()=>historyView({...state,planning:{history:[]}}));
+});
+
+test('comparison preserves the current-tactic style and exposes a defensive cost',()=>{
+  const plan={id:'role',position:'MC'};
+  const state={data:{...data,loans:[],tactic_editor:{roles:{}}},prefs:{style:'press'},currentResult:{style:'possession',lineup:[{uid:1,in_possession:plan,out_of_possession:plan}]}};
+  assert.equal(defaultComparison(state,1,2).style,'possession');
+  const html=comparisonResult({players:[{name:'A',ip:70,oop:80,overall:72},{name:'B',ip:80,oop:70,overall:78}],delta:{ip:10,oop:-10,overall:6},specs:{ip:{position:'MC',role:'Rol'},oop:{position:'MC',role:'Rol'}}});
+  assert.ok(html.includes('+6,0'));
+  assert.ok(html.includes('-10,0'));
+  assert.ok(html.includes('pierde encaje en al menos una fase'));
+});
 
 test('preferences survive a new save, prune removed players and keep stable career key',()=>{
   const saved={primary_slot:0,labels:{0:'Titulares',99:'Old'},style:'press',excluded:[1,999],prompt:'Presión alta',formation:'352',overrides:{tempo:'Lower',bad:'bad'}};

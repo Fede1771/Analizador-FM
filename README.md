@@ -16,7 +16,17 @@ Leé tu partida, revisá tu esquema con y sin pelota y compará alternativas par
 4. **Cargá tu partida.** Usá **Importar partida**, arrastrá un archivo `.fm` o configurá la sincronización automática.
 5. **Entrá en Mi táctica** y pulsá **Cargar táctica de la partida**. Revisá el once y los datos cargados antes de confirmar el análisis.
 
-### Qué cambió en la versión 1.1.1
+### Qué cambió en la versión 1.2.0
+
+- **Comparar jugadores:** mismos puestos, roles y estilo; diferencias en ambas fases, encaje combinado, familiaridad y atributos.
+- **Escenarios guardados:** hasta 20 por carrera, comparación con la partida actual, carga y recuperación de la configuración anterior.
+- **Evolución:** gráfico de atributos y comparación entre hasta 120 guardados de una carrera, sin mezclar puntuaciones de motores distintos.
+- **Datos más claros:** contratos sin datos identificados, recomendaciones sin edades ni puntajes inventados y ojeo separado por carrera con origen y fecha.
+- **Interfaz refinada:** cancha ajustada al alto disponible, checklist completo, edición desde la ficha y errores persistentes.
+
+Consultá las [notas de 1.2.0](docs/releases/1.2.0.md) y las [capturas actuales](docs/capturas-finales/README.md). La actualización conserva los datos locales y agrega las observaciones de evolución compatibles a partir de esta versión.
+
+### Versión anterior: 1.1.1
 
 **Base 1.0.5 con el menú nuevo aprobado:** las nueve secciones se agrupan en Juego, Plantel, Gestión y Ayuda, con presentación compacta, iconos y selección visible. El menú conserva el colapsado de escritorio y su preferencia guardada; en ventanas angostas se abre como panel lateral, con cierre por Escape y navegación por teclado.
 
@@ -43,6 +53,9 @@ Consultá las [notas de la versión 1.0.5](docs/releases/1.0.5.md) y [1.0.4](doc
 | **Centro del club** | Consultar un resumen del plantel y del análisis de la partida cargada. |
 | **Mi táctica** | Cargar el esquema, la selección guardada, los roles y las instrucciones de ambas fases, y revisar el once. |
 | **Propuestas** | Comparar las tres estructuras de mayor encaje entre diez formaciones y simular alternativas. |
+| **Comparar jugadores** | Contrastar dos jugadores en los mismos roles y puestos de ambas fases. |
+| **Escenarios** | Guardar, comparar y recuperar configuraciones de la carrera. |
+| **Evolución** | Consultar cambios observados en atributos y familiaridad entre guardados. |
 | **Plantilla e inferiores** | Revisar cobertura por puesto, sobrepoblación y posibles promociones de juveniles. |
 | **Cedidos** | Consultar jugadores a préstamo y comparar alternativas de regreso cuando hay datos disponibles. |
 | **Contratos** | Detectar vencimientos y priorizar decisiones de renovación o venta. |
@@ -172,10 +185,10 @@ Las pruebas del frontend requieren Node.js; las pruebas de navegador también re
 
 ### Generar el instalador
 
-La compilación requiere PyInstaller, WiX y la extensión `WixToolset.UI.wixext`. El MSI 1.1.1 se verificó con WiX 7.0.0.
+La compilación requiere PyInstaller, WiX y la extensión `WixToolset.UI.wixext`. El MSI 1.2.0 se verifica con WiX 7.0.0.
 
 ```powershell
-.\.venv\Scripts\python.exe -B tools/build_installer.py --version 1.1.1
+.\.venv\Scripts\python.exe -B tools/build_installer.py --version 1.2.0
 ```
 
 El resultado se guarda en `dist/Touchline-Analizador-FM26.msi`. Consultá las [herramientas de compilación y verificación](tools/README.md) para configurar `WIX_EXE` e inspeccionar el instalador.
@@ -185,6 +198,7 @@ El resultado se guarda en `dist/Touchline-Analizador-FM26.msi`. Consultá las [h
 - [Arquitectura](docs/arquitectura.md).
 - [Lectura táctica, instrucciones y cobertura por zonas](docs/tactica-actual-y-zonas.md).
 - [Referencia de FM26](docs/fm26-reference.md).
+- [Notas de la versión 1.2.0](docs/releases/1.2.0.md).
 - [Notas de la versión 1.1.1](docs/releases/1.1.1.md), [1.0.5](docs/releases/1.0.5.md), [1.0.4](docs/releases/1.0.4.md), [1.0.3](docs/releases/1.0.3.md), [1.0.2](docs/releases/1.0.2.md) y [1.0.1](docs/releases/1.0.1.md).
 - [Scripts disponibles](scripts/README.md) y [herramientas auxiliares](tools/README.md).
 - [Índice completo de documentación](docs/README.md).

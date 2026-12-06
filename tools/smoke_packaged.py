@@ -1,4 +1,4 @@
-"""Check the packaged 1.0.5-based app using only an isolated synthetic career."""
+"""Check the packaged app and planning services with an isolated synthetic career."""
 import argparse
 import hashlib
 import json
@@ -30,7 +30,7 @@ def main():
         atomic_json(imports/'current.json',{'folder':import_id})
         with socket.socket() as probe:
             probe.bind(('127.0.0.1',0));port=probe.getsockname()[1]
-        process=subprocess.Popen([str(executable),'--no-sync','--port',str(port)],cwd=ROOT,
+        process=subprocess.Popen([str(executable),'--headless','--no-sync','--port',str(port)],cwd=ROOT,
             env={**os.environ,'TOUCHLINE_DATA_DIR':str(folder)},
             creationflags=subprocess.CREATE_NO_WINDOW if sys.platform=='win32' else 0)
         base=f'http://127.0.0.1:{port}'
@@ -49,16 +49,20 @@ def main():
             body={'dataset_id':data['id'],'style':'possession','primary_slot':0}
             assert len(request('/api/analyze',body)['tactics'])==3
             assert len(request('/api/simulate',{**body,'formation':'433'})['lineup'])==11
-            for name in ('index.html','menu.css','app.js'):
+            assert len(request('/api/planning')['history'])==1
+            planning_body={**body,'career_id':data['career_id']}
+            assert request('/api/compare',{**planning_body,'left':1,'right':2})['delta']['overall']==5
+            saved=request('/api/planning',{**planning_body,'action':'save_scenario','name':'Smoke','preferences':{'formation':'433'}})
+            assert saved['scenarios'][0]['name']=='Smoke'
+            assert request('/api/data')['contract_coverage']['unknown']==26
+            for name in (p.name for p in (ROOT/'web').iterdir() if p.suffix in ('.html','.css','.js')):
                 raw=request('/'+name,raw=True)
                 assert hashlib.sha256(raw).digest()==hashlib.sha256((ROOT/'web'/name).read_bytes()).digest(),name
             assert request('/api/data')['id']==data['id']
-            # Wait for WebView to install its shutdown callback before closing the test window.
-            time.sleep(3)
             request('/api/shutdown',{})
             process.wait(timeout=20)
             assert process.returncode==0
-            print('PACKAGED SMOKE OK: restore, analysis, eleven-player simulation, menu resources, unchanged active data, clean shutdown.')
+            print('PACKAGED SMOKE OK: restore, analysis, eleven-player simulation, comparison, scenarios, history, contract coverage, all web resources, clean shutdown. No user data or native window used.')
         finally:
             if process.poll() is None:process.terminate();process.wait(timeout=10)
 

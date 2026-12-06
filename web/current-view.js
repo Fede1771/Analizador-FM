@@ -199,7 +199,7 @@ export function draftPitch(draft,phase,byId,editor) {
       const [baseX,y]=draftPositions[position]||[50,50];
       let x=Math.max(5,Math.min(95,baseX+(same.indexOf(index)-(same.length-1)/2)*(position==='DC'?24:25)));
       if(['DC','DM','MC','AMC','STC'].includes(position)&&['left','right','centre'].includes(row[phase+'_side']))x={left:38,right:62,centre:50}[row[phase+'_side']];
-      return `<button class="pitch-player ${position==='GK'?'keeper':''}" data-current-slot="${index}" style="left:${x}%;top:${y}%" aria-label="Editar puesto ${index+1}: ${esc(player?.name||'Sin jugador')}, ${esc(pos(position))}"><span class="shirt" aria-hidden="true">${index+1}</span><span class="player-plate"><strong>${esc(player?.name.split(' ').slice(-1)[0]||'Elegí jugador')}</strong><small>${esc(pos(position))} · ${esc(role?.abbreviation||'Sin rol')}</small></span></button>`;
+      return `<button class="pitch-player ${position==='GK'?'keeper':''}" data-current-slot="${index}" title="${esc(player?.name||'Sin jugador')} · ${esc(role?.name||'Sin rol')}" style="left:${x}%;top:${y}%" aria-label="Editar puesto ${index+1}: ${esc(player?.name||'Sin jugador')}, ${esc(pos(position))}"><span class="shirt" aria-hidden="true">${index+1}</span><span class="player-plate"><strong>${esc(player?.name.split(' ').slice(-2).join(' ')||'Elegí jugador')}</strong><small>${esc(pos(position))} · ${esc(role?.abbreviation||'Sin rol')}</small></span></button>`;
     }).join('')}</div>`;
 }
 
@@ -280,7 +280,7 @@ export function renderDynamicChecklist(result, state) {
                   <span class="check-state-badge ${isDone ? 'state-done' : 'state-pending'}">${isDone ? '✓ Marcado como aplicado' : 'Pendiente en FM'}</span>
                 </div>
                 <span class="check-action-desc">${esc(item.action)}</span>
-                ${item.detail ? `<small class="check-detail-desc" style="display:block;color:var(--text-muted);font-size:0.8rem;margin-top:4px;line-height:1.3;">${esc(item.detail.length > 130 ? item.detail.slice(0, 127) + "…" : item.detail)}</small>` : ""}
+                ${item.detail ? `<small class="check-detail-desc">${esc(item.detail)}</small>` : ""}
               </div>
             </label>
           `;
@@ -389,6 +389,8 @@ function renderGroupedAdvice(result, state) {
                       <div class="advice-chips">${item.chips.map(c => `<span class="advice-chip ${c.includes('baja') || c.includes('7/20') || c.includes('MPC') ? 'alert' : ''}">${esc(c)}</span>`).join('')}</div>
                     ` : ''}
                     <p class="advice-detail">${esc(item.detail)}</p>
+                    ${item.phase_change ? `<div class="phase-tradeoff"><span>CP: ${number(item.phase_change.ip.before)} → ${number(item.phase_change.ip.after)}</span><span>SP: ${number(item.phase_change.oop.before)} → ${number(item.phase_change.oop.after)}</span></div>` : ''}
+                    ${item.alternative_uid ? `<button class="button" data-action="compare-player" data-uid="${item.player_uid}" data-other="${item.alternative_uid}">Comparar el reemplazo en detalle</button>` : ''}
                   </div>
                 `).join('')}
               </div>
@@ -426,6 +428,7 @@ export function currentView(state) {
   ${!result&&d.source!=='save' ? captureReview(data) : ''}
 
   ${state.currentError?`<p class="notice warning" role="alert">${esc(state.currentError)}</p>`:''}
+  ${d.source==='scenario'?`<p class="notice">Configuración de un escenario guardado. Las posiciones e instrucciones conservan su origen original; revisá los cambios frente a la partida actual antes de aplicarlos en FM.</p>`:''}
   ${!result?`<section class="panel current-pitch-panel" id="current-preview">
     <div class="split"><h2>${d.source==='save'?`Esquema de la partida · ${esc(state.phase==='ip'?d.formation_ip:d.formation_oop)}`:'Esquema en edición'} · ${d.lineup.filter(r=>r.uid).length}/11 titulares</h2>
       <div class="segmented" role="group" aria-label="Fase táctica">

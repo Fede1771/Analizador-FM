@@ -10,13 +10,13 @@ Documento interno para desarrolladores y mantenimiento de Touchline.
 ## Ejecución de Pruebas
 
 ```powershell
-# Pruebas unitarias de Python (96 tests)
+# Pruebas Python (127 tests)
 .\.venv\Scripts\python.exe -m unittest discover -s tests
 
-# Pruebas unitarias de Frontend (6 tests)
+# Pruebas de Frontend (15 tests)
 node tests/frontend.test.mjs
 
-# Pruebas de integración en navegador (27 tests)
+# Pruebas de integración en navegador (35 recorridos)
 node tests/browser.test.mjs
 
 # Diagnóstico de entorno
@@ -29,7 +29,7 @@ Para compilar el ejecutable y generar el instalador MSI para usuarios finales:
 
 ```powershell
 # Usando el script batch
-.\Construir_Instalador_MSI.bat
+.\scripts\Construir_Instalador_MSI.bat
 
 # O directamente vía Python
 .\.venv\Scripts\python.exe tools/build_installer.py
@@ -46,3 +46,13 @@ El instalador resultante se genera en `dist/Touchline-Analizador-FM26.msi`.
 # Modo solo navegador
 .\.venv\Scripts\python.exe app_desktop.py --browser-only --port 8765
 ```
+
+## Verificación sin ventana
+
+Para comprobar el ejecutable compilado con datos sintéticos y almacenamiento temporal:
+
+```powershell
+.\.venv\Scripts\python.exe -B tools/smoke_packaged.py dist/Touchline/Touchline.exe
+```
+
+El modo `app_desktop.py --headless --no-sync --port PUERTO` ejecuta el servicio sin abrir WebView ni navegador. No cambia el modo de inicio habitual.

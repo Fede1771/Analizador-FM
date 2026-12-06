@@ -41,6 +41,9 @@ def write_snapshot(output, digest='a'*64):
     ]
     for name,value in [('validation.json',report),('squad_full.json',players),('loaned_out.json',loans),('scouting.json',sample_scouting)]:
         (output/name).write_text(json.dumps(value, ensure_ascii=False),encoding='utf-8')
+    import hashlib
+    career_id = hashlib.sha256(b'11:1234').hexdigest()[:24]
+    (output/'scouting_source.json').write_text(json.dumps({'career_id':career_id,'dataset_id':digest[:16]}),encoding='utf-8')
     return load_dataset(output)
 
 
