@@ -5,7 +5,7 @@ Herramientas vigentes, ejecutadas desde la carpeta principal:
 - `check_translations.py`: contrasta etiquetas con el relevamiento.
 - `compare_controls.py` e `inspect_colectivas.py`: inspeccionan instrucciones colectivas.
 - `take_final_screenshots.mjs`: genera las capturas de referencia en `docs/capturas-finales/` usando un servidor y datos de prueba aislados.
-- `build_installer.py --version 1.3.1`: compila el ejecutable con PyInstaller, incluido OR-Tools, y genera el MSI. Requiere WiX y `WixToolset.UI.wixext`; se puede configurar el ejecutable con `WIX_EXE`. Se verifica con WiX 7.0.0.
+- `build_installer.py --version 1.3.1`: compila el ejecutable con PyInstaller, incluido OR-Tools, y genera el MSI. Requiere WiX y `WixToolset.UI.wixext`; se puede configurar el ejecutable con `WIX_EXE`. Se verifica con WiX 4.0.6.
 - `backup_user_data.py --include-project --output RUTA_NUEVA`: respalda datos instalados y del proyecto, verificando cada archivo mediante SHA-256 y generando un manifiesto. No modifica los originales.
 - `vendor_frontend.mjs`: reproduce los recursos locales de Tabulator y ECharts con licencias y manifiesto de hashes; ejecutar con `npm run vendor` después de `npm ci`.
 - `smoke_packaged.py dist/Touchline/Touchline.exe`: comprueba restauración, análisis, simulación, recursos del menú y cierre del ejecutable compilado, usando una carrera sintética y un directorio de datos temporal aislado.

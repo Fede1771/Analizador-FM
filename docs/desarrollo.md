@@ -5,7 +5,7 @@ Documento interno para desarrolladores y mantenimiento de Touchline.
 ## Requisitos de Desarrollo
 - Python 3.12 o 3.14
 - Node.js 18+ (para pruebas de frontend e integración de navegador)
-- WiX Toolset v7 (`dotnet tool install --global wix`) y extensión `WixToolset.UI.wixext`
+- WiX Toolset 4.0.6 (`dotnet tool install --global wix --version 4.0.6`) y extensión `WixToolset.UI.wixext/4.0.6`
 
 ## Ejecución de Pruebas
 

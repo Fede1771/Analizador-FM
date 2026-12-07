@@ -200,7 +200,7 @@ Las pruebas del frontend requieren Node.js; las pruebas de navegador también re
 
 ### Generar el instalador
 
-La compilación requiere PyInstaller, WiX y la extensión `WixToolset.UI.wixext`. El MSI 1.3.1 se verifica con WiX 7.0.0. Las dependencias web se fijan en `package-lock.json` y se incluyen con `npm run vendor`.
+La compilación requiere PyInstaller, WiX y la extensión `WixToolset.UI.wixext`. El MSI 1.3.1 se verifica con WiX 4.0.6. Las dependencias web se fijan en `package-lock.json` y se incluyen con `npm run vendor`.
 
 ```powershell
 .\.venv\Scripts\python.exe -B tools/build_installer.py --version 1.3.1
