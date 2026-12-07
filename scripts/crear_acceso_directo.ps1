@@ -1,10 +1,10 @@
-# Crea un acceso directo en el Escritorio de Windows para iniciar Touchline Analizador FM26
+# Crea un acceso directo en el Escritorio de Windows para iniciar Touchline Analizador FM27
 $ErrorActionPreference = "Stop"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
 $workspace = Split-Path -Parent $PSScriptRoot
 $desktop = [Environment]::GetFolderPath("Desktop")
-$shortcutPath = Join-Path $desktop "Touchline - Analizador FM26.lnk"
+$shortcutPath = Join-Path $desktop "Touchline - Analizador FM27.lnk"
 $pythonw = Join-Path $workspace ".venv\Scripts\pythonw.exe"
 $appScript = Join-Path $workspace "app_desktop.py"
 $iconPath = Join-Path $workspace "web\touchline.ico"
@@ -30,7 +30,7 @@ $shortcut.WorkingDirectory = $workspace
 if (Test-Path $iconPath) {
     $shortcut.IconLocation = "$iconPath,0"
 }
-$shortcut.Description = "Touchline · Analizador Football Manager 26"
+$shortcut.Description = "Touchline · Analizador Football Manager 27"
 $shortcut.Save()
 
 # Notificar al explorador de Windows para que refresque la caché de íconos del Escritorio

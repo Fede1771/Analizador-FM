@@ -67,7 +67,7 @@ def main():
     logger = logging.getLogger('touchline.desktop')
     if sys.platform == 'win32':
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID('touchline.analizador.fm26.desktop')
-    parser = argparse.ArgumentParser(description='Touchline · Analizador FM26')
+    parser = argparse.ArgumentParser(description='Touchline · Analizador FM27')
     parser.add_argument('--port', type=int, default=8765)
     parser.add_argument('--browser-only', action='store_true')
     parser.add_argument('--headless', action='store_true', help='Ejecutar el servicio local sin abrir una ventana (verificación).')
@@ -128,7 +128,7 @@ def main():
             quit_requested.wait()
         else:
             import webview
-            window = webview.create_window('Touchline · Analizador FM26', url=url, width=1360, height=920,
+            window = webview.create_window('Touchline · Analizador FM27', url=url, width=1360, height=920,
                 min_size=(720,600), text_select=True, confirm_close=False)
             window.events.closed += cleanup
             server.request_shutdown = window.destroy

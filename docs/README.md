@@ -15,3 +15,6 @@
 - [Referencia de FM26](fm26-reference.md) y [localización latinoamericana](obtener-localizacion-latam.md).
 
 Las partidas y configuraciones personales permanecen en `data/`, fuera de esta documentación. Los informes y las capturas del relevamiento original conservan sus rutas para mantener válidas las referencias y el ZIP.
+
+- [FM27 y procedencia del catálogo](fm27.md).
+- [Novedades de 1.3.1](releases/1.3.1.md).

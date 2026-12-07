@@ -19,7 +19,7 @@ def request(path,body=None,method=None,headers=None):
         return response.status,json.load(response)
 
 _,data=request('/api/data')
-assert data is not None,'First upload an FM26 save in the app.'
+assert data is not None,'First upload an FM27 save in the app.'
 assert len(data['players'])>0
 assert data['fm26_reference']['localization']['locale']=='es-419'
 assert all('ability' not in p and 'personality' not in p for p in data['players'])

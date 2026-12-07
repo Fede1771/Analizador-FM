@@ -7,6 +7,7 @@ from fm_app.contracts import clean_player, get_transfer_window_status
 from pathlib import Path
 from fm_app.current_tactic import POSITIONS, refresh_stored_tactics
 from fm_app.data_quality import contract_report, scouting_report
+from fm_app.football_data import load_football
 
 LIVERPOOL_REF = json.loads((Path(__file__).parent / 'data/liverpool_reference.json').read_text(encoding='utf-8'))
 
@@ -61,6 +62,7 @@ def load_dataset(folder, storage=None):
     scouting, scouting_source = scouting_report(folder, career_id, report, storage)
 
     return {'id':report['save_sha256'][:16], 'career_id':career_id, 'club':report['club']['name'],
+            'club_uid':report['club']['uid'], 'football':load_football(folder, report),
             'contract_alerts': contract_alerts, 'contract_coverage': contract_coverage,
             'scouting': scouting, 'scouting_source': scouting_source,
             'manager':manager.get('manager_name'), 'source':source,'default_primary_slot':slots[0],

@@ -18,6 +18,9 @@ try {
 import {api, upload, RequestGate} from './api.js';
 import {comparisonView,scenariosView,historyView} from './planning-view.js';
 import {planningController} from './planning.js';
+import {footballController} from './football.js';
+import {nextView,performanceView,marketView} from './football-view.js';
+import {disposeWidgets,mountWidgets,toggleColumn} from './widgets.js';
 import {currentView, freshDraft, storedDraft, reconcileCurrentDraft, isDraftComplete} from './current-view.js';
 import {reconcile, preferenceKey, contextKey} from './session.js';
 import {esc, date} from './format.js';
@@ -31,6 +34,7 @@ const state = {data:null, analysis:null, simulation:null, byId:new Map(), prefs:
 let trackedJob=null, loadVersion=0, saveQueue=Promise.resolve(), stopped=false;
 const handledJobs=new Set();
 const planning=planningController({state,render,toast,showDialog,refresh,saveCurrentDraft,loadDataset});
+const football=footballController({state,render,toast,download});
 
 function toast(message, error=false) {
   const el=$('#toast');
@@ -56,6 +60,7 @@ function progress() {
 
 function render({focusHeading=false}={}) {
   const content=$('#content');
+  disposeWidgets();
   const active=document.activeElement;
   const focus=content.contains(active)&&active.id?{id:active.id,start:active.selectionStart,end:active.selectionEnd}:null;
   const open=new Map([...content.querySelectorAll('details')].map(d=>[d.id||d.querySelector('summary')?.textContent,d.open]));
@@ -77,9 +82,9 @@ function render({focusHeading=false}={}) {
     const active = key===state.view ? 'aria-current="page"' : '';
     return `<a href="#${key}" ${active} title="${label}"><span class="nav-icon" aria-hidden="true">${icon}</span><span class="nav-label">${label}</span></a>`;
   };
-  $('#nav').innerHTML=[['Juego',['overview','current','tactics','scenarios']],['Plantel',['squad','academy','loans','comparison','history']],['Gestión',['contracts','scouting']],['Ayuda',['method']]].map(([label,keys])=>`<div class="nav-group"><p class="workspace-label">${label}</p>${keys.map(navLink).join('')}</div>`).join('');
+  $('#nav').innerHTML=[['Juego',['overview','next','performance','current','tactics','scenarios']],['Plantel',['squad','academy','loans','comparison','history']],['Gestión',['contracts','scouting']],['Ayuda',['method']]].map(([label,keys])=>`<div class="nav-group"><p class="workspace-label">${label}</p>${keys.map(navLink).join('')}</div>`).join('');
   if(navFocus&&document.body.classList.contains('menu-open'))[...$('#nav').querySelectorAll('a')].find(a=>a.getAttribute('href')===navFocus)?.focus();
-  $('#source-label').textContent=state.data?`${state.data.source.filename} · ${date(state.data.date)}`:'Análisis local · Football Manager 26';
+  $('#source-label').textContent=state.data?`${state.data.source.filename} · ${date(state.data.date)}`:'Análisis local · Football Manager 27';
   $('#groups-button').hidden=!state.data;
   const compBtn=$('#companion-button'); if(compBtn) compBtn.hidden=!state.data;
   let html;
@@ -88,13 +93,16 @@ function render({focusHeading=false}={}) {
   else if(state.view==='current') html=currentView(state);
   else if(state.view==='tactics') html=tactics(state);
   else if(state.view==='contracts') html=contractsView(state);
-  else if(state.view==='scouting') html=scoutingView(state);
+  else if(state.view==='scouting') html=marketView(state);
+  else if(state.view==='next') html=nextView(state);
+  else if(state.view==='performance') html=performanceView(state);
   else if(state.view==='method') html=methodology(state);
   else if(state.view==='comparison') html=comparisonView(state);
   else if(state.view==='scenarios') html=scenariosView(state);
   else if(state.view==='history') html=historyView(state);
   else html=roster(state,state.view);
   content.innerHTML=html;
+  if(state.data)mountWidgets(state);
   if(state.data&&state.error&&state.view!=='tactics') {
     const notice=document.createElement('div');notice.className='notice warning';notice.setAttribute('role','alert');
     notice.innerHTML=`${esc(state.error)} <button class="text-button" data-action="retry">Reintentar análisis</button>`;
@@ -190,7 +198,7 @@ async function loadDataset(provided) {
   } else {
     state.currentDraft.confirmed=false;
   }
-  await Promise.all([refresh(),planning.load(data)]);
+  await Promise.all([refresh(),planning.load(data),football.load(data)]);
   if(version===loadVersion&&state.view==='comparison')planning.enterComparison();
 }
 
@@ -287,7 +295,13 @@ async function auditCurrent() {
 }
 
 async function action(name, button) {
+  if(await football.action(name,button))return;
   if(await planning.action(name,button))return;
+  if(name==='refresh-football') {
+    if(state.uploadBusy)return;
+    const result=await api('/api/tactics/refresh',{method:'POST',body:{dataset_id:state.data.id}});
+    trackedJob=result.job_id;state.uploadBusy=true;state.job={message:'Actualizando calendario, rendimiento y mercado…'};render();return;
+  }
   if(name==='edit-current-slot') {
     $('#dialog').close();$('#current-editor-accordion').open=true;const input=$('#current-player-'+button.dataset.index);input?.scrollIntoView({block:'center'});input?.focus({preventScroll:true});return;
   }
@@ -306,7 +320,7 @@ async function action(name, button) {
       .filter(a => a.action)
       .map(a => `• ${a.title}: ${a.action} (${a.phase_label || (a.phase==='ip'?'Con posesión':a.phase==='oop'?'Sin posesión':'Equipo')})`);
     const text = [
-      `📋 TOUCHLINE FM26 - AJUSTES PARA EL PARTIDO (${state.data?.club || 'Club'}):`,
+      `📋 TOUCHLINE FM27 - AJUSTES PARA EL PARTIDO (${state.data?.club || 'Club'}):`,
       `Esquema: ${nameLabel} | Estilo: ${styleLabel}`,
       '',
       ...(acts.length ? acts : ['• Confirmá el once titular y roles en FM.']),
@@ -420,6 +434,7 @@ document.addEventListener('click',event=>{
 
 document.addEventListener('input',event=>{
   const input=event.target;
+  football.capture(input.closest('form'));
   if(input.id==='prompt-input'||input.id==='quick-prompt-input')state.promptDraft=input.value;
   if(input.id==='contracts-search') {state.contractsFilter.query=input.value;render();}
   if(input.id==='scouting-search') {state.scoutingFilter.query=input.value;render();}
@@ -428,6 +443,8 @@ document.addEventListener('input',event=>{
 
 document.addEventListener('change',event=>{
   const input=event.target;
+  football.capture(input.closest('form'));
+  if(input.dataset.gridColumn){toggleColumn(input.dataset.gridColumn,input.checked,state);return;}
   Promise.resolve().then(async()=>{
     if(planning.change(input))return;
     if(input.dataset.current) {
@@ -516,6 +533,7 @@ document.addEventListener('change',event=>{
 });
 
 document.addEventListener('submit',event=>{
+  if(['match-form','performance-form','market-form','recruit-form','intervention-form','market-preset-form'].includes(event.target.id)){event.preventDefault();football.submit(event.target).catch(error=>toast(error.message,true));return;}
   if(['scenario-form','scenario-rename-form'].includes(event.target.id)){event.preventDefault();planning.submit(event.target).catch(error=>toast(error.message,true));return;}
   if(!['groups-form','sync-form','retention-form'].includes(event.target.id))return;
   event.preventDefault();const form=event.target,fd=new FormData(form);

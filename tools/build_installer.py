@@ -47,6 +47,7 @@ def build_pyinstaller():
         '--collect-all', 'pythonnet',
         '--collect-all', 'clr_loader',
         '--collect-all', 'fmsave',
+        '--collect-all', 'ortools',
         str(ROOT / 'app_desktop.py')
     ]
     print(f"Ejecutando: {' '.join(cmd)}")
@@ -57,7 +58,7 @@ def build_pyinstaller():
     print("Compilación de PyInstaller completada con éxito.")
 
 
-def generate_wix_source(dist_dir: Path, out_wxs: Path, icon_path: Path, license_path: Path, version='1.2.0'):
+def generate_wix_source(dist_dir: Path, out_wxs: Path, icon_path: Path, license_path: Path, version='1.3.1'):
     print("=== PASO 2: Generando archivo fuente de WiX (.wxs) ===")
     dist_dir = dist_dir.resolve()
     
@@ -125,12 +126,12 @@ def generate_wix_source(dist_dir: Path, out_wxs: Path, icon_path: Path, license_
     posix_license = str(license_path.resolve()).replace('\\', '/')
 
     wxs_content = f"""<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
-  <Package Name="Touchline · Analizador FM26"
+  <Package Name="Touchline · Analizador FM27"
            Manufacturer="Touchline"
            Version="{version}"
            UpgradeCode="4E565251-5443-4C4E-8765-202610260001"
            Scope="perUser">
-    <MajorUpgrade DowngradeErrorMessage="Ya hay una versión más reciente de Touchline instalada." />
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="Ya hay una versión más reciente de Touchline instalada." />
     <MediaTemplate EmbedCab="yes" />
     <WixVariable Id="WixUILicenseRtf" Value="{posix_license}" />
 
@@ -155,13 +156,13 @@ def generate_wix_source(dist_dir: Path, out_wxs: Path, icon_path: Path, license_
     <Component Id="C_Shortcuts" Directory="INSTALLFOLDER" Guid="5E565251-5443-4C4E-8765-202610260002">
       <Shortcut Id="DesktopShortcut"
                 Directory="DesktopFolder"
-                Name="Touchline · Analizador FM26"
+                Name="Touchline · Analizador FM27"
                 Target="[!TouchlineExe]"
                 WorkingDirectory="INSTALLFOLDER"
                 Icon="AppIcon" />
       <Shortcut Id="StartMenuShortcut"
                 Directory="AppProgramMenuFolder"
-                Name="Touchline · Analizador FM26"
+                Name="Touchline · Analizador FM27"
                 Target="[!TouchlineExe]"
                 WorkingDirectory="INSTALLFOLDER"
                 Icon="AppIcon" />
@@ -171,7 +172,7 @@ def generate_wix_source(dist_dir: Path, out_wxs: Path, icon_path: Path, license_
 
 {chr(10).join(components_xml)}
 
-    <Feature Id="MainFeature" Title="Touchline · Analizador FM26" Level="1">
+    <Feature Id="MainFeature" Title="Touchline · Analizador FM27" Level="1">
       {chr(10).join('      ' + r for r in feature_refs)}
     </Feature>
 
@@ -201,7 +202,7 @@ def build_msi(wxs_file: Path, msi_output: Path):
 def main():
     parser = argparse.ArgumentParser(description="Touchline Standalone Packaging & MSI Builder")
     parser.add_argument('--skip-pyinstaller', action='store_true', help="Omitir el paso de PyInstaller si dist/Touchline ya existe")
-    parser.add_argument('--version', default='1.2.0', help='Versión MSI (mayor.menor.revisión)')
+    parser.add_argument('--version', default='1.3.1', help='Versión MSI (mayor.menor.revisión)')
     args = parser.parse_args()
     if len(args.version.split('.')) != 3 or not all(p.isdigit() and 0 <= int(p) <= 65535 for p in args.version.split('.')):
         parser.error('La versión debe tener tres números entre 0 y 65535.')
@@ -215,7 +216,7 @@ def main():
     wxs_path = ROOT / 'dist' / 'Touchline.wxs'
     icon_path = ROOT / 'web' / 'touchline.ico'
     license_path = ROOT / 'tools' / 'license.rtf'
-    msi_path = ROOT / 'dist' / 'Touchline-Analizador-FM26.msi'
+    msi_path = ROOT / 'dist' / 'Touchline-Analizador-FM27.msi'
 
     generate_wix_source(dist_dir, wxs_path, icon_path, license_path, args.version)
     build_msi(wxs_path, msi_path)

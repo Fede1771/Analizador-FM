@@ -54,7 +54,7 @@ try {
         (entry.url?.includes('/api/simulate') || (expectingLegacyConflict && entry.url?.includes('/api/analyze')));
       // Save-change fixtures can replace the server snapshot before the client
       // observes it. A handled 409 on these endpoints is the stale-write guard.
-      const expectedSnapshotConflict = entry.text.includes('409') && /\/api\/(current-tactic|planning|preferences)$/.test(entry.url || '');
+      const expectedSnapshotConflict = entry.text.includes('409') && /\/api\/(current-tactic|planning|preferences|analyze|simulate|performance|market\/search)$/.test(entry.url || '');
       if(!expectedValidation&&!expectedSnapshotConflict)errors.push(`${entry.text} [${entry.url||''}]`);
     }
   });
@@ -185,12 +185,12 @@ try {
     assert.ok(await evaluate(`document.querySelectorAll('.contract-summary-pill').length >= 4`));
     assert.ok(await evaluate(`document.querySelector('#contracts-search') !== null`));
   });
-  await check('scouting view displays position pills and scouted targets',async()=>{
+  await check('market displays search, advanced grid and joint recruitment',async()=>{
     await navigate('scouting');
-    await wait(`document.querySelector('.scouting-banner-strip')`,'scouting strip');
-    assert.ok(await evaluate(`document.querySelector('h1').textContent.includes('Ojeo')`));
-    assert.ok(await evaluate(`document.querySelectorAll('[data-scout-position]').length >= 10`));
-    assert.ok(await evaluate(`document.querySelector('#scouting-search') !== null`));
+    await wait(`document.querySelector('#market-grid .tabulator-row')`,'market grid');
+    assert.ok(await evaluate(`document.querySelector('h1').textContent.includes('ojeo')`));
+    assert.ok(await evaluate(`document.querySelector('#market-form') !== null`));
+    assert.ok(await evaluate(`document.querySelector('#recruit-form') !== null`));
   });
   await check('squad view displays overcrowding recommendations and status badges',async()=>{
     await navigate('squad');
@@ -210,7 +210,7 @@ try {
   await check('preferences survive a new save',async()=>{await change({id:'save-next'});await wait(`document.querySelector('#source-label') && !document.querySelector('#activity').hidden`,'dataset refresh');await wait(`document.querySelector('#activity').hidden`,'refresh finished');await navigate('tactics');await ready();assert.equal(await evaluate(`document.querySelector('#formation-select').value`),'352');assert.equal(await evaluate(`document.querySelector('#style-select').value`),'press');});
   await check('sidebar icons and collapsible menu toggle', async () => {
     const navSvgCount = await evaluate(`document.querySelectorAll('#nav a .nav-icon svg').length`);
-    assert.equal(navSvgCount, 12);
+    assert.equal(navSvgCount, 14);
     assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#nav .workspace-label')).map(e=>e.textContent)`),['Juego','Plantel','Gestión','Ayuda']);
     assert.equal(await evaluate(`document.querySelector('#nav a[href="#insights"]')`),null);
     const toggle = await evaluate(`document.querySelector('#sidebar-toggle') !== null`);

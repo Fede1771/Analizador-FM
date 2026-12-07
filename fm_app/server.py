@@ -19,6 +19,8 @@ from fm_app.storage import ROOT, STORAGE, atomic_json, read_json
 from fm_app.watcher import SaveWatcher
 from fm_app.planning import compare_players
 from fm_app.data_quality import legacy_scouting, link_legacy_scouting, scouting_report
+from fm_app.matchday import plan_matches
+from fm_app.market import search_market, plan_recruitment
 
 STATIC = ROOT/'web'
 logger = logging.getLogger(__name__)
@@ -74,6 +76,13 @@ class Handler(BaseHTTPRequestHandler):
             except (ValueError, OSError) as error:
                 return self.reply(400, {'error': str(error)})
             return self.reply(200, value)
+        if path == '/api/strategy':
+            try:
+                with state.lock:
+                    value = state.strategy.read(state.dataset) if state.dataset else None
+                return self.reply(200, value)
+            except (ValueError, OSError) as error:
+                return self.reply(400, {'error': str(error)})
         if path == '/api/scouting/legacy':
             with state.lock:
                 data = state.dataset
@@ -156,6 +165,25 @@ class Handler(BaseHTTPRequestHandler):
                 data = state.dataset
             if data is None:
                 return self.reply(409, {'error': 'Cargá una partida .fm para continuar.'})
+            if self.path in ('/api/matchday', '/api/performance', '/api/market/search', '/api/market/plan', '/api/strategy'):
+                with state.lock:
+                    if state.dataset is not data or params.get('dataset_id') != data['id'] or params.get('career_id') != data['career_id']:
+                        return self.reply(409, {'error': 'La partida cambió. Actualizá la pantalla.'})
+                    if self.path == '/api/strategy':
+                        return self.reply(200, state.strategy.update(data, params))
+                    if self.path == '/api/performance':
+                        value = state.performance.view(data, params, state.strategy.read(data)['interventions'])
+                # Solvers run without the application lock, keeping status and imports responsive.
+                if self.path == '/api/matchday':
+                    value = plan_matches(data, params)
+                elif self.path == '/api/market/search':
+                    value = search_market(data, params)
+                elif self.path == '/api/market/plan':
+                    value = plan_recruitment(data, params)
+                with state.lock:
+                    if state.dataset is not data:
+                        return self.reply(409, {'error': 'La partida cambió durante el cálculo. Volvé a intentarlo.'})
+                return self.reply(200, value)
             if self.path in ('/api/planning', '/api/compare', '/api/scouting/link'):
                 with state.lock:
                     if state.dataset is not data or params.get('dataset_id') != data['id'] or params.get('career_id') != data['career_id']:

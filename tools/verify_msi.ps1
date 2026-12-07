@@ -1,4 +1,4 @@
-$msiPath = (Resolve-Path "dist/Touchline-Analizador-FM26.msi").Path
+$msiPath = (Resolve-Path "dist/Touchline-Analizador-FM27.msi").Path
 $installer = New-Object -ComObject WindowsInstaller.Installer
 $db = $installer.GetType().InvokeMember("OpenDatabase", "InvokeMethod", $null, $installer, @($msiPath, 0))
 

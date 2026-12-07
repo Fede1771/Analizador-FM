@@ -227,7 +227,7 @@ export function renderDynamicChecklist(result, state) {
           <div class="checklist-title-box">
             <span class="checklist-icon">✓</span>
             <div>
-              <h4>Once equilibrado en FM26</h4>
+              <h4>Once equilibrado en FM27</h4>
               <small class="checklist-subtitle">No se detectaron alertas críticas ni ajustes necesarios para este once.</small>
             </div>
           </div>
@@ -257,7 +257,7 @@ export function renderDynamicChecklist(result, state) {
           <span class="checklist-icon" aria-hidden="true">!</span>
           <div>
             <h4>Ajustes prioritarios para FM</h4>
-            <small class="checklist-subtitle">Marcá los ajustes aplicados en la pantalla táctica de FM26.</small>
+            <small class="checklist-subtitle">Marcá los ajustes aplicados en la pantalla táctica de FM27.</small>
           </div>
         </div>
         <div class="checklist-status-pill ${allChecked ? 'status-ready' : 'status-pending'}">
@@ -415,7 +415,7 @@ export function currentView(state) {
   const phaseKey=state.phase==='ip'?'in_possession':'out_of_possession';
   return `<div class="page-heading">
     <div>
-      <span class="eyebrow">Tu once en FM26 · Revisión táctica</span>
+      <span class="eyebrow">Tu once en FM27 · Revisión táctica</span>
       <h1>Mi táctica</h1>
       <p>Evaluación de encaje y ajustes prioritarios para tu once titular actual.</p>
     </div>
@@ -488,7 +488,7 @@ export function currentView(state) {
           <div>
             <span class="eyebrow">Diagnóstico de errores y mejoras</span>
             <h2>Alertas tácticas y mejoras individuales (${result.advice.length})</h2>
-            <p class="muted">Desajustes detectados en tu once, roles e instrucciones, con los cambios recomendados para corregirlos en FM26.</p>
+            <p class="muted">Desajustes detectados en tu once, roles e instrucciones, con los cambios recomendados para corregirlos en FM27.</p>
           </div>
           <span class="status-pill ${result.advice.some(a=>a.severity==='danger')?'pill-pending':'pill-ok'}">
             ${result.advice.filter(a=>a.severity==='danger').length ? `🔴 ${result.advice.filter(a=>a.severity==='danger').length} alertas críticas` : '✓ Sin alertas críticas'}
@@ -540,7 +540,7 @@ export function currentView(state) {
             const rObj = phase === 'ip' ? ipRoleObj : oopRoleObj;
             const subpos = rObj?.subposition_rule ? `<div class="subpos-badge">🛡️ ${rObj.subposition_rule.min_central_defenders ? 'Solo zagas de 3 centrales' : 'Requiere doble pivote'}</div>` : '';
             const behaviors = (Array.isArray(rObj?.behaviors) && rObj.behaviors.length)
-              ? `<div class="role-behaviors-chips">${rObj.behaviors.map(b=>`<span class="behavior-chip" title="Comportamiento inherente al rol en FM26">⚡ ${esc(b)}</span>`).join('')}</div>`
+              ? `<div class="role-behaviors-chips">${rObj.behaviors.map(b=>`<span class="behavior-chip" title="Comportamiento del rol en el catálogo de referencia">⚡ ${esc(b)}</span>`).join('')}</div>`
               : '';
 
             return `<fieldset>
@@ -562,7 +562,7 @@ export function currentView(state) {
         </div>
         <details id="current-instructions-${index}">
           <summary>Instrucciones individuales actuales (${row.instruction_scope || 'Posición'})</summary>
-          <p class="muted">Cada instrucción distingue el <strong>origen del valor</strong> (📥 leído del guardado, 🔒 definido por el rol, ✍️ confirmado manualmente o sin confirmar) de la <strong>disponibilidad del control en FM26</strong> (🔒 bloqueado comprobado, ⚙️ editable comprobado o ❓ disponibilidad no verificada).</p>
+          <p class="muted">Cada instrucción distingue el <strong>origen del valor</strong> (📥 leído del guardado, 🔒 definido por el rol, ✍️ confirmado manualmente o sin confirmar) de la <strong>disponibilidad del control según la evidencia</strong> (🔒 bloqueado comprobado, ⚙️ editable comprobado o ❓ disponibilidad no verificada).</p>
           <div class="instruction-grid">
             ${Object.entries(editor.player_options).map(([id,v])=>{
               const phase = v.phase === 'in_possession' ? 'ip' : 'oop';
@@ -580,15 +580,15 @@ export function currentView(state) {
                   isDisabled = true;
                   const lockedVal = ctx.locked_values[id];
                   if (lockedVal === null) {
-                    lockBadge = '<span class="inst-badge-masked" title="Tapado por ayuda emergente en captura de FM26">🔒 Bloqueado (valor tapado)</span>';
+                    lockBadge = '<span class="inst-badge-masked" title="Tapado por ayuda emergente en captura de referencia">🔒 Bloqueado (valor tapado)</span>';
                     selectedVal = null;
                   } else {
                     selectedVal = lockedVal;
-                    titleAttr = `title="Bloqueado comprobado por el rol en FM26 (${ctx.evidence})"`;
+                    titleAttr = `title="Bloqueado comprobado por el rol en la referencia (${ctx.evidence})"`;
                     lockBadge = `<span class="inst-badge-lock" ${titleAttr}>🔒 Bloqueado comprobado</span>`;
                   }
                 } else if (ctx.editable_groups?.includes(id)) {
-                  titleAttr = `title="Editable comprobado en FM26 (${ctx.evidence})"`;
+                  titleAttr = `title="Editable comprobado en la referencia (${ctx.evidence})"`;
                   lockBadge = `<span class="inst-badge-edit" ${titleAttr}>⚙️ Editable comprobado</span>`;
                 } else {
                   titleAttr = 'title="Disponibilidad del control no verificada en FM para este contexto específico (edición permitida en borrador)"';
@@ -600,7 +600,7 @@ export function currentView(state) {
               }
 
               const originBadge = isDisabled && selectedVal
-                ? '<span class="inst-badge-origin origin-role" title="Valor fijo impuesto por el rol en FM26">🔒 Definido por el rol</span>'
+                ? '<span class="inst-badge-origin origin-role" title="Valor fijo impuesto por el rol en el catálogo">🔒 Definido por el rol</span>'
                 : selectedVal && instSource === 'manual'
                 ? '<span class="inst-badge-origin origin-manual" title="Valor confirmado o editado manualmente por vos">✍️ Confirmado manualmente</span>'
                 : selectedVal && instSource === 'save'
@@ -647,12 +647,12 @@ export function currentView(state) {
       </section>`;
     }).join('')}</div>
     <details>
-      <summary>Instrucciones colectivas actuales y vistas comprobadas en FM26</summary>
-      <p class="muted">Las que no confirmes quedan fuera de la revisión. Los valores son los del catálogo disponible de FM26.</p>
+      <summary>Instrucciones colectivas actuales y vistas de referencia</summary>
+      <p class="muted">Las que no confirmes quedan fuera de la revisión. Los valores son los del catálogo de referencia.</p>
 
       ${Array.isArray(editor.team_views_current) && editor.team_views_current.length ? `
         <details style="margin-bottom: 14px;">
-          <summary>📋 Registro empírico: 8 vistas y 29 estados observados en FM26</summary>
+          <summary>📋 Registro empírico: 8 vistas y 29 estados de referencia</summary>
           <p class="muted"><small>Estados observados directamente en la interfaz del juego durante el relevamiento de la táctica:</small></p>
           <div class="team-views-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px;">
             ${(() => {
@@ -682,7 +682,7 @@ export function currentView(state) {
         if (conflict.length > 0) {
           return `<div class="notice warning" role="alert" style="margin-bottom: 14px;">
             <strong>⚠️ Incompatibilidad detectada en Carreras de apoyo:</strong>
-            <p>Doblar por banda («${esc(curOverlap)}») y Doblar por dentro («${esc(curUnderlap)}») coinciden en ${conflict.includes('left') && conflict.includes('right') ? 'ambas bandas' : conflict.includes('left') ? 'la banda izquierda' : 'la banda derecha'}. En FM26 se excluyen en el mismo costado. Podés seleccionar una opción compatible en los selectores a continuación.</p>
+            <p>Doblar por banda («${esc(curOverlap)}») y Doblar por dentro («${esc(curUnderlap)}») coinciden en ${conflict.includes('left') && conflict.includes('right') ? 'ambas bandas' : conflict.includes('left') ? 'la banda izquierda' : 'la banda derecha'}. En el catálogo de referencia se excluyen en el mismo costado. Podés seleccionar una opción compatible en los selectores a continuación.</p>
           </div>`;
         }
         return '';

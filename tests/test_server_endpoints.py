@@ -118,6 +118,34 @@ class ServerEndpointsTest(unittest.TestCase):
             futures=[executor.submit(self.request,'/api/status') if i%2 else executor.submit(self.request,'/api/sync/config',{'enabled':False,'target_save':'auto'}) for i in range(12)]
             self.assertTrue(all(f.result(timeout=10)[0]==200 for f in futures))
 
+    def test_football_endpoints_are_bound_to_career_and_snapshot(self):
+        from football_fixtures import football_dataset
+        original=self.server.state.dataset
+        self.server.state.dataset=football_dataset()
+        data=self.server.state.dataset
+        body={'dataset_id':data['id'],'career_id':data['career_id']}
+        try:
+            for path in ('/api/matchday','/api/performance','/api/market/search','/api/market/plan','/api/strategy'):
+                with self.subTest(path=path):
+                    self.assertEqual(self.request(path,{**body,'career_id':'other'})[0],409)
+            self.assertEqual(self.request('/api/matchday',{**body,'formation':'433'})[0],200)
+            self.assertEqual(json.loads(self.request('/api/performance',body)[1])['summary']['matches'],3)
+            self.assertEqual(self.request('/api/market/plan',{**body,'budget':2200,'positions':['MC']})[0],200)
+        finally:self.server.state.dataset=original
+
+    def test_solver_keeps_status_responsive_and_discards_replaced_snapshot(self):
+        from copy import deepcopy
+        original=self.server.state.dataset
+        body=self.payload(career_id=original['career_id'])
+        def compute(data,params):
+            self.assertEqual(self.request('/api/status')[0],200)
+            with self.server.state.lock:self.server.state.dataset=deepcopy(data)
+            return {'stale':True}
+        try:
+            with patch('fm_app.server.plan_matches',side_effect=compute):
+                self.assertEqual(self.request('/api/matchday',body)[0],409)
+        finally:self.server.state.dataset=original
+
     def test_invalid_upload_ends_job_and_preserves_dataset(self):
         req=urllib.request.Request(self.base+'/api/import',data=b'bad'*1000,headers={'X-FM-App':'1','X-FM-Filename':'test.fm'},method='PUT')
         with self.assertRaises(urllib.error.HTTPError) as caught:urllib.request.urlopen(req,timeout=5)

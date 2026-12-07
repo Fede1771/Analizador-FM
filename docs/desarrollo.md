@@ -35,7 +35,7 @@ Para compilar el ejecutable y generar el instalador MSI para usuarios finales:
 .\.venv\Scripts\python.exe tools/build_installer.py
 ```
 
-El instalador resultante se genera en `dist/Touchline-Analizador-FM26.msi`.
+El instalador resultante se genera en `dist/Touchline-Analizador-FM27.msi`.
 
 ## Ejecución en Modo Desarrollo
 

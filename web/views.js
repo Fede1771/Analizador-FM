@@ -3,9 +3,11 @@ import {filteredPlayers} from './session.js';
 import {formationCards, tacticResult, rolePlan, supportRunsRecovery} from './tactics-view.js';
 import {actionKey, isActionChecked} from './current-view.js';
 
-export const navigation = {overview:'Centro del club',current:'Mi táctica',tactics:'Propuestas',contracts:'Contratos',scouting:'Ojeo',squad:'Plantilla',academy:'Inferiores',loans:'Cedidos',method:'Cómo se calcula',comparison:'Comparar jugadores',history:'Evolución',scenarios:'Escenarios'};
+export const navigation = {overview:'Centro del club',next:'Próximo partido',performance:'Rendimiento',current:'Mi táctica',tactics:'Propuestas',contracts:'Contratos',scouting:'Ojeo',squad:'Plantilla',academy:'Inferiores',loans:'Cedidos',method:'Cómo se calcula',comparison:'Comparar jugadores',history:'Evolución',scenarios:'Escenarios'};
 
 export const navIcons = {
+  next:'<svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M7 3v4m10-4v4M3 11h18m-13 4 3 3 5-5"></path></svg>',
+  performance:'<svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M5 15l5-5 4 3 7-8"></path></svg>',
   comparison: '<svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M17 3v18M3 7h8M13 17h8M3 12h8M13 12h8"></path></svg>',
   history: '<svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M6 16l5-5 4 2 6-8"></path></svg>',
   scenarios: '<svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="18" rx="1"></rect><rect x="14" y="3" width="7" height="18" rx="1"></rect><path d="M6 8h1M17 8h1M6 12h1M17 12h1"></path></svg>',
@@ -21,7 +23,7 @@ export const navIcons = {
 };
 
 export function welcome(state) {
-  return `<section class="welcome"><span class="eyebrow">Tu partida, en tu equipo</span><h1>Conocé tu plantel.<br><em>Encontrá tu plan de juego.</em></h1><p>Analizá tu club de Football Manager 26, compará diez esquemas y decidí con explicaciones para cada jugador.</p><button class="upload-drop" data-action="import"><span aria-hidden="true">↥</span><strong>Elegí o arrastrá tu partida .fm</strong><small>Hasta 400 MB · Procesamiento local</small></button><div class="welcome-steps"><p><b>01</b> Cargá tu partida</p><p><b>02</b> Confirmá los grupos del club</p><p><b>03</b> Compará tu once y sus alternativas</p></div><p class="muted">La partida original se conserva. Touchline calcula un índice propio de encaje y no predice resultados de partidos.</p>${state.error?`<p class="notice warning">${esc(state.error)}</p><button class="button" data-action="reload">Reintentar conexión</button>`:''}<button class="text-button" data-action="sync">Configurar sincronización automática</button></section>`;
+  return `<section class="welcome"><span class="eyebrow">Tu partida, en tu equipo</span><h1>Conocé tu plantel.<br><em>Encontrá tu plan de juego.</em></h1><p>Analizá tu club de Football Manager 27, compará diez esquemas y decidí con explicaciones para cada jugador.</p><button class="upload-drop" data-action="import"><span aria-hidden="true">↥</span><strong>Elegí o arrastrá tu partida .fm</strong><small>Hasta 400 MB · Procesamiento local</small></button><div class="welcome-steps"><p><b>01</b> Cargá tu partida</p><p><b>02</b> Confirmá los grupos del club</p><p><b>03</b> Compará tu once y sus alternativas</p></div><p class="muted">La partida original se conserva. Touchline calcula un índice propio de encaje y no predice resultados de partidos.</p>${state.error?`<p class="notice warning">${esc(state.error)}</p><button class="button" data-action="reload">Reintentar conexión</button>`:''}<button class="text-button" data-action="sync">Configurar sincronización automática</button></section>`;
 }
 
 function stat(label,value,detail) { return `<article class="stat"><span>${label}</span><strong>${value}</strong><small>${detail}</small></article>`; }
@@ -45,6 +47,7 @@ export function overview(state) {
     </div>
   </div>
 
+  ${state.performance?`<div class="football-columns"><article class="panel"><span class="eyebrow">Agenda del primer equipo</span><h2>${esc(state.performance.upcoming[0]?.opponent||'Sin próximo partido legible')}</h2><p>${state.performance.upcoming[0]?esc(date(state.performance.upcoming[0].date))+' · '+esc(state.performance.upcoming[0].venue):'Actualizá la lectura para consultar el calendario.'}</p><button class="button primary" data-view="next">Preparar próximo partido</button></article><article class="panel"><span class="eyebrow">Rendimiento observado</span><h2>${number(state.performance.summary.points_per_match,2)} puntos por partido</h2><p>${state.performance.summary.matches} partidos de muestra · xG ${number(state.performance.summary.metrics.xg_for.mean,2)} a favor / ${number(state.performance.summary.metrics.xg_against.mean,2)} rival</p><button class="button" data-view="performance">Ver rendimiento</button></article></div>`:''}
   <div class="executive-dashboard-grid">
     <article class="exec-card exec-card-match">
       <div class="exec-card-header">
@@ -119,7 +122,7 @@ export function overview(state) {
             <small>${scoutingCount} futbolistas evaluados en tu partida</small>
           </div>
         </div>
-        <span class="role-badge-subtle">Mercado FM26</span>
+        <span class="role-badge-subtle">Mercado FM27</span>
       </div>
       <div class="exec-card-body">
         <div class="exec-alert-box alert-info">
@@ -187,7 +190,7 @@ export function tactics(state) {
       </div>
       <details id="prompt-details" ${state.promptDraft ? 'open' : ''}>
         <summary>Idea de juego o pedido personalizado</summary>
-        <label for="prompt-input">Instrucción en lenguaje natural <small>Interpretación con reglas y estilos de FM26 · Ctrl + Enter</small></label>
+        <label for="prompt-input">Instrucción en lenguaje natural <small>Interpretación con reglas y estilos de FM27 · Ctrl + Enter</small></label>
         <textarea id="prompt-input" maxlength="2000" rows="2" placeholder="Ej.: posesión paciente, muchas ocasiones y solidez atrás...">${esc(state.promptDraft)}</textarea>
         <div class="actions">
           <button class="button primary" data-action="apply-prompt">Aplicar idea</button>
@@ -372,7 +375,7 @@ export function roster(state,kind) {
 
 export function methodology(state) {
   const m=state.data.methodology;
-  return `<div class="page-heading"><div><h1>Cómo se calcula</h1><p>Las reglas, los datos y sus límites.</p></div></div><section class="panel prose"><h2>Índice propio de Touchline</h2><p>${esc(m.formula)}</p><p>El puntaje no es una probabilidad de victoria ni una calificación del motor de FM.</p><h3>Construcción del once y banco</h3><p>${esc(m.lineup)}</p><p>Las alertas de nivel comparan cada puesto con la media del once, con un margen de ocho puntos. La cobertura del banco usa familiaridad de ambas fases.</p><h3>Inferiores</h3><p>${esc(m.academy)}</p><h3>Lenguaje natural</h3><p>Se utilizan reglas de reconocimiento, negaciones y prioridades explícitas. La interpretación se muestra en Tácticas y puede corregirse mediante estilo, formación y ajustes de equipo.</p><h3>Datos y límites</h3><p>Se usan atributos visibles. La extracción realiza controles de estructura y rangos; eso no demuestra que cada dato coincida con la ficha del juego. La verificación de etiquetas se informa por rol.</p><p>Confirmá lesiones, sanciones, inscripción, familiaridad táctica, rival, carga de partidos y condiciones de repesca dentro de FM. No se exportan tácticas .fmf.</p><h3>Persistencia</h3><p>Las preferencias se conservan por club e identificador del manager; las copias de una misma carrera comparten configuración. Los resultados se invalidan con cada guardado y cambio de contexto.</p></section><details class="panel"><summary>Catálogo de roles de FM26 y atributos (${Object.keys(m.roles).length} roles)</summary>${Object.values(m.roles).map(r=>`<details><summary>${esc(r.name)} [${esc(r.abbreviation||'ROL')}] · ${r.phase==='in_possession'?'Con posesión (CP)':'Sin posesión (SP)'}</summary><p>${esc(r.english)} · Posiciones: ${esc(r.positions.map(pos).join(', '))}</p>${r.subposition_rule ? `<p class="notice">🛡️ Subpuesto: ${r.subposition_rule.min_central_defenders ? 'Requiere línea de al menos 3 centrales' : 'Requiere doble pivote'}</p>` : ''}${Array.isArray(r.behaviors) && r.behaviors.length ? `<p><strong>Comportamientos inherentes al rol:</strong></p><div class="role-behaviors-chips">${r.behaviors.map(b=>`<span class="behavior-chip">⚡ ${esc(b)}</span>`).join('')}</div>` : ''}<p><strong>Atributos requeridos:</strong> ${esc(Object.keys(r.weights).map(k=>state.data.attributes[k] || k).join(', '))}</p><p class="muted"><small>${r.key_attributes_ui_verified ? '✅ Atributos clave cotejados en interfaz de FM26' : 'ℹ️ Ponderación analítica propia de Touchline (80/20), no del motor interno de FM'}</small></p><a href="${esc(r.source)}" target="_blank" rel="noreferrer">Fuente del rol ↗</a></details>`).join('')}</details>`;
+  return `<div class="page-heading"><div><h1>Cómo se calcula</h1><p>Las reglas, los datos y sus límites.</p></div></div><section class="panel prose"><h2>Índice propio de Touchline</h2><p>${esc(m.formula)}</p><p>El puntaje no es una probabilidad de victoria ni una calificación del motor de FM.</p><h3>Construcción del once y banco</h3><p>${esc(m.lineup)}</p><p>Las alertas de nivel comparan cada puesto con la media del once, con un margen de ocho puntos. La cobertura del banco usa familiaridad de ambas fases.</p><h3>Inferiores</h3><p>${esc(m.academy)}</p><h3>Lenguaje natural</h3><p>Se utilizan reglas de reconocimiento, negaciones y prioridades explícitas. La interpretación se muestra en Tácticas y puede corregirse mediante estilo, formación y ajustes de equipo.</p><h3>Datos y límites</h3><p>Se usan atributos visibles. La extracción realiza controles de estructura y rangos; eso no demuestra que cada dato coincida con la ficha del juego. La verificación de etiquetas se informa por rol.</p><p>Confirmá lesiones, sanciones, inscripción, familiaridad táctica, rival, carga de partidos y condiciones de repesca dentro de FM. No se exportan tácticas .fmf.</p><h3>Persistencia</h3><p>Las preferencias se conservan por club e identificador del manager; las copias de una misma carrera comparten configuración. Los resultados se invalidan con cada guardado y cambio de contexto.</p></section><details class="panel"><summary>Catálogo de roles de referencia y atributos (${Object.keys(m.roles).length} roles)</summary>${Object.values(m.roles).map(r=>`<details><summary>${esc(r.name)} [${esc(r.abbreviation||'ROL')}] · ${r.phase==='in_possession'?'Con posesión (CP)':'Sin posesión (SP)'}</summary><p>${esc(r.english)} · Posiciones: ${esc(r.positions.map(pos).join(', '))}</p>${r.subposition_rule ? `<p class="notice">🛡️ Subpuesto: ${r.subposition_rule.min_central_defenders ? 'Requiere línea de al menos 3 centrales' : 'Requiere doble pivote'}</p>` : ''}${Array.isArray(r.behaviors) && r.behaviors.length ? `<p><strong>Comportamientos inherentes al rol:</strong></p><div class="role-behaviors-chips">${r.behaviors.map(b=>`<span class="behavior-chip">⚡ ${esc(b)}</span>`).join('')}</div>` : ''}<p><strong>Atributos requeridos:</strong> ${esc(Object.keys(r.weights).map(k=>state.data.attributes[k] || k).join(', '))}</p><p class="muted"><small>${r.key_attributes_ui_verified ? '✅ Atributos clave cotejados en la interfaz de referencia' : 'ℹ️ Ponderación analítica propia de Touchline (80/20), no del motor interno de FM'}</small></p><a href="${esc(r.source)}" target="_blank" rel="noreferrer">Fuente del rol ↗</a></details>`).join('')}</details>`;
 }
 
 export function playerDialog(state,id) {
@@ -584,7 +587,7 @@ export function scoutingView(state) {
 
   return `<div class="page-heading">
     <div>
-      <span class="eyebrow">Mercado de fichajes y Scouting FM26</span>
+      <span class="eyebrow">Mercado de fichajes y Scouting FM27</span>
       <h1>Ojeo de Mercado</h1>
       <p>Futbolistas destacados de otros clubes en tu partida, analizados según su encaje táctico con tu idea de juego.</p>
     </div>

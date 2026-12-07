@@ -11,15 +11,16 @@ ARTIFACTS=Path(sys.argv[1]).resolve()
 ARTIFACTS.mkdir(parents=True, exist_ok=True)
 sys.path[:0]=[str(ROOT),str(ROOT/'tests')]
 from fixtures import dataset
+from football_fixtures import football_dataset
 from fm_app.server import create_app_server,Handler
 from fm_app.contracts import cache_key
 from fm_app.analysis import analyze
 from fm_app.storage import atomic_json
 
 temp=TemporaryDirectory(prefix='touchline-ui-')
-server=create_app_server(port=0,storage=Path(temp.name)/'imports',config_file=Path(temp.name)/'sync.json',start_watcher=False)
+server=create_app_server(port=int(sys.argv[3]) if len(sys.argv)>3 else 0,storage=Path(temp.name)/'imports',config_file=Path(temp.name)/'sync.json',start_watcher=False)
 server.watcher.configure(folder=str(Path(temp.name)/'games'),enabled=False)
-original=dataset()
+original=football_dataset()
 from fm_app.tactics import FORMATION_CATALOG
 from fm_app.fm26 import ROLES
 stored_records=[]

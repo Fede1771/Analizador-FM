@@ -1,0 +1,17 @@
+{
+  "name": "touchline-development",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "vendor": "node tools/vendor_frontend.mjs",
+    "test:ui": "playwright test",
+    "test:frontend": "node --test tests/frontend.test.mjs"
+  },
+  "dependencies": {
+    "echarts": "6.1.0",
+    "tabulator-tables": "6.7.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}

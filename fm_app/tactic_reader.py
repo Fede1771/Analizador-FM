@@ -222,9 +222,12 @@ def read_team_selections(career, tactics):
         starts = _block_starts(section, sorted({t.team_id for t in tactics}), layout)
         for team_id, start in starts.items():
             end = min((offset for offset in starts.values() if offset > start), default=len(section))
-            _read_selection_part(section, start, end, layout, info.file_name)
-            _, cursor = _read_text(section, start + 4 + len(layout.block_marker), end, layout, info.file_name, 'selección')
-            selectors = struct.unpack_from('<26I', section, cursor)
+            part = _read_selection_part(section, start, end, layout, info.file_name)
+            if hasattr(part, 'slots'):
+                selectors = part.slots  # fmsave 0.18 retains empty places in this field.
+            else:
+                _, cursor = _read_text(section, start + 4 + len(layout.block_marker), end, layout, info.file_name, 'selección')
+                selectors = struct.unpack_from('<26I', section, cursor)
             selected = []
             for selector in selectors[:11]:
                 at = index.position_by_pindex.get(selector - 1)

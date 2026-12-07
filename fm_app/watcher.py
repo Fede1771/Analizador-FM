@@ -9,7 +9,7 @@ from fm_app.contracts import ACTIVE_STATES
 from fm_app.storage import atomic_json, read_json, valid_import_id
 
 logger = logging.getLogger(__name__)
-DEFAULT_GAMES_DIR = Path.home()/'Documents'/'Sports Interactive'/'Football Manager 26'/'games'
+DEFAULT_GAMES_DIR = Path.home()/'Documents'/'Sports Interactive'/'Football Manager 27'/'games'
 
 
 class SaveWatcher:

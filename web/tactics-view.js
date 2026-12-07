@@ -5,7 +5,7 @@ export function rolePlan(role) {
   const badge = role.role_abbrev || role.abbreviation || '';
   const subpos = role.subposition_rule ? `<div class="subpos-badge">🛡️ ${role.subposition_rule.min_central_defenders ? 'Requiere línea de al menos 3 centrales' : 'Requiere doble pivote'}</div>` : '';
   const behaviorsChips = Array.isArray(role.behaviors) && role.behaviors.length
-    ? `<div class="role-behaviors-chips">${role.behaviors.map(b => `<span class="behavior-chip" title="Comportamiento inherente al rol en FM26">⚡ ${esc(b)}</span>`).join('')}</div>`
+    ? `<div class="role-behaviors-chips">${role.behaviors.map(b => `<span class="behavior-chip" title="Comportamiento del rol en el catálogo de referencia">⚡ ${esc(b)}</span>`).join('')}</div>`
     : '';
   const scopeBadge = role.scope ? `<span class="advice-chip" style="margin-left:6px;">Ámbito: ${esc(role.scope)}</span>` : '';
 
@@ -124,10 +124,10 @@ export function instructions(tactic, data, prefs, draft = {}) {
       <select id="override-${item.id}" data-override="${item.id}" data-applied="${esc(applied ?? '')}">${selected == null ? '<option value="" selected disabled>Elegí un valor para este eje</option>' : ''}${opts}</select>
       <p>${esc(item.reason)}</p></article>`;
   };
-  return `<details class="panel"><summary>Instrucciones de equipo · ${tactic.instructions.length} ajustes</summary><p class="muted">Las etiquetas proceden del catálogo FM26; las elecciones y el índice de encaje son recomendaciones de Touchline.</p>
+  return `<details class="panel"><summary>Instrucciones de equipo · ${tactic.instructions.length} ajustes</summary><p class="muted">Las etiquetas proceden del catálogo de referencia; las elecciones y el índice de encaje son recomendaciones de Touchline.</p>
     ${existingConflict.length ? `<div class="notice warning" role="alert">
       <strong>⚠️ Incompatibilidad detectada en Carreras de apoyo:</strong>
-      <p>Doblar por banda («${esc(currentOverlap)}») y Doblar por dentro («${esc(currentUnderlap)}») coinciden en ${existingConflict.includes('left') && existingConflict.includes('right') ? 'ambas bandas' : existingConflict.includes('left') ? 'la banda izquierda' : 'la banda derecha'}. En FM26 se excluyen en el mismo costado. Podés seleccionar una opción compatible en los selectores a continuación.</p>
+      <p>Doblar por banda («${esc(currentOverlap)}») y Doblar por dentro («${esc(currentUnderlap)}») coinciden en ${existingConflict.includes('left') && existingConflict.includes('right') ? 'ambas bandas' : existingConflict.includes('left') ? 'la banda izquierda' : 'la banda derecha'}. En el catálogo de referencia se excluyen en el mismo costado. Podés seleccionar una opción compatible en los selectores a continuación.</p>
     </div>` : ''}
     ${pendingCount ? `<p class="notice" data-pending-overrides role="status">Tenés ${pendingCount} ${pendingCount === 1 ? 'cambio sin aplicar' : 'cambios sin aplicar'}. Revisá los valores y pulsá “Aplicar ajustes” para actualizar la propuesta.</p>` : ''}
     <div class="instruction-grid">${['in_possession', 'out_of_possession'].map(phase => `<section><h3>${phase === 'in_possession' ? 'Con posesión' : 'Sin posesión'}</h3>${tactic.instructions.filter(item => item.phase === phase).map(instruction).join('')}</section>`).join('')}</div>

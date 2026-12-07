@@ -31,7 +31,7 @@ if %ERRORLEVEL% equ 0 (
     echo    INSTALADOR MSI CREADO CON EXITO
     echo ==========================================================
     echo El archivo listo para compartir se encuentra en:
-    echo   dist\Touchline-Analizador-FM26.msi
+    echo   dist\Touchline-Analizador-FM27.msi
     echo.
     echo Solo tenes que enviarle este archivo .msi a cualquier persona.
     echo El destinatario solo le hace doble clic y se instala solo!

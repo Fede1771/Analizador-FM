@@ -107,6 +107,8 @@ def scouting_report(folder, career_id, report, storage=None):
     rows = normalize_scouts(rows)
     return rows, {'origin': origin, 'date': source_date, 'dataset_id': source_dataset,
                   'career_id': career_id, 'count': len(rows),
+                  'selection': stamp.get('selection') if fresh else None,
+                  'total_external': stamp.get('total_external') if fresh else None,
                   'legacy_available': origin == 'unverified_legacy' or (cache_root.parent / 'scouting_cache.json').is_file()}
 
 

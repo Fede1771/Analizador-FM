@@ -16,6 +16,8 @@ from fm_app.dataset import load_dataset
 from fm_app.fm26 import ENGINE_VERSION
 from fm_app.storage import ROOT, STORAGE, ImportStorage, atomic_json, read_json
 from fm_app.planning import PlanningStore
+from fm_app.strategy import StrategyStore
+from fm_app.performance import PerformanceStore
 from fm_app.data_quality import scouting_fingerprint
 
 logger = logging.getLogger(__name__)
@@ -29,6 +31,8 @@ class AppState:
         self.store = ImportStorage(storage)
         self.storage = self.store.root
         self.planning = PlanningStore(self.storage)
+        self.strategy = StrategyStore(self.storage)
+        self.performance = PerformanceStore(self.storage)
         self.dataset, self.restore_error = None, None
         self.closing = threading.Event()
         self.process = None
@@ -80,6 +84,7 @@ class AppState:
         try:
             with self.lock:
                 self.planning.record(data)
+                self.performance.ingest(data)
         except (OSError, ValueError, TypeError, KeyError):
             logger.exception('No se pudo guardar la observación de evolución')
 
@@ -139,7 +144,7 @@ class AppState:
             target = folder/'save.fm'
             shutil.copy2(source, target)
             self._validate_save(target)
-            atomic_json(folder/'import.json', {**metadata, 'imported_at':datetime.now(timezone.utc).isoformat()})
+            atomic_json(folder/'import.json', {**metadata, 'reader_upgrade': True, 'imported_at':datetime.now(timezone.utc).isoformat()})
             self.import_save(job_id, target, folder)
         except Exception as error:
             self.progress(job_id, 'error', str(error))
@@ -196,7 +201,7 @@ class AppState:
                 if self.closing.is_set():
                     raise InterruptedError('Importación cancelada al cerrar.')
                 if code:
-                    raise ValueError('No se pudo extraer la plantilla. Verificá FM26 y un único club gestionado. Se conserva el análisis anterior.')
+                    raise ValueError('No se pudo extraer la plantilla. Verificá el formato de la partida y un único club gestionado. Se conserva el análisis anterior.')
             except subprocess.TimeoutExpired:
                 process.kill(); process.wait()
                 raise ValueError('La lectura superó los cinco minutos. Se conserva el análisis anterior.')
@@ -231,7 +236,8 @@ class AppState:
                 self.progress(job_id, 'done', f"Análisis listo: {data['club']}.", 100)
                 self.record_history(data)
             try:
-                self.store.prune(protected=[job_id])
+                if not metadata.get('reader_upgrade'):
+                    self.store.prune(protected=[job_id])
             except Exception:
                 logger.exception('No se pudo completar la retención de copias')
         except InterruptedError as error:

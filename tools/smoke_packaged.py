@@ -14,6 +14,7 @@ import urllib.request
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT),str(ROOT/'tests')]
 from fixtures import write_snapshot
+from football_fixtures import football_dataset
 from fm_app.storage import atomic_json
 
 
@@ -27,6 +28,9 @@ def main():
         if not folder.is_relative_to(temp_root.resolve()):raise SystemExit('Temporal fuera del proyecto.')
         imports=folder/'imports';import_id='a'*32
         data=write_snapshot(imports/import_id/'output')
+        football=football_dataset()
+        atomic_json(imports/import_id/'output/football.json',{**football['football'],'schema_version':1,'dataset_id':data['id']})
+        atomic_json(imports/import_id/'output/scouting.json',football['scouting'])
         atomic_json(imports/'current.json',{'folder':import_id})
         with socket.socket() as probe:
             probe.bind(('127.0.0.1',0));port=probe.getsockname()[1]
@@ -46,23 +50,33 @@ def main():
                     if process.poll() is not None or time.monotonic()>deadline:raise
                     time.sleep(.2)
             assert status['dataset_id']==data['id']
+            assert b'Touchline \xc2\xb7 Analizador FM27' in request('/',raw=True)
             body={'dataset_id':data['id'],'style':'possession','primary_slot':0}
             assert len(request('/api/analyze',body)['tactics'])==3
             assert len(request('/api/simulate',{**body,'formation':'433'})['lineup'])==11
             assert len(request('/api/planning')['history'])==1
             planning_body={**body,'career_id':data['career_id']}
+            assert len(request('/api/matchday',{**planning_body,'formation':'433'})['games'][0]['lineup'])==11
+            assert request('/api/performance',planning_body)['summary']['matches']==3
+            assert request('/api/market/search',planning_body)['count']==6
+            assert request('/api/market/plan',{**planning_body,'formation':'433','positions':['MC','DC'],'budget':2200})['spent']<=2200
+            strategy=request('/api/strategy',{**planning_body,'action':'record_change','name':'Smoke aplicado','date':'2026-10-08'})
+            assert len(strategy['interventions'])==1
             assert request('/api/compare',{**planning_body,'left':1,'right':2})['delta']['overall']==5
             saved=request('/api/planning',{**planning_body,'action':'save_scenario','name':'Smoke','preferences':{'formation':'433'}})
             assert saved['scenarios'][0]['name']=='Smoke'
             assert request('/api/data')['contract_coverage']['unknown']==26
-            for name in (p.name for p in (ROOT/'web').iterdir() if p.suffix in ('.html','.css','.js')):
+            for name in (p.relative_to(ROOT/'web').as_posix() for p in (ROOT/'web').rglob('*') if p.suffix in ('.html','.css','.js')):
                 raw=request('/'+name,raw=True)
                 assert hashlib.sha256(raw).digest()==hashlib.sha256((ROOT/'web'/name).read_bytes()).digest(),name
+            packaged_web=executable.parent/'_internal/web'
+            for source in (ROOT/'web/vendor').iterdir():
+                assert hashlib.sha256(source.read_bytes()).digest()==hashlib.sha256((packaged_web/'vendor'/source.name).read_bytes()).digest(),source.name
             assert request('/api/data')['id']==data['id']
             request('/api/shutdown',{})
             process.wait(timeout=20)
             assert process.returncode==0
-            print('PACKAGED SMOKE OK: restore, analysis, eleven-player simulation, comparison, scenarios, history, contract coverage, all web resources, clean shutdown. No user data or native window used.')
+            print('PACKAGED SMOKE OK: restore, analysis, comparison, scenarios, matchday CP-SAT, performance, joint recruitment, strategy, all local web/vendor resources, clean shutdown. Synthetic data only.')
         finally:
             if process.poll() is None:process.terminate();process.wait(timeout=10)
 

@@ -232,7 +232,7 @@ def create_touchline_icon():
     return img
 
 if __name__ == "__main__":
-    print("Generating Touchline FM26 Master Icon...")
+    print("Generating Touchline FM27 Master Icon...")
     master = create_touchline_icon()
     
     # Target directory: web

@@ -45,9 +45,12 @@ def clean_player(player):
         raise ValueError('Familiaridad posicional inválida.')
     fields = ('uid','name','age','birth_date','height_cm','team_slot','natural_positions','accomplished_positions',
               'positions','left_foot','right_foot','on_loan','loan_parent_club_name','club_name','loan_end','loan_start',
-              'transfer_value')
+              'transfer_value','club_uid','team_id','nation_id','raw_condition','raw_match_sharpness')
     result = {key: player.get(key) for key in fields}
     result.update(attributes={key: attributes[key] for key in ATTRS}, loan_stats=normalize_stats(player.get('loan_stats')))
+    for raw_key, key in [('raw_condition','condition'),('raw_match_sharpness','sharpness')]:
+        raw = result.get(raw_key)
+        result[key] = round(raw/100,1) if type(raw) is int and 0 <= raw <= 10000 else None
     result['natural_positions'] = result['natural_positions'] or []
     result['accomplished_positions'] = result['accomplished_positions'] or []
     raw_contract = player.get('contract') or {}

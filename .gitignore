@@ -1,5 +1,8 @@
 # Virtual environment
 .venv/
+node_modules/
+playwright-report/
+test-results/
 env/
 venv/
 

@@ -71,7 +71,7 @@ def main():
     checksum=(digest+'  '+args.asset.name+'\n').encode()
     if not release:
         release=request(base+'/releases','POST',{'tag_name':args.tag,'target_commitish':head,
-            'name':'Touchline '+args.tag,'body':body,'draft':True,'prerelease':False})
+            'name':'Touchline '+args.tag+' · FM27','body':body,'draft':True,'prerelease':False})
     for name, content, kind in [(args.asset.name,raw,'application/x-msi'),('SHA256SUMS.txt',checksum,'text/plain')]:
         existing=next((a for a in release.get('assets',[]) if a['name']==name),None)
         expected='sha256:'+hashlib.sha256(content).hexdigest()

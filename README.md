@@ -1,10 +1,10 @@
-# Touchline · Analizador para Football Manager 26
+# Touchline · Analizador para Football Manager 27
 
 Leé tu partida, revisá tu esquema con y sin pelota y compará alternativas para tu plantel. **Touchline** es una aplicación de escritorio para Windows que procesa los archivos `.fm` en tu PC.
 
-[![Descargar para Windows](https://img.shields.io/badge/Windows-Descargar_MSI-2ea44f?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Fede1771/Analizador-FM/releases/latest/download/Touchline-Analizador-FM26.msi)
+[![Descargar para Windows](https://img.shields.io/badge/Windows-Descargar_MSI-2ea44f?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Fede1771/Analizador-FM/releases/latest/download/Touchline-Analizador-FM27.msi)
 
-[Descargar instalador](https://github.com/Fede1771/Analizador-FM/releases/latest/download/Touchline-Analizador-FM26.msi) · [Versiones y novedades](https://github.com/Fede1771/Analizador-FM/releases) · [Documentación](docs/README.md) · [Reportar un problema](https://github.com/Fede1771/Analizador-FM/issues)
+[Descargar instalador](https://github.com/Fede1771/Analizador-FM/releases/latest/download/Touchline-Analizador-FM27.msi) · [Versiones y novedades](https://github.com/Fede1771/Analizador-FM/releases) · [Documentación](docs/README.md) · [Reportar un problema](https://github.com/Fede1771/Analizador-FM/issues)
 
 ![Mi táctica: visualización del once y revisión en Touchline](docs/capturas-finales/02-mi-tactica-desktop.png)
 
@@ -16,7 +16,19 @@ Leé tu partida, revisá tu esquema con y sin pelota y compará alternativas par
 4. **Cargá tu partida.** Usá **Importar partida**, arrastrá un archivo `.fm` o configurá la sincronización automática.
 5. **Entrá en Mi táctica** y pulsá **Cargar táctica de la partida**. Revisá el once y los datos cargados antes de confirmar el análisis.
 
-### Qué cambió en la versión 1.2.0
+### Qué cambió en la versión 1.3.0
+
+- **Próximo partido:** calendario, disponibilidad y planificación conjunta de hasta tres onces, con fijos, descansos y cupo sub-21.
+- **Rendimiento del equipo y jugadores:** resultados e informes reales, cobertura de xG y comparación antes/después de cambios registrados en FM.
+- **Mercado con presupuesto:** perfiles del guardado, filtros y vistas guardadas, hasta tres refuerzos optimizados juntos con límites de gasto y salario.
+- **Tablas y gráficos interactivos:** columnas y filtros con Tabulator; xG, radar, evolución y salarios con ECharts, incluidos localmente.
+- **Lectura y pruebas:** fmsave 0.18.0, optimización con OR-Tools y Playwright para escritorio/móvil, con CI y generación del MSI.
+
+Consultá las [notas y limitaciones de 1.3.0](docs/releases/1.3.0.md). Se conservan partidas, preferencias, escenarios e historial. **Actualizar lectura** obtiene los datos nuevos desde una copia y conserva las importaciones anteriores.
+
+La revisión [1.3.1](docs/releases/1.3.1.md) respeta el estilo elegido al planificar con los roles de Mi táctica, conservando su borrador original.
+
+### Versión anterior: 1.2.0
 
 - **Comparar jugadores:** mismos puestos, roles y estilo; diferencias en ambas fases, encaje combinado, familiaridad y atributos.
 - **Escenarios guardados:** hasta 20 por carrera, comparación con la partida actual, carga y recuperación de la configuración anterior.
@@ -67,7 +79,7 @@ Consultá las [notas de la versión 1.0.5](docs/releases/1.0.5.md) y [1.0.4](doc
 Touchline monitorea por defecto la carpeta habitual de partidas:
 
 ```text
-Documentos\Sports Interactive\Football Manager 26\games
+Documentos\Sports Interactive\Football Manager 27\games
 ```
 
 Desde el control de sincronización de la barra superior podés cambiar la carpeta, pausar el monitoreo o solicitar una sincronización. El botón muestra el estado actual, por ejemplo **Monitoreando guardados** o **Sincronización pausada**.
@@ -97,7 +109,7 @@ La revisión conserva los jugadores y roles que confirmaste. Las alternativas de
 | Roles de ambas fases | Se decodifica el rol activo real desde el pie de cada `_SlotBlock` filtrando los bits de tarea (`DUTY_MASK = 0x06E00000`). Si un código fuese desconocido o incompatible con el puesto, queda pendiente sin inventar un reemplazo. |
 | Instrucciones individuales y colectivas | Se decodifican las 15 órdenes individuales por puesto desde la máscara `pi_mask` de la entrada activa de `TacticSettingUnit` (`FM.UI.PlayerInstruction`) y los 28 ejes colectivos desde el vector de bits `team_instruction_06..17` (`FM.UI.TacticTeamInstructions`). Si una orden `marking_target_oop` es `Mark Specific` o `Mark Position`, el rival o puesto concreto debe indicarse en el editor. |
 | Táctica activa | Si hay una sola copia del grupo, se selecciona automáticamente. Si hay varias copias guardadas, podés elegir cualquiera en el selector **Copia guardada**. |
-| Origen del valor vs. disponibilidad del control | La interfaz distingue el **origen del valor** (`📥 Leído del guardado`, `🔒 Definido por el rol`, `✍️ Confirmado manualmente`) de la **disponibilidad del control en FM26** (`🔒 Bloqueado comprobado`, `⚙️ Editable comprobado`, `❓ Disponibilidad no verificada`). |
+| Origen del valor vs. disponibilidad del control | La interfaz distingue el **origen del valor** (`📥 Leído del guardado`, `🔒 Definido por el rol`, `✍️ Confirmado manualmente`) de la **disponibilidad del control según la evidencia** (`🔒 Bloqueado comprobado`, `⚙️ Editable comprobado`, `❓ Disponibilidad no verificada`). |
 
 La selección del archivo refleja el momento en que guardaste. Si cambiaste el once dentro de FM, guardá nuevamente para que Touchline pueda actualizarlo.
 
@@ -141,7 +153,7 @@ Las capturas son ejemplos de la interfaz. Los jugadores, las alertas y las opcio
 ## Compatibilidad y datos locales
 
 - **Plataforma:** aplicación de escritorio para Windows.
-- **Partidas:** archivos `.fm` de hasta 400 MB, compatibles con el lector de FM26. La importación actual requiere un único club gestionado.
+- **Partidas:** archivos `.fm` de hasta 400 MB, compatibles con fmsave 0.18.0, que incluye lectura de FM27 y conserva compatibilidad con FM26. La importación actual requiere un único club gestionado.
 - **Lectura táctica 1.0.5:** verificada con FM26 26.3.2 y copias de partidas reales de Chelsea, Liverpool, Brighton y Manchester United. La compatibilidad con otros formatos o actualizaciones del juego depende del lector.
 - **Procesamiento local:** las partidas se leen y analizan en tu PC; no se suben a servidores externos para realizar el análisis.
 - **Archivos originales:** Touchline trabaja sobre copias locales y conserva importaciones para poder restaurar el análisis. No escribe cambios en tu partida original.
@@ -178,6 +190,9 @@ py -3.12 -m venv .venv
 ```powershell
 .\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
 node --test tests/frontend.test.mjs
+npm ci --ignore-scripts
+npx playwright install chromium
+npm run test:ui
 node tests/browser.test.mjs
 ```
 
@@ -185,19 +200,19 @@ Las pruebas del frontend requieren Node.js; las pruebas de navegador también re
 
 ### Generar el instalador
 
-La compilación requiere PyInstaller, WiX y la extensión `WixToolset.UI.wixext`. El MSI 1.2.0 se verifica con WiX 7.0.0.
+La compilación requiere PyInstaller, WiX y la extensión `WixToolset.UI.wixext`. El MSI 1.3.1 se verifica con WiX 7.0.0. Las dependencias web se fijan en `package-lock.json` y se incluyen con `npm run vendor`.
 
 ```powershell
-.\.venv\Scripts\python.exe -B tools/build_installer.py --version 1.2.0
+.\.venv\Scripts\python.exe -B tools/build_installer.py --version 1.3.1
 ```
 
-El resultado se guarda en `dist/Touchline-Analizador-FM26.msi`. Consultá las [herramientas de compilación y verificación](tools/README.md) para configurar `WIX_EXE` e inspeccionar el instalador.
+El resultado se guarda en `dist/Touchline-Analizador-FM27.msi`. Consultá las [herramientas de compilación y verificación](tools/README.md) para configurar `WIX_EXE` e inspeccionar el instalador.
 
 ## Documentación del proyecto
 
 - [Arquitectura](docs/arquitectura.md).
 - [Lectura táctica, instrucciones y cobertura por zonas](docs/tactica-actual-y-zonas.md).
-- [Referencia de FM26](docs/fm26-reference.md).
+- [FM27 y procedencia del catálogo](docs/fm27.md).
 - [Notas de la versión 1.2.0](docs/releases/1.2.0.md).
 - [Notas de la versión 1.1.1](docs/releases/1.1.1.md), [1.0.5](docs/releases/1.0.5.md), [1.0.4](docs/releases/1.0.4.md), [1.0.3](docs/releases/1.0.3.md), [1.0.2](docs/releases/1.0.2.md) y [1.0.1](docs/releases/1.0.1.md).
 - [Scripts disponibles](scripts/README.md) y [herramientas auxiliares](tools/README.md).

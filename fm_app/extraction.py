@@ -72,6 +72,16 @@ def main():
             squad.write_json(args.output / "squad_full.json")
             squad.write_csv(args.output / "squad_full.csv")
             loaned_out.write_json(args.output / "loaned_out.json")
+            from fm_app.football_data import extract_football_data, extract_market
+            print('Reading calendar, availability and match reports...', flush=True)
+            extract_football_data(career, club, list(squad), list(loaned_out), args.output, digest_before)
+            try:
+                manager = next((m for m in managed.to_dicts() if m['club_uid'] == club.uid), {})
+                print('Reading visible market profiles...', flush=True)
+                extract_market(career, club, args.output, digest_before, manager)
+            except Exception as error:
+                print('Market reader unavailable: '+str(error), flush=True)
+
             try:
                 stats_table = career.player_season_stats()
                 loans_json_path = args.output / "loaned_out.json"
