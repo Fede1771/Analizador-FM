@@ -1,5 +1,8 @@
 # Documentación de Touchline
 
+- [Versión 1.3.2: colores automáticos, consulta y caché local](releases/1.3.2.md).
+- [Colores del club: demostraciones con datos ficticios](capturas-colores/README.md).
+
 - [Versión 1.2.0: comparación, escenarios y evolución](releases/1.2.0.md).
 - [Verificación de la distribución 1.2.0](verificaciones/2026-12-06/README.md).
 - [Versión 1.1.1: base 1.0.5 con menú agrupado](releases/1.1.1.md).

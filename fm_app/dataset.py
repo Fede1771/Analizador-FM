@@ -60,9 +60,14 @@ def load_dataset(folder, storage=None):
 
     contract_alerts, contract_coverage = contract_report(players, report.get('game_date'))
     scouting, scouting_source = scouting_report(folder, career_id, report, storage)
+    raw_gender=report['club'].get('gender')
+    gender_code=raw_gender.get('raw') if isinstance(raw_gender,dict) else None
+    club_gender={0:'men',1:'women'}.get(gender_code) if type(gender_code) is int else None
 
     return {'id':report['save_sha256'][:16], 'career_id':career_id, 'club':report['club']['name'],
             'club_uid':report['club']['uid'], 'football':load_football(folder, report),
+            'club_gender':club_gender,
+            'club_short_name':report['club'].get('short_name'),
             'contract_alerts': contract_alerts, 'contract_coverage': contract_coverage,
             'scouting': scouting, 'scouting_source': scouting_source,
             'manager':manager.get('manager_name'), 'source':source,'default_primary_slot':slots[0],

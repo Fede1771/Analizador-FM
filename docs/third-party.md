@@ -1,5 +1,7 @@
 # Componentes externos
 
+La consulta opcional de colores utiliza los datos públicos de [ESPN](https://www.espn.com/) y [TheSportsDB](https://www.thesportsdb.com/documentation). La app indica la fuente del resultado y conserva una caché local; no descarga escudos ni camisetas. Estas consultas sólo usan el nombre del club y su cobertura puede ser incompleta.
+
 Touchline incorpora o utiliza los siguientes proyectos. Las versiones se fijan en `scripts/requirements-lock-windows.txt` y `package-lock.json`.
 
 | Proyecto | Uso | Licencia |

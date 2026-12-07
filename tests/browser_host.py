@@ -20,6 +20,8 @@ from fm_app.storage import atomic_json
 temp=TemporaryDirectory(prefix='touchline-ui-')
 server=create_app_server(port=int(sys.argv[3]) if len(sys.argv)>3 else 0,storage=Path(temp.name)/'imports',config_file=Path(temp.name)/'sync.json',start_watcher=False)
 server.watcher.configure(folder=str(Path(temp.name)/'games'),enabled=False)
+# Synthetic browser fixtures must never query public services with invented names.
+server.state.club_colors.lookup=lambda data,force=False:{'status':'not_found','club_uid':data.get('club_uid'),'expires_at':4102444800}
 original=football_dataset()
 from fm_app.tactics import FORMATION_CATALOG
 from fm_app.fm26 import ROLES

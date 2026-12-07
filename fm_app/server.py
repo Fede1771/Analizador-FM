@@ -165,6 +165,18 @@ class Handler(BaseHTTPRequestHandler):
                 data = state.dataset
             if data is None:
                 return self.reply(409, {'error': 'Cargá una partida .fm para continuar.'})
+            if self.path == '/api/club-colors':
+                with state.lock:
+                    if state.dataset is not data or params.get('dataset_id') != data['id'] or params.get('career_id') != data['career_id']:
+                        return self.reply(409, {'error':'La partida cambió. Actualizá la pantalla.'})
+                force = params.get('refresh', False)
+                if type(force) is not bool:
+                    raise ValueError('Actualización de colores inválida.')
+                value = state.club_colors.lookup(data, force)
+                with state.lock:
+                    if state.dataset is not data:
+                        return self.reply(409, {'error':'La partida cambió durante la búsqueda de colores.'})
+                return self.reply(200, {**value,'dataset_id':data['id'],'career_id':data['career_id']})
             if self.path in ('/api/matchday', '/api/performance', '/api/market/search', '/api/market/plan', '/api/strategy'):
                 with state.lock:
                     if state.dataset is not data or params.get('dataset_id') != data['id'] or params.get('career_id') != data['career_id']:

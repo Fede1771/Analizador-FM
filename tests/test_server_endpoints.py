@@ -49,6 +49,21 @@ class ServerEndpointsTest(unittest.TestCase):
         self.assertEqual(status,200);self.assertEqual(body['application'],'Touchline')
         self.assertEqual(body['sync']['state'],'paused')
 
+    def test_color_lookup_only_uses_current_club_and_rejects_stale_result(self):
+        original=self.server.state.dataset
+        body=self.payload(career_id=original['career_id'])
+        self.assertEqual(self.request('/api/club-colors',{**body,'dataset_id':'old'})[0],409)
+        with patch.object(self.server.state.club_colors,'lookup',return_value={'status':'not_found'}) as lookup:
+            self.assertEqual(self.request('/api/club-colors',{**body,'club':'Injected club','url':'http://127.0.0.1'})[0],200)
+            self.assertIs(lookup.call_args.args[0],original)
+        def replace(data,force):
+            with self.server.state.lock:self.server.state.dataset={**data,'id':'new-save'}
+            return {'status':'found'}
+        try:
+            with patch.object(self.server.state.club_colors,'lookup',side_effect=replace):
+                self.assertEqual(self.request('/api/club-colors',body)[0],409)
+        finally:self.server.state.dataset=original
+
     def test_activation_is_local_and_invokes_window_callback(self):
         from unittest.mock import Mock
         activate=Mock();self.server.request_activate=activate

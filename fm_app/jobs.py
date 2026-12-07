@@ -18,6 +18,7 @@ from fm_app.storage import ROOT, STORAGE, ImportStorage, atomic_json, read_json
 from fm_app.planning import PlanningStore
 from fm_app.strategy import StrategyStore
 from fm_app.performance import PerformanceStore
+from fm_app.club_colors import ClubColors
 from fm_app.data_quality import scouting_fingerprint
 
 logger = logging.getLogger(__name__)
@@ -33,6 +34,7 @@ class AppState:
         self.planning = PlanningStore(self.storage)
         self.strategy = StrategyStore(self.storage)
         self.performance = PerformanceStore(self.storage)
+        self.club_colors = ClubColors(self.storage)
         self.dataset, self.restore_error = None, None
         self.closing = threading.Event()
         self.process = None

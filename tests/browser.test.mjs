@@ -54,7 +54,7 @@ try {
         (entry.url?.includes('/api/simulate') || (expectingLegacyConflict && entry.url?.includes('/api/analyze')));
       // Save-change fixtures can replace the server snapshot before the client
       // observes it. A handled 409 on these endpoints is the stale-write guard.
-      const expectedSnapshotConflict = entry.text.includes('409') && /\/api\/(current-tactic|planning|preferences|analyze|simulate|performance|market\/search)$/.test(entry.url || '');
+      const expectedSnapshotConflict = entry.text.includes('409') && /\/api\/(current-tactic|planning|preferences|analyze|simulate|performance|market\/search|club-colors)$/.test(entry.url || '');
       if(!expectedValidation&&!expectedSnapshotConflict)errors.push(`${entry.text} [${entry.url||''}]`);
     }
   });

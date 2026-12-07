@@ -19,6 +19,7 @@ import {api, upload, RequestGate} from './api.js';
 import {comparisonView,scenariosView,historyView} from './planning-view.js';
 import {planningController} from './planning.js';
 import {footballController} from './football.js';
+import {clubThemeController} from './club-theme.js';
 import {nextView,performanceView,marketView} from './football-view.js';
 import {disposeWidgets,mountWidgets,toggleColumn} from './widgets.js';
 import {currentView, freshDraft, storedDraft, reconcileCurrentDraft, isDraftComplete} from './current-view.js';
@@ -35,6 +36,8 @@ let trackedJob=null, loadVersion=0, saveQueue=Promise.resolve(), stopped=false;
 const handledJobs=new Set();
 const planning=planningController({state,render,toast,showDialog,refresh,saveCurrentDraft,loadDataset});
 const football=footballController({state,render,toast,download});
+const appearance=clubThemeController({state,render,toast,showDialog});
+window.addEventListener('storage',event=>appearance.storage(event));
 
 function toast(message, error=false) {
   const el=$('#toast');
@@ -59,6 +62,7 @@ function progress() {
 }
 
 function render({focusHeading=false}={}) {
+  appearance.apply(state.data);
   const content=$('#content');
   disposeWidgets();
   const active=document.activeElement;
@@ -168,7 +172,7 @@ async function loadDataset(provided) {
   gate.invalidate();
   const data=provided===undefined?await api('/api/data'):provided;
   if(version!==loadVersion) return;
-  if(!data) {state.data=null;state.analysis=null;state.simulation=null;state.planning=null;state.scenarioUndo=null;state.comparison=null;state.comparisonResult=null;render();return;}
+  if(!data) {state.data=null;appearance.load(null);state.analysis=null;state.simulation=null;state.planning=null;state.scenarioUndo=null;state.comparison=null;state.comparisonResult=null;render();return;}
   const sameCareer=state.data?.career_id===data.career_id;
   state.comparisonResult=null;state.comparisonBusy=false;state.comparisonError='';state.scenarioResults=null;state.scenariosBusy=false;
   if(!sameCareer) {
@@ -189,6 +193,7 @@ async function loadDataset(provided) {
   const savedConfirmed = state.currentDraft?.confirmed;
   state.currentDraft=reconcileCurrentDraft(data,state.currentDraft);
   state.data=data;state.byId=new Map([...data.players,...data.loans].map(p=>[p.uid,p]));
+  appearance.load(data);
   state.prefs=reconcile(data,saved);state.promptDraft=state.prefs.prompt;
   state.analysis=null;state.simulation=null;state.overrideDraft={};state.filters.group='all';
   const dialog=$('#dialog');if(dialog.open)dialog.close();
@@ -295,6 +300,9 @@ async function auditCurrent() {
 }
 
 async function action(name, button) {
+  if(name==='club-theme'){closeMenu();return appearance.open();}
+  if(name==='reset-club-theme')return appearance.save(null,true);
+  if(name==='refresh-club-theme')return appearance.refresh();
   if(await football.action(name,button))return;
   if(await planning.action(name,button))return;
   if(name==='refresh-football') {
@@ -434,6 +442,7 @@ document.addEventListener('click',event=>{
 
 document.addEventListener('input',event=>{
   const input=event.target;
+  if(input.closest('#club-theme-form')){appearance.preview(input.closest('form'));return;}
   football.capture(input.closest('form'));
   if(input.id==='prompt-input'||input.id==='quick-prompt-input')state.promptDraft=input.value;
   if(input.id==='contracts-search') {state.contractsFilter.query=input.value;render();}
@@ -443,6 +452,7 @@ document.addEventListener('input',event=>{
 
 document.addEventListener('change',event=>{
   const input=event.target;
+  if(input.closest('#club-theme-form')){appearance.preview(input.closest('form'));return;}
   football.capture(input.closest('form'));
   if(input.dataset.gridColumn){toggleColumn(input.dataset.gridColumn,input.checked,state);return;}
   Promise.resolve().then(async()=>{
@@ -533,6 +543,7 @@ document.addEventListener('change',event=>{
 });
 
 document.addEventListener('submit',event=>{
+  if(event.target.id==='club-theme-form'){event.preventDefault();appearance.save(event.target);return;}
   if(['match-form','performance-form','market-form','recruit-form','intervention-form','market-preset-form'].includes(event.target.id)){event.preventDefault();football.submit(event.target).catch(error=>toast(error.message,true));return;}
   if(['scenario-form','scenario-rename-form'].includes(event.target.id)){event.preventDefault();planning.submit(event.target).catch(error=>toast(error.message,true));return;}
   if(!['groups-form','sync-form','retention-form'].includes(event.target.id))return;
@@ -574,7 +585,7 @@ $('#save-file').addEventListener('change',event=>{const file=event.target.files[
 $('#dialog-close').addEventListener('click',()=>$('#dialog').close());
 $('#dialog').addEventListener('click',event=>{if(event.target===$('#dialog'))$('#dialog').close();});
 window.addEventListener('hashchange',()=>navigate(location.hash.slice(1)==='simulator'?'tactics':location.hash.slice(1)));
-window.addEventListener('beforeunload',()=>{stopped=true;gate.invalidate();});
+window.addEventListener('beforeunload',()=>{stopped=true;gate.invalidate();appearance.stop();});
 
 async function bootstrap() {
   try {
