@@ -20,7 +20,7 @@ export function rolePlan(role) {
         : i.origin === 'role'
         ? '<span class="inst-badge-origin origin-role" title="Valor definido por el rol">🔒 Definido por el rol</span>'
         : (i.origin === 'adjustment' || i.origin === 'standard')
-        ? '<span class="inst-badge-origin origin-rec" title="Recomendación calculada por Touchline">💡 Recomendación</span>'
+        ? '<span class="inst-badge-origin origin-rec" title="Recomendación calculada por FM Hub">💡 Recomendación</span>'
         : '';
       const statusBadge = i.availability_status === 'locked_verified' || i.locked
         ? (i.locked_value == null ? '<span class="inst-badge-masked">🔒 Bloqueado (tapado)</span>' : '<span class="inst-badge-lock">🔒 Bloqueado comprobado</span>')
@@ -124,7 +124,7 @@ export function instructions(tactic, data, prefs, draft = {}) {
       <select id="override-${item.id}" data-override="${item.id}" data-applied="${esc(applied ?? '')}">${selected == null ? '<option value="" selected disabled>Elegí un valor para este eje</option>' : ''}${opts}</select>
       <p>${esc(item.reason)}</p></article>`;
   };
-  return `<details class="panel"><summary>Instrucciones de equipo · ${tactic.instructions.length} ajustes</summary><p class="muted">Las etiquetas proceden del catálogo de referencia; las elecciones y el índice de encaje son recomendaciones de Touchline.</p>
+  return `<details class="panel"><summary>Instrucciones de equipo · ${tactic.instructions.length} ajustes</summary><p class="muted">Las etiquetas proceden del catálogo de referencia; las elecciones y el índice de encaje son recomendaciones de FM Hub.</p>
     ${existingConflict.length ? `<div class="notice warning" role="alert">
       <strong>⚠️ Incompatibilidad detectada en Carreras de apoyo:</strong>
       <p>Doblar por banda («${esc(currentOverlap)}») y Doblar por dentro («${esc(currentUnderlap)}») coinciden en ${existingConflict.includes('left') && existingConflict.includes('right') ? 'ambas bandas' : existingConflict.includes('left') ? 'la banda izquierda' : 'la banda derecha'}. En el catálogo de referencia se excluyen en el mismo costado. Podés seleccionar una opción compatible en los selectores a continuación.</p>

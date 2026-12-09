@@ -1,0 +1,55 @@
+{
+  "passed": true,
+  "syntheticOnly": true,
+  "imagesSimulated": 600000,
+  "batchSize": 100000,
+  "crossBatchDuplicateDetected": true,
+  "repeatedExistingXmlRegeneration": true,
+  "xmlBytes": 48378138,
+  "peakWorkingSetMiB": 1194.41015625,
+  "stages": [
+    {
+      "name": "create_existing_formatted_XML",
+      "seconds": 0.6066025,
+      "allocatedMiB": 86.9229507446289
+    },
+    {
+      "name": "stream_import_existing_XML",
+      "seconds": 0.874834,
+      "allocatedMiB": 176.6233901977539
+    },
+    {
+      "name": "scan_and_validate_six_batches",
+      "seconds": 2.5594155,
+      "allocatedMiB": 777.0925598144531
+    },
+    {
+      "name": "verify_regeneration_1",
+      "seconds": 0.5345809,
+      "allocatedMiB": 400.46598052978516
+    },
+    {
+      "name": "verify_regeneration_2",
+      "seconds": 0.4862246,
+      "allocatedMiB": 400.45800018310547
+    }
+  ],
+  "regeneration": [
+    {
+      "iteration": 1,
+      "seconds": 1.0482061,
+      "allocatedMiB": 172.5145721435547,
+      "records": 600001,
+      "batches": 6,
+      "exactBackup": true
+    },
+    {
+      "iteration": 2,
+      "seconds": 0.9259206,
+      "allocatedMiB": 172.5043716430664,
+      "records": 600001,
+      "batches": 6,
+      "exactBackup": true
+    }
+  ]
+}

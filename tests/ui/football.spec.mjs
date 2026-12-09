@@ -5,7 +5,7 @@ test.beforeEach(async({request},testInfo)=>{
 });
 async function ready(page,hash) {
   await page.goto('/#'+hash);
-  await expect(page).toHaveTitle('Touchline · Analizador FM27');
+  await expect(page).toHaveTitle('FM Hub · Analizador FM27');
   await expect(page.locator('#content h1')).toBeVisible();
   await expect(page.locator('#content')).not.toHaveAttribute('aria-busy','true');
 }

@@ -33,7 +33,7 @@ export function upload(file, onProgress) {
       try { const value = JSON.parse(xhr.responseText); xhr.status === 202 ? resolve(value) : reject(new ApiError(value.error, xhr.status)); }
       catch (error) { reject(error); }
     };
-    xhr.onerror = () => reject(new Error('Se perdió la conexión con Touchline.'));
+    xhr.onerror = () => reject(new Error('Se perdió la conexión con FM Hub.'));
     xhr.ontimeout = () => reject(new Error('La carga tardó demasiado. Reintentá.'));
     xhr.send(file);
   });

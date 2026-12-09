@@ -139,6 +139,7 @@ details[open] > summary { margin-bottom: 20px; }
   font-weight: 700;
   min-width: 0;
 }
+.brand-mark img { display: block; width: 38px; height: 38px; }
 .brand-mark {
   display: grid;
   place-content: center;

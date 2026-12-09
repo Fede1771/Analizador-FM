@@ -2,9 +2,9 @@
 <html lang="es-AR">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark"><title>Touchline · Analizador FM27</title>
+  <meta name="color-scheme" content="dark"><title>FM Hub · Analizador FM27</title>
   <link rel="stylesheet" href="/vendor/tabulator.min.css">
-  <link rel="icon" href="/touchline.ico"><link rel="stylesheet" href="/style.css?v=11"><link rel="stylesheet" href="/menu.css?v=1"><link rel="stylesheet" href="/planning.css?v=1">
+  <link rel="icon" href="/fmhub.ico"><link rel="stylesheet" href="/style.css?v=11"><link rel="stylesheet" href="/menu.css?v=1"><link rel="stylesheet" href="/planning.css?v=1">
   <link rel="stylesheet" href="/football.css?v=2">
   <link rel="stylesheet" href="/club-theme.css?v=1">
 </head>
@@ -13,9 +13,9 @@
   <aside id="sidebar" hidden>
     <div class="sidebar-header">
       <button class="button menu-close" data-action="close-menu" aria-label="Cerrar navegación">×</button>
-      <a class="brand" href="#overview" title="Touchline · Football Intelligence">
-        <span class="brand-mark" aria-hidden="true">T·</span>
-        <span class="brand-text">touchline<small>FOOTBALL INTELLIGENCE</small></span>
+      <a class="brand" href="#overview" title="FM Hub · Football Intelligence">
+        <span class="brand-mark" aria-hidden="true"><img src="/fmhub.png" width="38" height="38" alt=""></span>
+        <span class="brand-text">FM Hub<small>ANÁLISIS Y GRÁFICOS</small></span>
       </a>
       <button id="sidebar-toggle" class="sidebar-toggle-btn" type="button" aria-label="Alternar menú lateral" title="Colapsar menú (ganar espacio)">
         <svg class="toggle-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -32,20 +32,20 @@
         <span class="badge-dot" aria-hidden="true">●</span>
         <span class="badge-text">Tu partida, en tu equipo<small>Procesamiento local · FM27</small></span>
       </p>
-      <button class="text-button shutdown-btn" data-action="shutdown" title="Cerrar Touchline">
+      <button class="text-button shutdown-btn" data-action="shutdown" title="Cerrar FM Hub">
         <svg class="nav-svg shutdown-icon" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
           <polyline points="16 17 21 12 16 7"></polyline>
           <line x1="21" y1="12" x2="9" y2="12"></line>
         </svg>
-        <span class="shutdown-text">Cerrar Touchline</span>
+        <span class="shutdown-text">Cerrar FM Hub</span>
       </button>
     </div>
   </aside>
   <button class="menu-backdrop" data-action="close-menu" aria-label="Cerrar navegación" tabindex="-1" hidden></button>
-  <div class="main-shell"><header class="topbar"><button class="button menu-open-button" id="menu-open-button" data-action="open-menu" aria-controls="sidebar" aria-expanded="false" aria-label="Abrir navegación" hidden>☰</button><a class="mobile-brand" href="#overview">touchline</a><span id="source-label">Análisis local · FM27</span><div class="actions"><button class="button" id="sync-button" data-action="sync">Sincronización</button><button class="button" id="groups-button" data-action="groups" hidden>Grupos</button><button class="button accent" id="companion-button" data-action="companion" hidden title="Abrir mini-guía flotante para jugar en FM">Guía para FM</button><button class="button primary" data-action="import">Importar partida</button><button class="button" data-action="shutdown" aria-label="Cerrar Touchline">Salir</button></div></header>
+  <div class="main-shell"><header class="topbar"><button class="button menu-open-button" id="menu-open-button" data-action="open-menu" aria-controls="sidebar" aria-expanded="false" aria-label="Abrir navegación" hidden>☰</button><a class="mobile-brand" href="#overview">FM Hub</a><span id="source-label">Análisis local · FM27</span><div class="actions"><button class="button" id="sync-button" data-action="sync">Sincronización</button><button class="button" id="groups-button" data-action="groups" hidden>Grupos</button><button class="button accent" id="companion-button" data-action="companion" hidden title="Abrir mini-guía flotante para jugar en FM">Guía para FM</button><button class="button primary" data-action="import">Importar partida</button><button class="button" data-action="shutdown" aria-label="Cerrar FM Hub">Salir</button></div></header>
   <div id="activity" class="activity" role="status" aria-live="polite" hidden><strong id="activity-text"></strong><progress id="activity-progress" max="100" aria-label="Progreso de la importación"></progress><small id="snapshot-note"></small></div>
-  <main id="content"><p class="empty" role="status">Preparando tu club…</p></main><footer>TOUCHLINE <span>Índice propio de encaje · Recomendaciones para probar en FM27</span></footer></div>
+  <main id="content"><p class="empty" role="status">Preparando tu club…</p></main><footer>FM HUB <span>Índice propio de encaje · Recomendaciones para probar en FM27</span></footer></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <dialog id="dialog" aria-labelledby="dialog-title"><button id="dialog-close" class="dialog-close" aria-label="Cerrar ventana">×</button><div id="dialog-body"></div></dialog>
   <input id="save-file" type="file" accept=".fm" hidden>

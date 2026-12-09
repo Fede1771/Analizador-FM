@@ -34,6 +34,13 @@ ehthumbs.db
 Desktop.ini
 .DS_Store
 
+# Native suite build products and local browser state
+**/bin/
+**/obj/
+/desktop/build/
+/data/suite-webview/
+/data/host/
+
 # IDE configs
 .idea/
 .vscode/

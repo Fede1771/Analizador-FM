@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-07T00:00:00-03:00",
+  "title": "Design System: FM Graphics Studio",
+  "extensions": {
+    "platform": "windows-wpf",
+    "sourceOfTruth": "src/Themes/StudioTheme.xaml",
+    "units": "WPF device-independent units (DIP)",
+    "nativeComponents": [
+      { "name": "Generar config.xml", "source": "src/MainWindow.xaml", "resources": ["AccentBrush", "OnAccentBrush"] },
+      { "name": "Botón secundario", "source": "src/Themes/StudioTheme.xaml", "style": "Button" },
+      { "name": "Campo de texto", "source": "src/Themes/StudioTheme.xaml", "style": "TextBox" },
+      { "name": "Filtros", "source": "src/MainWindow.xaml.cs", "method": "UpdateFilterBadgeVisuals" },
+      { "name": "Tabla de imágenes", "source": "src/MainWindow.xaml", "style": "DataGridCell" }
+    ],
+    "webComponentPreviewsApplicable": false,
+    "breakpoints": [
+      { "name": "compact-width", "value": "1080 DIP" },
+      { "name": "compact-height", "value": "720 DIP" }
+    ]
+  },
+  "components": [],
+  "narrative": {
+    "overview": "Continuidad de la interfaz WPF oscura: tabla central, acento verde, estados explícitos y controles de Windows.",
+    "keyCharacteristics": ["Densidad contenida", "Foco visible", "Separación entre elegir, aplicar y guardar"],
+    "dos": ["Usar recursos semánticos de StudioTheme.xaml", "Verificar la ventana nativa"],
+    "donts": ["Usar el detector web como prueba de XAML", "Agregar dependencias web al portable"]
+  }
+}

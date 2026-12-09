@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>FMHub</AssemblyName>
+    <Title>FM Hub</Title>
+    <Product>FM Hub</Product>
+    <Description>Analizador y configurador de gráficos para Football Manager</Description>
+    <RootNamespace>FmGraphicsStudio</RootNamespace>
+    <Version>1.4.0</Version>
+    <ApplicationIcon>Assets\fmhub.ico</ApplicationIcon>
+    <DebugType>embedded</DebugType>
+    <NuGetAudit>false</NuGetAudit>
+    <StartupObject>FmGraphicsStudio.Program</StartupObject>
+    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+    <DefaultItemExcludes>$(DefaultItemExcludes);build/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4191.47" />
+  </ItemGroup>
+</Project>

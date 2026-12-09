@@ -228,7 +228,7 @@ async function poll() {
       if(status.dataset_id&&status.dataset_id!==state.data?.id&&!state.uploadBusy) await loadDataset();
     }
   } catch(error) {
-    state.connectionError='No podemos conectar con Touchline. Reintentando automáticamente.';
+    state.connectionError='No podemos conectar con FM Hub. Reintentando automáticamente.';
   } finally {
     progress();if(!stopped)setTimeout(poll,2500);
   }
@@ -315,7 +315,7 @@ async function action(name, button) {
   }
   if(name==='companion')return showDialog(companionView(state));
   if(name==='popout-companion') {
-    window.open('/?companion=1#'+(state.view==='current'?'current':'tactics'),'TouchlineCompanion','width=460,height=720,menubar=no,toolbar=no,location=no,status=no,resizable=yes');
+    window.open('/?companion=1#'+(state.view==='current'?'current':'tactics'),'FMHubCompanion','width=460,height=720,menubar=no,toolbar=no,location=no,status=no,resizable=yes');
     return;
   }
   if(name==='copy-match-instructions') {
@@ -328,12 +328,12 @@ async function action(name, button) {
       .filter(a => a.action)
       .map(a => `• ${a.title}: ${a.action} (${a.phase_label || (a.phase==='ip'?'Con posesión':a.phase==='oop'?'Sin posesión':'Equipo')})`);
     const text = [
-      `📋 TOUCHLINE FM27 - AJUSTES PARA EL PARTIDO (${state.data?.club || 'Club'}):`,
+      `📋 FM HUB FM27 - AJUSTES PARA EL PARTIDO (${state.data?.club || 'Club'}):`,
       `Esquema: ${nameLabel} | Estilo: ${styleLabel}`,
       '',
       ...(acts.length ? acts : ['• Confirmá el once titular y roles en FM.']),
       '',
-      `Generado por Touchline · ${date(state.data?.date)}`
+      `Generado por FM Hub · ${date(state.data?.date)}`
     ].join('\n');
     try {
       await navigator.clipboard.writeText(text);
@@ -367,8 +367,8 @@ async function action(name, button) {
     }
     return;
   }
-  if(name==='export-current') {if(state.currentResult)download('touchline-mi-tactica.json',{draft:state.currentDraft,result:state.currentResult});return;}
-  if(name==='shutdown') { await api('/api/shutdown',{method:'POST',body:{}}); stopped=true;gate.invalidate();$('#content').innerHTML='<h1>Touchline se cerró</h1><p>Podés cerrar esta pestaña.</p>';return; }
+  if(name==='export-current') {if(state.currentResult)download('fmhub-mi-tactica.json',{draft:state.currentDraft,result:state.currentResult});return;}
+  if(name==='shutdown') { await api('/api/shutdown',{method:'POST',body:{}}); stopped=true;gate.invalidate();$('#content').innerHTML='<h1>FM Hub se cerró</h1><p>Podés cerrar esta pestaña.</p>';return; }
   if(name==='import')return $('#save-file').click();
   if(name==='reload')return bootstrap();
   if(name==='retry')return refresh();
@@ -393,7 +393,7 @@ async function action(name, button) {
   if(name==='clear-overrides') {state.prefs.overrides={};state.overrideDraft={};return refresh();}
   if(name==='export') {
     if(!state.analysis||state.busy)return toast('Esperá a que termine el análisis.');
-    download('touchline-analisis.json',{club:state.data.club,date:state.data.date,dataset_id:state.data.id,preferences:state.prefs,analysis:state.analysis,simulation:state.simulation,methodology:state.data.methodology});toast('Análisis exportado en JSON.');
+    download('fmhub-analisis.json',{club:state.data.club,date:state.data.date,dataset_id:state.data.id,preferences:state.prefs,analysis:state.analysis,simulation:state.simulation,methodology:state.data.methodology});toast('Análisis exportado en JSON.');
   }
 }
 
@@ -435,7 +435,7 @@ document.addEventListener('click',event=>{
       const tactic=state.prefs.formation==='auto'?state.analysis.requested_tactic||state.analysis.tactics[0]:state.simulation;
       const plan=state.view==='current'?state.currentResult?.lineup.find(x=>x.uid===p.uid)||state.analysis.profiles[p.uid]:state.view==='tactics'?tactic?.lineup.find(x=>x.uid===p.uid)||state.analysis.profiles[p.uid]:state.analysis.profiles[p.uid];
       const text=[p.name,state.data.club,date(state.data.date),...['in_possession','out_of_possession'].flatMap(key=>{const r=plan[key];return ['',r.phase==='in_possession'?'CON POSESIÓN':'SIN POSESIÓN',r.name,...r.reasons,...r.instructions.map(i=>i.property+': '+i.value),r.source];})].join('\n');
-      download('Touchline-'+p.uid+'.txt',text,'text/plain;charset=utf-8');
+      download('FMHub-'+p.uid+'.txt',text,'text/plain;charset=utf-8');
     }
   }).catch(error=>toast(error.message,true));
 });

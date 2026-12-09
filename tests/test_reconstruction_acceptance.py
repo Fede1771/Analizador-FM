@@ -197,7 +197,7 @@ class FM26ReconstructionAcceptanceTests(unittest.TestCase):
         plan = self.make_plan_433()
         result = audit_tactic(self.data, plan)
         self.assertIn('80% CP / 20% SP', result['limits'])
-        self.assertIn('propia de Touchline', result['limits'])
+        self.assertIn('propia de FM Hub', result['limits'])
         self.assertIn('No representa probabilidades deportivas ni pesos internos', result['limits'])
 
     def test_criterion_11_subposition_restrictions(self):

@@ -117,7 +117,7 @@ class Handler(BaseHTTPRequestHandler):
                 job = state.jobs.get(path.rsplit('/',1)[1])
                 job = dict(job) if job else None
             return self.reply(200 if job else 404, job or {'error': 'Importación no encontrada.'})
-        aliases = {'/': 'index.html', '/favicon.ico': 'touchline.ico', '/app_icon.ico': 'touchline.ico'}
+        aliases = {'/': 'index.html', '/favicon.ico': 'fmhub.ico', '/app_icon.ico': 'fmhub.ico'}
         relative = aliases.get(path, unquote(path).lstrip('/'))
         file = (STATIC/relative).resolve()
         if not file.is_relative_to(STATIC.resolve()) or file.suffix not in ('.html','.js','.css','.ico','.png') or not file.is_file():

@@ -387,4 +387,4 @@ def audit_tactic(dataset, params):
         'score':round(sum(x['score'] for x in lineup)/11,1),'lineup':lineup,'team_instructions':team_items,'advice':advice,
         'coverage':coverage(lineup,by_id,team),'unconfirmed_player_instructions':count,
         'unconfirmed_team_instructions':len(TI)-len(team),
-        'limits':'Ponderación analítica propia de Touchline (80% CP / 20% SP) basada en encaje de atributos y familiaridad posicional. No representa probabilidades deportivas ni pesos internos del motor de partidos de FM. Las órdenes sin confirmar no se sustituyen por propuestas. Mentalidad, rival y movimientos dinámicos no están modelados.'}
+        'limits':'Ponderación analítica propia de FM Hub (80% CP / 20% SP) basada en encaje de atributos y familiaridad posicional. No representa probabilidades deportivas ni pesos internos del motor de partidos de FM. Las órdenes sin confirmar no se sustituyen por propuestas. Mentalidad, rival y movimientos dinámicos no están modelados.'}

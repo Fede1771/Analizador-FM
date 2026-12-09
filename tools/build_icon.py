@@ -1,0 +1,47 @@
+"""Generate FM Hub's vector source and Windows icon resources. Requires Pillow."""
+from pathlib import Path
+from PIL import Image, ImageDraw
+
+ROOT = Path(__file__).resolve().parents[1]
+SVG = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>FM Hub</title>
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="#55DEAD"/>
+  <rect x="104" y="112" width="128" height="288" rx="24" fill="#0D202B"/>
+  <rect x="280" y="112" width="128" height="288" rx="24" fill="#0D202B"/>
+  <rect x="208" y="226" width="96" height="60" rx="12" fill="#FFFFFF"/>
+  <g fill="none" stroke="#55DEAD" stroke-width="10">
+    <rect x="132" y="146" width="72" height="220" rx="6"/>
+    <path d="M132 256h72"/>
+    <circle cx="168" cy="256" r="20"/>
+  </g>
+  <circle cx="344" cy="178" r="18" fill="#55DEAD"/>
+  <path d="M306 348l28-42 18 22 18-32 14 52z" fill="#55DEAD"/>
+</svg>
+'''
+
+def build(root):
+    factor = 4
+    icon = Image.new('RGBA', (512*factor, 512*factor))
+    draw = ImageDraw.Draw(icon)
+    def box(coords): return tuple(round(v*factor) for v in coords)
+    def rect(coords, radius, fill, outline=None, width=1):
+        draw.rounded_rectangle(box(coords), radius*factor, fill=fill, outline=outline, width=width*factor)
+    rect((24,24,488,488),112,'#55DEAD')
+    rect((104,112,232,400),24,'#0D202B')
+    rect((280,112,408,400),24,'#0D202B')
+    rect((208,226,304,286),12,'#FFFFFF')
+    rect((132,146,204,366),6,None,'#55DEAD',10)
+    draw.line(box((132,256,204,256)),fill='#55DEAD',width=10*factor)
+    draw.ellipse(box((148,236,188,276)),outline='#55DEAD',width=10*factor)
+    draw.ellipse(box((326,160,362,196)),fill='#55DEAD')
+    draw.polygon([(x*factor,y*factor) for x,y in [(306,348),(334,306),(352,328),(370,296),(384,348)]],fill='#55DEAD')
+    image = icon.resize((512,512),Image.Resampling.LANCZOS)
+    (root/'web/fmhub.svg').write_text(SVG,encoding='utf-8')
+    image.save(root/'web/fmhub.png')
+    image.save(root/'web/fmhub.ico',sizes=[(n,n) for n in (16,20,24,32,40,48,64,96,128,256)])
+    image.save(root/'desktop/src/Assets/fmhub.png')
+    (root/'desktop/src/Assets/fmhub.ico').write_bytes((root/'web/fmhub.ico').read_bytes())
+    (root/'desktop/src/Assets/fmhub.svg').write_text(SVG,encoding='utf-8')
+    print('Generated FM Hub SVG, PNG and multi-resolution ICO.')
+
+if __name__ == '__main__': build(ROOT)

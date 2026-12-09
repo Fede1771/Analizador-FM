@@ -66,20 +66,26 @@ def main():
     configure_logging()
     logger = logging.getLogger('touchline.desktop')
     if sys.platform == 'win32':
-        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID('touchline.analizador.fm26.desktop')
-    parser = argparse.ArgumentParser(description='Touchline · Analizador FM27')
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID('FMHub.Desktop')
+    parser = argparse.ArgumentParser(description='FM Hub · Analizador FM27')
     parser.add_argument('--port', type=int, default=8765)
     parser.add_argument('--browser-only', action='store_true')
     parser.add_argument('--headless', action='store_true', help='Ejecutar el servicio local sin abrir una ventana (verificación).')
     parser.add_argument('--no-sync', action='store_true')
+    parser.add_argument('--ready-file', type=Path, help='Archivo de inicio del contenedor nativo.')
+    parser.add_argument('--parent-pid', type=int, help='Cerrar el servicio cuando termine el contenedor.')
     args = parser.parse_args()
-    if not 1 <= args.port <= 65535:
+    if not 0 <= args.port <= 65535 or (args.port == 0 and not args.headless):
         parser.error('Puerto inválido.')
-    if check_existing_instance(args.port):
+    if (args.ready_file or args.parent_pid) and not args.headless:
+        parser.error('El contenedor nativo requiere --headless.')
+    if args.parent_pid is not None and args.parent_pid <= 0:
+        parser.error('Proceso padre inválido.')
+    if args.port and check_existing_instance(args.port):
         activate_existing_instance(args.port)
         return
     instance_mutex = None
-    if sys.platform == 'win32':
+    if sys.platform == 'win32' and args.port:
         import time
         kernel = ctypes.windll.kernel32
         kernel.CreateMutexW.restype = ctypes.c_void_p
@@ -95,7 +101,7 @@ def main():
         if check_existing_instance(args.port):
             activate_existing_instance(args.port)
             return
-    port = find_free_port(args.port)
+    port = find_free_port(args.port) if args.port else 0
     server = create_app_server(port, not args.no_sync)
     thread = threading.Thread(target=server.serve_forever, daemon=True, name='TouchlineHTTP')
     thread.start()
@@ -122,13 +128,18 @@ def main():
     server.request_shutdown = quit_requested.set
     try:
         if args.headless:
+            from fm_app.host_lifecycle import publish_ready, watch_parent
+            if args.parent_pid:
+                watch_parent(args.parent_pid, quit_requested)
+            if args.ready_file:
+                publish_ready(args.ready_file, server.server_port)
             quit_requested.wait()
         elif args.browser_only:
             webbrowser.open(url)
             quit_requested.wait()
         else:
             import webview
-            window = webview.create_window('Touchline · Analizador FM27', url=url, width=1360, height=920,
+            window = webview.create_window('FM Hub · Analizador FM27', url=url, width=1360, height=920,
                 min_size=(720,600), text_select=True, confirm_close=False)
             window.events.closed += cleanup
             server.request_shutdown = window.destroy
@@ -136,20 +147,22 @@ def main():
                 window.restore()
                 window.show()
             server.request_activate = activate
-            webview.start(icon=str(ROOT/'web/touchline.ico'), private_mode=False, storage_path=str(DATA_DIR/'webview'))
+            webview.start(icon=str(ROOT/'web/fmhub.ico'), private_mode=False, storage_path=str(DATA_DIR/'webview'))
     except KeyboardInterrupt:
         pass
     finally:
         cleanup()
+        if args.ready_file:
+            args.ready_file.unlink(missing_ok=True)
 
 
 if __name__ == '__main__':
     try:
         main()
     except Exception as error:
-        logging.getLogger('touchline.desktop').exception('No se pudo iniciar Touchline')
-        if sys.platform == 'win32':
+        logging.getLogger('touchline.desktop').exception('No se pudo iniciar FM Hub')
+        if sys.platform == 'win32' and '--headless' not in sys.argv:
             log_file = DATA_DIR/'logs/touchline.log'
-            ctypes.windll.user32.MessageBoxW(None, f'No se pudo iniciar Touchline: {error}\nRevisá {log_file} o ejecutá scripts/diagnostico.py.', 'Touchline', 16)
+            ctypes.windll.user32.MessageBoxW(None, f'No se pudo iniciar FM Hub: {error}\nRevisá {log_file} o ejecutá scripts/diagnostico.py.', 'FM Hub', 16)
         else:
             raise

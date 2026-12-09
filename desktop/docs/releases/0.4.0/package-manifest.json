@@ -1,0 +1,101 @@
+{
+  "name": "FM Graphics Studio",
+  "version": "0.4.0",
+  "platform": "Windows x64",
+  "sourceCommit": "29925d457b265da1ff735417a573c86b9e83919a",
+  "manifestExcludes": [
+    "package-manifest.json"
+  ],
+  "files": [
+    {
+      "path": "build-manifest.json",
+      "bytes": 1853,
+      "sha256": "551ae988fb08acdaa870ffc84ae39d7907e43829064e465e2cac65f869e10f68"
+    },
+    {
+      "path": "D3DCompiler_47_cor3.dll",
+      "bytes": 4741488,
+      "sha256": "a05f99734f7c4822fefc12b367af21fd0976ed6608752fb1e1e80b6ece7ecbbb"
+    },
+    {
+      "path": "examples/1001.png",
+      "bytes": 4153,
+      "sha256": "ba25b23d96d76d2db283ec4f4154fc5bfc71e044ebe14788b24966f056c7dfd3"
+    },
+    {
+      "path": "examples/1002.png",
+      "bytes": 4294,
+      "sha256": "2a1b9796479ea3e3222abeb696c634c37a3d56aedbdb328cb19ac512275df3a7"
+    },
+    {
+      "path": "examples/1003.png",
+      "bytes": 3372,
+      "sha256": "7475fa304db5307be1487fa098c4d65d355a281dbbfe26f44f0ea09ef07d9c33"
+    },
+    {
+      "path": "examples/1004.png",
+      "bytes": 4177,
+      "sha256": "9f89762a9ccb3e23264348523cf8697f8a814841d83232589ab23a479aaa6275"
+    },
+    {
+      "path": "examples/1005.png",
+      "bytes": 3728,
+      "sha256": "211e97e83e8434686b10f28dc07f73e3d867bdbdaf6e8c8e2344d2233fd2acf8"
+    },
+    {
+      "path": "examples/1006.png",
+      "bytes": 4483,
+      "sha256": "fa528e40478f8e6d5f6a71105ba0eae6d75f40e14a0d9a4c2c1ccb4fe01f9ed4"
+    },
+    {
+      "path": "examples/config.xml",
+      "bytes": 571,
+      "sha256": "33e0380b85544d88b0165c0722041dde5832e4228a131fa63d6ce3a990589562"
+    },
+    {
+      "path": "FM Graphics Studio.exe",
+      "bytes": 61299652,
+      "sha256": "1af5a25ebf57962130d705ddb1cf5a569dd770bbda2395046cfb0f4dc75d7501"
+    },
+    {
+      "path": "LEEME.txt",
+      "bytes": 2885,
+      "sha256": "428570aba9c11122f96f054c371d67c16e3993fd9d62b21c127287b3a416e5fa"
+    },
+    {
+      "path": "Licencias/NET-LICENSE.txt",
+      "bytes": 1139,
+      "sha256": "d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b"
+    },
+    {
+      "path": "Licencias/NET-THIRD-PARTY-NOTICES.txt",
+      "bytes": 78041,
+      "sha256": "6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21"
+    },
+    {
+      "path": "Licencias/WPF-LICENSE.txt",
+      "bytes": 1137,
+      "sha256": "a89886665765362eb77e0f8e26602c924520041d1711b2eedc136434fe4d01ab"
+    },
+    {
+      "path": "PenImc_cor3.dll",
+      "bytes": 158032,
+      "sha256": "2f0962a6475578924087f1de7b2849a1d5be1b830fc3374acbd9cce7f024a98e"
+    },
+    {
+      "path": "PresentationNative_cor3.dll",
+      "bytes": 1235240,
+      "sha256": "091609705a031d5832f21548291c2670f06eadd781d465d3e1a5fad3772adc91"
+    },
+    {
+      "path": "vcruntime140_cor3.dll",
+      "bytes": 124544,
+      "sha256": "d5e4d9a3e835fa679450145d6a7d94e36573a509317111904d9b3712c30d9066"
+    },
+    {
+      "path": "wpfgfx_cor3.dll",
+      "bytes": 1956648,
+      "sha256": "48a8e8100fd38183a0fabfe7fad0bf9e9d28d65a0827298ef0910b31e6e94cbd"
+    }
+  ]
+}

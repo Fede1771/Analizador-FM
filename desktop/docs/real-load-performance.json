@@ -1,0 +1,16 @@
+{
+  "version": "0.3.0",
+  "date": "2026-10-31",
+  "dataset": "Real face pack; non-recursive load",
+  "images": 583338,
+  "recoveredMappings": 583338,
+  "readOnly": true,
+  "passed": true,
+  "elapsedSeconds": 4.4169951,
+  "dispatcherTicks": 130,
+  "maximumDispatcherGapMs": 79.7022,
+  "visibleRows": 250,
+  "configUnchanged": true,
+  "configSha256": "0c1ce2072a61bf4ce00ceb6a3edcdb368e300404829790aab0fec675f27418ac",
+  "notes": "Full WPF load test including rendering and final config hash check. Below-normal priority, outside the restricted environment. No image or config writes and no intervention in FM26."
+}

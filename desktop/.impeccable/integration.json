@@ -1,0 +1,15 @@
+{
+  "upstream": "https://github.com/pbakaus/impeccable",
+  "revision": "687bc381bc9091bf252c0a05303640561014a425",
+  "skillVersion": "4.8.0",
+  "engineVersion": "0.1.18",
+  "sourcePath": ".agents/skills/impeccable",
+  "scope": "project",
+  "installedOn": "2026-11-07",
+  "platform": "windows-wpf",
+  "validation": "WPF self-tests, native-window inspection and rendered screenshots",
+  "webDetectorApplicable": false,
+  "webHookInstalled": false,
+  "license": "docs/Legal/IMPECCABLE-LICENSE.txt",
+  "notice": "docs/Legal/IMPECCABLE-NOTICE.md"
+}

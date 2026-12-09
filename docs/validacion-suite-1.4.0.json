@@ -1,0 +1,55 @@
+{
+  "product": "FM Hub",
+  "version": "1.4.0",
+  "platform": "Windows x64",
+  "installer": {
+    "file": "dist/FMHub-Setup.msi",
+    "bytes": 110969697,
+    "sha256": "ee86c9e205bb621b6c5b1051a52df784afe3dee72fe8ff1063129676c971cf70"
+  },
+  "validation": {
+    "python": 154,
+    "frontend": 15,
+    "playwright": 18,
+    "extended_browser": 35,
+    "config_engine": 33,
+    "config_wpf": 16,
+    "large_xml_records": 600000,
+    "packaged_backend_smoke": "passed",
+    "suite_from_msi": {
+      "passed": true,
+      "tests": [
+        {
+          "name": "A Config-only window closes without starting the analyzer",
+          "passed": true
+        },
+        {
+          "name": "Config FM starts independently without starting the analyzer",
+          "passed": true
+        },
+        {
+          "name": "Both modules retain their state when switching in the same window",
+          "passed": true
+        },
+        {
+          "name": "Config FM exports every included image even with a search active",
+          "passed": true
+        },
+        {
+          "name": "Both sections fit the compact native window",
+          "passed": true
+        },
+        {
+          "name": "Analyzer failure leaves Config FM available and supports retry",
+          "passed": true
+        },
+        {
+          "name": "Analyzer Exit closes the suite and stops its owned process",
+          "passed": true
+        }
+      ]
+    }
+  },
+  "compatibility": "UpgradeCode, data directory and preference keys are preserved from Touchline.",
+  "evidence": "Local synthetic test reports in build/ and desktop/build/test-output/."
+}

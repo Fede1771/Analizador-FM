@@ -416,7 +416,7 @@ try {
   await check('welcome and synchronization settings',async()=>{await change({empty:true});await send('Page.reload');await wait(`document.querySelector('.upload-drop')`,'welcome');await evaluate(`document.querySelector('#sync-button').click()`);await wait(`document.querySelector('#sync-form')`,'sync dialog');assert.ok(await evaluate(`document.querySelector('#retention-form')`));await evaluate(`document.querySelector('#dialog-close').click()`);});
   await check('application can close from welcome',async()=>{
     await evaluate(`document.querySelector('.topbar [data-action="shutdown"]').click()`);
-    await wait(`document.querySelector('h1')?.textContent==='Touchline se cerró'`,'application shutdown');
+    await wait(`document.querySelector('h1')?.textContent==='FM Hub se cerró'`,'application shutdown');
   });
   assert.deepEqual(errors,[],'Browser runtime errors');
   fs.writeFileSync(path.join(folder,'browser-results.json'),JSON.stringify({passed:results,errors},null,2));

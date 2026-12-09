@@ -89,7 +89,7 @@ export function footballController({state,render,toast,download}) {
     });
   }
   async function action(name,button) {
-    if(name==='export-match'){if(state.matchResult)download('touchline-plan-partidos.json',state.matchResult);return true;}
+    if(name==='export-match'){if(state.matchResult)download('fmhub-plan-partidos.json',state.matchResult);return true;}
     if(name==='market-csv'){exportMarketCSV(state,download);return true;}
     if(name==='compare-change') {
       state.performanceFilters={...state.performanceFilters,cutoff:button.dataset.date};

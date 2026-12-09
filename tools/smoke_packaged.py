@@ -50,7 +50,7 @@ def main():
                     if process.poll() is not None or time.monotonic()>deadline:raise
                     time.sleep(.2)
             assert status['dataset_id']==data['id']
-            assert b'Touchline \xc2\xb7 Analizador FM27' in request('/',raw=True)
+            assert b'FM Hub \xc2\xb7 Analizador FM27' in request('/',raw=True)
             body={'dataset_id':data['id'],'style':'possession','primary_slot':0}
             assert len(request('/api/analyze',body)['tactics'])==3
             assert len(request('/api/simulate',{**body,'formation':'433'})['lineup'])==11

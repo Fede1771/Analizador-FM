@@ -40,7 +40,7 @@ class ServerEndpointsTest(unittest.TestCase):
     def payload(self,**kwargs):return {'dataset_id':self.data['id'],**kwargs}
 
     def test_static_modules_served_and_paths_contained(self):
-        for path in ('/','/app.js','/api.js','/views.js','/session.js','/style.css','/favicon.ico'):
+        for path in ('/','/app.js','/api.js','/views.js','/session.js','/style.css','/favicon.ico','/fmhub.ico','/fmhub.png'):
             with self.subTest(path=path):self.assertEqual(self.request(path)[0],200)
         self.assertEqual(self.request('/%2e%2e/fm_app/server.py')[0],404)
 

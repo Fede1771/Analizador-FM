@@ -1,0 +1,49 @@
+{
+  "passed": true,
+  "tests": [
+    {
+      "name": "load real PNGs and render the selected preview",
+      "passed": true
+    },
+    {
+      "name": "indexed PNG transparency is materialized after its stream is closed",
+      "passed": true
+    },
+    {
+      "name": "rapid selection never publishes a stale asynchronous preview",
+      "passed": true
+    },
+    {
+      "name": "choosing a preset does not rewrite the pack; apply selection changes only selected rows",
+      "passed": true
+    },
+    {
+      "name": "recursive rescan keeps unsaved IDs, exclusions and presets",
+      "passed": true
+    },
+    {
+      "name": "issue filter updates when an invalid row is corrected",
+      "passed": true
+    },
+    {
+      "name": "UI saves a snapshot asynchronously and reloads its config",
+      "passed": true
+    },
+    {
+      "name": "duplicate IDs disable generation and exclusions resolve them",
+      "passed": true
+    },
+    {
+      "name": "category controls expose only relevant variants and keep face icons unavailable",
+      "passed": true
+    },
+    {
+      "name": "cancel remains accessible while saving and leaves the previous config intact",
+      "passed": true
+    },
+    {
+      "name": "600000 rows keep dispatcher responsive, filter across pages and export the entire pack",
+      "passed": true
+    }
+  ]
+}
