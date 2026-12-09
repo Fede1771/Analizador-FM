@@ -1,0 +1,8 @@
+.fluent-icon { width: 1.15em; height: 1.15em; display: inline-block; flex: 0 0 auto; vertical-align: -.18em; fill: currentColor; stroke: none; }
+.fluent-icon use { fill: currentColor; stroke: none; }
+.button:has(> .fluent-icon) { gap: .5rem; }
+.nav-svg.fluent-icon { width: 20px; height: 20px; fill: currentColor; stroke: none; }
+.sidebar-toggle-btn .fluent-icon { width: 20px; height: 20px; }
+.menu-open-button .fluent-icon, .menu-close .fluent-icon, .dialog-close .fluent-icon { width: 20px; height: 20px; }
+.advice-action-icon .fluent-icon, .recall-guide-icon .fluent-icon { width: 1.35em; height: 1.35em; }
+h2 > .fluent-icon { margin-right: .35em; }

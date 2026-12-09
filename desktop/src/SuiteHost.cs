@@ -61,8 +61,9 @@ public partial class MainWindow
             </ControlTemplate>
             """);
         style.Setters.Add(new Setter(Control.TemplateProperty, template));
-        _analyzerTab = new RadioButton { Content = "_Analizador FM", GroupName = "Modules", Style = style, Margin = new Thickness(0, 0, 8, 0) };
-        _configTab = new RadioButton { Content = "_Config FM", GroupName = "Modules", Style = style };
+        _analyzerTab = new RadioButton { Content = "_Analizador FM", GroupName = "Modules", Style = style, ContentTemplate = (DataTemplate)FindResource("IconLabelTemplate"), Margin = new Thickness(0, 0, 8, 0) };
+        _configTab = new RadioButton { Content = "_Config FM", GroupName = "Modules", Style = style, ContentTemplate = (DataTemplate)FindResource("IconLabelTemplate") };
+        FluentIcon.SetSymbol(_analyzerTab, "chartMultiple"); FluentIcon.SetSymbol(_configTab, "imageMultiple");
         AutomationProperties.SetName(_analyzerTab, "Analizador FM"); AutomationProperties.SetName(_configTab, "Config FM");
         _analyzerTab.Checked += (_, _) => SelectModule(true);
         _configTab.Checked += (_, _) => SelectModule(false);
@@ -190,6 +191,6 @@ public partial class MainWindow
             _analyzer?.Dispose();
             await _analyzerService.StopAsync();
         }
-        finally { _suiteCanClose = true; Dispatcher.BeginInvoke(new Action(Close)); }
+        finally { _suiteCanClose = true; _ = Dispatcher.BeginInvoke(new Action(Close)); }
     }
 }

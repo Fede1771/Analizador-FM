@@ -24,6 +24,15 @@ public static class Program
         }
         if (OperatingSystem.IsWindows()) SetCurrentProcessExplicitAppUserModelID("FMHub.Desktop");
         var app = new Application();
+        if (args.Length == 2 && (args[0] == "--cache-benchmark" || args[0] == "--cache-self-test"))
+        {
+            app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            app.Startup += async (_, _) => {
+                try { app.Shutdown(await (args[0] == "--cache-self-test" ? ImageCacheTests.Run(Path.GetFullPath(args[1])) : ImageCacheBenchmarks.Run(Path.GetFullPath(args[1])))); }
+                catch (Exception ex) { Directory.CreateDirectory(args[1]); File.WriteAllText(Path.Combine(args[1], "cache-benchmark-error.log"), ex.ToString()); app.Shutdown(1); }
+            };
+            return app.Run();
+        }
         if (args.Length == 2 && args[0] == "--suite-self-test")
         {
             app.ShutdownMode = ShutdownMode.OnExplicitShutdown;

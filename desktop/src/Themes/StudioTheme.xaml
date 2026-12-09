@@ -1,6 +1,17 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:system="clr-namespace:System;assembly=System.Runtime">
+                    xmlns:system="clr-namespace:System;assembly=System.Runtime"
+                    xmlns:local="clr-namespace:FmGraphicsStudio"
+                    xmlns:primitives="clr-namespace:System.Windows.Controls.Primitives;assembly=PresentationFramework">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="FluentIcons.xaml"/>
+    </ResourceDictionary.MergedDictionaries>
+    <DataTemplate x:Key="IconLabelTemplate">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <local:FluentIcon Kind="{Binding Path=(local:FluentIcon.Symbol), RelativeSource={RelativeSource AncestorType={x:Type primitives:ButtonBase}}}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+            <ContentPresenter Content="{Binding}" ContentTemplate="{x:Null}" ContentTemplateSelector="{x:Null}" RecognizesAccessKey="True" VerticalAlignment="Center"/>
+        </StackPanel>
+    </DataTemplate>
     <!-- Shared WPF design tokens. DESIGN.md documents their semantic roles. -->
     <SolidColorBrush x:Key="WindowBrush" Color="#0D131C"/>
     <SolidColorBrush x:Key="TextBrush" Color="#E6EDF3"/>

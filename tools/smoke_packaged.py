@@ -66,9 +66,11 @@ def main():
             saved=request('/api/planning',{**planning_body,'action':'save_scenario','name':'Smoke','preferences':{'formation':'433'}})
             assert saved['scenarios'][0]['name']=='Smoke'
             assert request('/api/data')['contract_coverage']['unknown']==26
-            for name in (p.relative_to(ROOT/'web').as_posix() for p in (ROOT/'web').rglob('*') if p.suffix in ('.html','.css','.js')):
+            for name in (p.relative_to(ROOT/'web').as_posix() for p in (ROOT/'web').rglob('*') if p.suffix in ('.html','.css','.js','.svg','.ico','.png','.txt','.json')):
                 raw=request('/'+name,raw=True)
-                assert hashlib.sha256(raw).digest()==hashlib.sha256((ROOT/'web'/name).read_bytes()).digest(),name
+                # The legacy public icon URL intentionally serves the current FM Hub brand.
+                expected = 'fmhub.ico' if name in ('app_icon.ico','favicon.ico') else name
+                assert hashlib.sha256(raw).digest()==hashlib.sha256((ROOT/'web'/expected).read_bytes()).digest(),name
             packaged_web=executable.parent/'_internal/web'
             for source in (ROOT/'web/vendor').iterdir():
                 assert hashlib.sha256(source.read_bytes()).digest()==hashlib.sha256((packaged_web/'vendor'/source.name).read_bytes()).digest(),source.name

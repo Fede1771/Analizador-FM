@@ -3,9 +3,9 @@ import {zoneMap} from './zones-view.js';
 
 export function rolePlan(role) {
   const badge = role.role_abbrev || role.abbreviation || '';
-  const subpos = role.subposition_rule ? `<div class="subpos-badge">🛡️ ${role.subposition_rule.min_central_defenders ? 'Requiere línea de al menos 3 centrales' : 'Requiere doble pivote'}</div>` : '';
+  const subpos = role.subposition_rule ? `<div class="subpos-badge"><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#shield\"></use></svg> ${role.subposition_rule.min_central_defenders ? 'Requiere línea de al menos 3 centrales' : 'Requiere doble pivote'}</div>` : '';
   const behaviorsChips = Array.isArray(role.behaviors) && role.behaviors.length
-    ? `<div class="role-behaviors-chips">${role.behaviors.map(b => `<span class="behavior-chip" title="Comportamiento del rol en el catálogo de referencia">⚡ ${esc(b)}</span>`).join('')}</div>`
+    ? `<div class="role-behaviors-chips">${role.behaviors.map(b => `<span class="behavior-chip" title="Comportamiento del rol en el catálogo de referencia"><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#flash\"></use></svg> ${esc(b)}</span>`).join('')}</div>`
     : '';
   const scopeBadge = role.scope ? `<span class="advice-chip" style="margin-left:6px;">Ámbito: ${esc(role.scope)}</span>` : '';
 
@@ -14,19 +14,19 @@ export function rolePlan(role) {
     ${role.warnings.length ? `<p class="notice warning">${esc(role.warnings.join(' '))}</p>` : ''}
     <details><summary>Instrucciones individuales y alternativas</summary>${role.instructions.map(i=>{
       const originBadge = i.origin === 'save'
-        ? '<span class="inst-badge-origin origin-save" title="Valor activo leído del guardado (.fm)">📥 Leído del guardado</span>'
+        ? '<span class="inst-badge-origin origin-save" title="Valor activo leído del guardado (.fm)"><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#arrowDownload\"></use></svg> Leído del guardado</span>'
         : i.origin === 'confirmed'
-        ? '<span class="inst-badge-origin origin-manual" title="Valor confirmado manualmente">✍️ Confirmado manualmente</span>'
+        ? '<span class="inst-badge-origin origin-manual" title="Valor confirmado manualmente"><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#edit\"></use></svg> Confirmado manualmente</span>'
         : i.origin === 'role'
-        ? '<span class="inst-badge-origin origin-role" title="Valor definido por el rol">🔒 Definido por el rol</span>'
+        ? '<span class="inst-badge-origin origin-role" title="Valor definido por el rol"><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#lockClosed\"></use></svg> Definido por el rol</span>'
         : (i.origin === 'adjustment' || i.origin === 'standard')
-        ? '<span class="inst-badge-origin origin-rec" title="Recomendación calculada por FM Hub">💡 Recomendación</span>'
+        ? '<span class="inst-badge-origin origin-rec" title="Recomendación calculada por FM Hub"><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#lightbulb\"></use></svg> Recomendación</span>'
         : '';
       const statusBadge = i.availability_status === 'locked_verified' || i.locked
-        ? (i.locked_value == null ? '<span class="inst-badge-masked">🔒 Bloqueado (tapado)</span>' : '<span class="inst-badge-lock">🔒 Bloqueado comprobado</span>')
+        ? (i.locked_value == null ? '<span class="inst-badge-masked"><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#lockClosed\"></use></svg> Bloqueado (tapado)</span>' : '<span class="inst-badge-lock"><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#lockClosed\"></use></svg> Bloqueado comprobado</span>')
         : (i.availability_status === 'editable_verified' || (i.editable && i.locked === false && i.availability_status !== 'unverified')
-          ? '<span class="inst-badge-edit">⚙️ Editable comprobado</span>'
-          : '<span class="inst-badge-unverified" title="Disponibilidad del control no verificada en FM (no comprobado en este contexto)">❓ Disponibilidad no verificada</span>');
+          ? '<span class="inst-badge-edit"><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#settings\"></use></svg> Editable comprobado</span>'
+          : '<span class="inst-badge-unverified" title="Disponibilidad del control no verificada en FM (no comprobado en este contexto)"><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#questionCircle\"></use></svg> Disponibilidad no verificada</span>');
       return `<article class="instruction"><strong>${esc(i.property)}: ${esc(i.value ?? 'No asignado')} ${originBadge} ${statusBadge}</strong><p>${esc(i.reason)}</p><small>${esc(i.availability_source || '')}</small></article>`;
     }).join('')}
     ${role.unconfirmed_instructions?`<p class="muted">${role.unconfirmed_instructions} instrucciones de esta fase sin confirmar. Las que se muestran proceden de tu carga o de bloqueos comprobados del rol.</p>`:''}
@@ -126,7 +126,7 @@ export function instructions(tactic, data, prefs, draft = {}) {
   };
   return `<details class="panel"><summary>Instrucciones de equipo · ${tactic.instructions.length} ajustes</summary><p class="muted">Las etiquetas proceden del catálogo de referencia; las elecciones y el índice de encaje son recomendaciones de FM Hub.</p>
     ${existingConflict.length ? `<div class="notice warning" role="alert">
-      <strong>⚠️ Incompatibilidad detectada en Carreras de apoyo:</strong>
+      <strong><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#warning\"></use></svg> Incompatibilidad detectada en Carreras de apoyo:</strong>
       <p>Doblar por banda («${esc(currentOverlap)}») y Doblar por dentro («${esc(currentUnderlap)}») coinciden en ${existingConflict.includes('left') && existingConflict.includes('right') ? 'ambas bandas' : existingConflict.includes('left') ? 'la banda izquierda' : 'la banda derecha'}. En el catálogo de referencia se excluyen en el mismo costado. Podés seleccionar una opción compatible en los selectores a continuación.</p>
     </div>` : ''}
     ${pendingCount ? `<p class="notice" data-pending-overrides role="status">Tenés ${pendingCount} ${pendingCount === 1 ? 'cambio sin aplicar' : 'cambios sin aplicar'}. Revisá los valores y pulsá “Aplicar ajustes” para actualizar la propuesta.</p>` : ''}
@@ -156,10 +156,10 @@ export function tacticResult(tactic, state) {
     ${tactic.tactical_recommendations.length ? `<div class="advice-grid" style="margin: 16px 0;">${tactic.tactical_recommendations.map(a=>`
       <article class="advice-card severity-warning">
         <div class="advice-header">
-          <span class="advice-badge badge-warning">⚠️ Ajuste de propuesta</span>
+          <span class="advice-badge badge-warning"><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#warning\"></use></svg> Ajuste de propuesta</span>
           <h4 class="advice-title">${esc(a.title)}</h4>
         </div>
-        ${a.action ? `<div class="advice-action"><span class="advice-action-icon">⚡</span><div class="advice-action-text"><strong>Ajuste recomendado:</strong> <span>${esc(a.action)}</span></div></div>` : ''}
+        ${a.action ? `<div class="advice-action"><span class="advice-action-icon"><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#flash\"></use></svg></span><div class="advice-action-text"><strong>Ajuste recomendado:</strong> <span>${esc(a.action)}</span></div></div>` : ''}
         <p class="advice-detail">${esc(a.detail)}</p>
       </article>`).join('')}</div>` : ''}
     ${tactic.reinforcements.map(r=>`
@@ -174,7 +174,7 @@ export function tacticResult(tactic, state) {
         ${r.loan_recalls.length ? `
           <div class="recall-box">
             <div class="recall-box-header">
-              <span class="recall-tag">⚡ RECOMENDACIÓN DE REPESCA:</span>
+              <span class="recall-tag"><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#flash\"></use></svg> RECOMENDACIÓN DE REPESCA:</span>
               <span class="window-general-tag">${esc(r.loan_recalls[0]?.window?.badge || 'Calendario FM')}</span>
             </div>
             ${r.loan_recalls.map(c=>{
@@ -188,26 +188,26 @@ export function tacticResult(tactic, state) {
                     <span class="match-pill">${c.appearances == null ? 'Sin PJ' : c.appearances+' PJ'}</span>
                     <span class="rating-pill">media ${number(c.rating,2)}</span>
                   </div>
-                  ${win.return_countdown ? `<div class="recall-countdown"><small>📅 ${esc(win.return_countdown)}</small></div>` : ''}
-                  ${win.status_text ? `<div class="recall-window-note"><small>ℹ️ ${esc(win.status_text)}</small></div>` : ''}
+                  ${win.return_countdown ? `<div class="recall-countdown"><small><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#calendarCheckmark\"></use></svg> ${esc(win.return_countdown)}</small></div>` : ''}
+                  ${win.status_text ? `<div class="recall-window-note"><small><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#info\"></use></svg> ${esc(win.status_text)}</small></div>` : ''}
                 </div>
               `;
             }).join('')}
             <div class="recall-guide-box">
-              <span class="recall-guide-icon">💡</span>
+              <span class="recall-guide-icon"><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#lightbulb\"></use></svg></span>
               <small><strong>Atajo en FM:</strong> Perfil del jugador ➔ Menú 'Contrato' ➔ 'Repescar de cesión'. Si la opción está deshabilitada en el juego, la cesión no contempló repesca o la ventana está cerrada.</small>
             </div>
           </div>
         ` : `
           <div class="market-box">
-            <span class="market-tag">🔍 BÚSQUEDA EN MERCADO / INFERIORES:</span>
+            <span class="market-tag"><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#search\"></use></svg> BÚSQUEDA EN MERCADO / INFERIORES:</span>
             <p>${esc(r.market_profile?.scouting_note || 'Revisá las inferiores y el mercado.')}</p>
           </div>
         `}
         ${r.scout_targets && r.scout_targets.length ? `
           <div class="market-scout-box">
             <div class="scout-box-header">
-              <span class="scout-tag">🎯 OBJETIVOS DE OJEO RECOMENDADOS EN TU PARTIDA:</span>
+              <span class="scout-tag"><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#pin\"></use></svg> OBJETIVOS DE OJEO RECOMENDADOS EN TU PARTIDA:</span>
               <button class="text-button" data-view="scouting" data-scout-pos="${esc(r.position)}">Ver en Ojeo →</button>
             </div>
             <div class="scout-targets-list">

@@ -61,7 +61,7 @@ if ($LASTEXITCODE -ne 0) {
 $suiteRoot = Split-Path $repoRoot
 $backendDir = Join-Path $suiteRoot 'dist\TouchlineBackend'
 if (-not (Test-Path -LiteralPath (Join-Path $backendDir 'TouchlineBackend.exe'))) {
-    throw 'Falta el motor Python. Ejecutá primero tools/build_installer.py desde la raíz del Analizador.'
+    throw 'Falta el motor Python. Ejecutá primero tools/build_installer.py desde la raíz de FM Hub.'
 }
 $backendTarget = Join-Path $portableDir 'analyzer'
 New-Item -ItemType Directory -Path $backendTarget -Force | Out-Null
@@ -112,6 +112,10 @@ if ($RunTests) {
     $uiProc.PriorityClass = 'BelowNormal'
     $uiProc.WaitForExit()
     if ($uiProc.ExitCode -ne 0) { throw "Fallaron las pruebas de interfaz. Ver $testOutputDir" }
+    $cacheProc = Start-Process -FilePath $exePath -ArgumentList '--cache-self-test', "`"$testOutputDir`"" -WorkingDirectory $portableDir -PassThru -WindowStyle Hidden
+    $cacheProc.WaitForExit()
+    if ($cacheProc.ExitCode -ne 0) { throw "Fallaron las pruebas de caché. Ver $testOutputDir" }
+    Write-Host "Pruebas de caché correctas (10 escenarios)." -ForegroundColor Green
     Write-Host "Pruebas de interfaz WPF correctas. Informes: $testOutputDir" -ForegroundColor Green
 }
 
@@ -122,5 +126,8 @@ if ($RunPerformanceTests) {
     $perfProc.PriorityClass = 'BelowNormal'
     $perfProc.WaitForExit()
     if ($perfProc.ExitCode -ne 0) { throw "Falló la prueba de XML grande. Ver $performanceOutputDir" }
+    $cachePerf = Start-Process -FilePath $exePath -ArgumentList '--cache-benchmark', "`"$performanceOutputDir`"" -WorkingDirectory $portableDir -PassThru -WindowStyle Hidden
+    $cachePerf.WaitForExit()
+    if ($cachePerf.ExitCode -ne 0) { throw "Falló la medición de caché. Ver $performanceOutputDir" }
     Write-Host "Prueba sintética de 600.000 registros correcta. Informe: $performanceOutputDir" -ForegroundColor Green
 }

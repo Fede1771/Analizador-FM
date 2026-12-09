@@ -9,7 +9,7 @@ independientes y un único instalador.
 [![Descargar para Windows x64](https://img.shields.io/badge/Windows_x64-Descargar_MSI-2ea44f?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Fede1771/FM-Hub/releases/latest)
 
 [Descargar desde el último release](https://github.com/Fede1771/FM-Hub/releases/latest)
-· [Novedades de 1.4.0](docs/releases/1.4.0.md)
+· [Novedades de 1.5.0](docs/releases/1.5.0.md)
 · [Reportar un problema](https://github.com/Fede1771/FM-Hub/issues)
 
 ## Dos herramientas, una ventana
@@ -86,6 +86,23 @@ certifica compatibilidad adicional con otras ediciones.
 La [documentación original de Config FM](desktop/README-CONFIG-ORIGINAL.md)
 detalla las reglas y evidencias históricas.
 
+## Rendimiento e interfaz en 1.5.0
+
+Los dos módulos usan **Fluent System Icons**, con los textos y atajos conservados.
+Los vectores se distribuyen localmente: no requieren una fuente ni un servicio web.
+
+Config FM limita su caché de píxeles decodificados a **32 MiB**, conserva las imágenes
+más utilizadas y comparte las cargas simultáneas de una misma miniatura. Las vistas
+previas se renuevan si cambia el tamaño o la fecha de modificación del archivo.
+Las imágenes verticales también respetan el límite de resolución y los originales
+pequeños no se amplían en memoria.
+
+En el ensayo de 512 vistas previas de 200 × 200, la memoria de píxeles retenida pasó
+de 78,13 a 31,89 MiB (**59,2 % menos**). La comprobación de archivos agrega trabajo
+a los aciertos de caché; este resultado no equivale a reducir un 59 % la RAM de toda
+la app ni demuestra que todo el análisis sea más rápido.
+Consultá la [metodología, tiempos y resultados](docs/performance-1.5.0.md).
+
 ## Datos, privacidad y respaldo
 
 | Tema | Comportamiento |
@@ -109,6 +126,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r scripts/requirements-lock-windows.txt
 npm ci --ignore-scripts
 npm run vendor
+npm run vendor:icons
 dotnet run --project desktop/src/FmGraphicsStudio.csproj
 ```
 
@@ -123,16 +141,30 @@ node tests/browser.test.mjs
 Para generar el instalador único, instalá PyInstaller y WiX con su extensión UI:
 
 ```powershell
-.\.venv\Scripts\python.exe -B tools/build_installer.py --version 1.4.0
+.\.venv\Scripts\python.exe -B tools/build_installer.py --version 1.5.0
 .\.venv\Scripts\python.exe -B tools/smoke_packaged.py dist/FMHub/analyzer/TouchlineBackend.exe
 .\tools\verify_suite.ps1
-.\desktop\build.ps1 -RunTests -RunPerformanceTests -OutputDirectory build/portable-1.4.0
+.\desktop\build.ps1 -RunTests -RunPerformanceTests -OutputDirectory build/portable-1.5.0
 ```
+
+Para repetir las mediciones de Python y generar un perfil opcional:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r scripts/requirements-dev-windows.txt
+.\.venv\Scripts\python.exe -B tools/profile_analyzer.py --profile --output build/performance/analyzer
+```
+
+El profiler es una dependencia de desarrollo; se excluye del instalador. La
+compilación nativa con ambos switches también ejecuta diez pruebas de caché y
+su benchmark. Los informes quedan en `desktop/build/test-output/`.
 
 El resultado es **`dist/FMHub-Setup.msi`**. Las pruebas usan datos sintéticos y
 directorios aislados; incluyen cambio de módulo sin pérdida de estado,
 recuperación del Analizador, cierre coordinado y XML de 600.000 registros.
 No reemplazan una comprobación de todos los packs o partidas dentro del juego.
+
+La [evidencia de validación de 1.5.0](docs/validation-1.5.0.md) incluye los
+informes nativos, capturas y alcance de las comprobaciones.
 
 El [workflow de GitHub Actions](.github/workflows/ci.yml) verifica y empaqueta la app.
 Los [detalles de la integración](docs/suite-integrada.md) describen la arquitectura.

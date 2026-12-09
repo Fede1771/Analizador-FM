@@ -1,3 +1,4 @@
+import {icon} from './icons.js';
 import {esc, number, date, pos} from './format.js';
 
 export const delta = value => value == null ? '—' : `${value > 0 ? '+' : ''}${number(value)}`;
@@ -53,7 +54,7 @@ export function comparisonResult(result) {
 
 function attributeTable(labels,a,b,keys=new Set()) {
   if(!a||!b) return '';
-  return `<section class="panel"><h2>Atributos visibles</h2><p>★ Atributos ponderados en al menos uno de los roles elegidos. Diferencia: segundo menos primero.</p><div class="table-scroll"><table><thead><tr><th scope="col">Atributo</th><th scope="col">${esc(a.name)}</th><th scope="col">${esc(b.name)}</th><th scope="col">Diferencia</th></tr></thead><tbody>${Object.entries(labels).map(([key,label])=>{const av=a.attributes?.[key],bv=b.attributes?.[key],diff=av==null||bv==null?null:bv-av;return `<tr data-attribute="${esc(key)}"><th scope="row">${keys.has(key)?'★ ':''}${esc(label)}</th><td>${number(av,0)}</td><td>${number(bv,0)}</td><td class="${diff>0?'positive':diff<0?'negative':''}">${delta(diff)}</td></tr>`;}).join('')}</tbody></table></div></section>`;
+  return `<section class="panel"><h2>Atributos visibles</h2><p>${icon("sparkle")} Atributos ponderados en al menos uno de los roles elegidos. Diferencia: segundo menos primero.</p><div class="table-scroll"><table><thead><tr><th scope="col">Atributo</th><th scope="col">${esc(a.name)}</th><th scope="col">${esc(b.name)}</th><th scope="col">Diferencia</th></tr></thead><tbody>${Object.entries(labels).map(([key,label])=>{const av=a.attributes?.[key],bv=b.attributes?.[key],diff=av==null||bv==null?null:bv-av;return `<tr data-attribute="${esc(key)}"><th scope="row">${keys.has(key)?icon('sparkle')+' ':''}${esc(label)}</th><td>${number(av,0)}</td><td>${number(bv,0)}</td><td class="${diff>0?'positive':diff<0?'negative':''}">${delta(diff)}</td></tr>`;}).join('')}</tbody></table></div></section>`;
 }
 
 export function scenariosView(state) {

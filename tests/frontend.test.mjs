@@ -195,9 +195,9 @@ test('currentView and rolePlan separate value provenance badges from control ava
   const draft=storedDraft(club);
   const byId=new Map(club.players.map(p=>[p.uid,p]));
   const html=currentView({data:club,currentDraft:draft,currentResult:null,phase:'ip',byId,uploadBusy:false,currentBusy:false});
-  assert.ok(html.includes('📥 Leído del guardado'));
-  assert.ok(html.includes('🔒 Definido por el rol'));
-  assert.ok(html.includes('❓ Disponibilidad no verificada'));
+  assert.ok(html.replace(/<[^>]*>/g, '').includes('Leído del guardado'));
+  assert.ok(html.replace(/<[^>]*>/g, '').includes('Definido por el rol'));
+  assert.ok(html.replace(/<[^>]*>/g, '').includes('Disponibilidad no verificada'));
 
   const planHtml=rolePlan({
     phase:'in_possession',position:'GK',name:'Portero',english:'Goalkeeper',score:75,
@@ -207,10 +207,10 @@ test('currentView and rolePlan separate value provenance badges from control ava
       {property:'Disparo',value:'Estándar',origin:'adjustment',availability_status:'editable_verified',reason:'Recomendado'},
     ],
   });
-  assert.ok(planHtml.includes('📥 Leído del guardado'));
-  assert.ok(planHtml.includes('❓ Disponibilidad no verificada'));
-  assert.ok(planHtml.includes('💡 Recomendación'));
-  assert.ok(planHtml.includes('⚙️ Editable comprobado'));
+  assert.ok(planHtml.replace(/<[^>]*>/g, '').includes('Leído del guardado'));
+  assert.ok(planHtml.replace(/<[^>]*>/g, '').includes('Disponibilidad no verificada'));
+  assert.ok(planHtml.replace(/<[^>]*>/g, '').includes('Recomendación'));
+  assert.ok(planHtml.replace(/<[^>]*>/g, '').includes('Editable comprobado'));
 });
 
 

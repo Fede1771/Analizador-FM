@@ -5,6 +5,7 @@ function applySidebarCollapsed(collapsed) {
   const btn = $('#sidebar-toggle');
   if (btn) {
     btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    btn.querySelector('use')?.setAttribute('href','/fluent/sprite.svg#'+(collapsed?'panelLeftExpand':'panelLeftContract'));
     btn.setAttribute('title', collapsed ? 'Expandir menú' : 'Colapsar menú (ganar espacio)');
   }
 }
@@ -29,6 +30,7 @@ import {navigation, navIcons, welcome, overview, tactics, contractsView, scoutin
 
 const $ = selector => document.querySelector(selector);
 const gate = new RequestGate();
+const currentAuditGate = new RequestGate();
 const state = {data:null, analysis:null, simulation:null, byId:new Map(), prefs:null,
   view:'overview', phase:'ip', busy:false, uploadBusy:false, pendingUpload:false, error:'', connectionError:'',
   currentDraft:null, currentResult:null, currentBusy:false, currentError:'', currentVersion:0, promptDraft:'', overrideDraft:{}, contractsFilter:{urgency:'all',query:''}, scoutingFilter:{position:'all',query:'',sort:'score'}, filters:{query:'',group:'all',order:'score'}, job:null, sync:null};
@@ -57,7 +59,7 @@ function progress() {
   $('#snapshot-note').textContent=state.uploadBusy&&state.analysis?'Podés seguir consultando el último análisis mientras se actualiza.':'';
   const sync=$('#sync-button'), s=state.sync;
   const labels={watching:'Monitoreando guardados',paused:'Sincronización pausada',folder_not_found:'Revisar carpeta',idle:'Esperando guardado',syncing:'Sincronizando',error:'Error de sincronización'};
-  sync.textContent=labels[s?.state]||'Sincronización';
+  sync.querySelector('span').textContent=labels[s?.state]||'Sincronización';
   sync.dataset.status=s?.state||'idle';
 }
 
@@ -135,6 +137,7 @@ function render({focusHeading=false}={}) {
   if (toggleBtn) {
     const isCollapsed = document.body.classList.contains('sidebar-collapsed');
     toggleBtn.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+    toggleBtn.querySelector('use')?.setAttribute('href','/fluent/sprite.svg#'+(isCollapsed?'panelLeftExpand':'panelLeftContract'));
     toggleBtn.setAttribute('title', isCollapsed ? 'Expandir menú' : 'Colapsar menú (ganar espacio)');
   }
 }
@@ -289,14 +292,21 @@ function saveCurrentDraft({clearResult=true}={}) {
 }
 
 async function auditCurrent() {
-  if(!state.data||state.currentBusy)return;
+  if(!state.data)return;
   const version=state.currentVersion, id=state.data.id;
+  const request=currentAuditGate.begin(id);
   state.currentBusy=true;state.currentError='';render();
   try {
-    const result=await api('/api/current-tactic',{method:'POST',body:{...state.currentDraft,dataset_id:id}});
-    if(version===state.currentVersion&&id===state.data?.id)state.currentResult=result;
-  } catch(error) {if(version===state.currentVersion)state.currentError=error.message;}
-  finally {state.currentBusy=false;render();if(state.currentResult&&state.view==='current'){const result=$('#current-result');result?.scrollIntoView({block:'start'});result?.querySelector('h2')?.focus({preventScroll:true});}}
+    const result=await api('/api/current-tactic',{method:'POST',signal:request.signal,body:{...state.currentDraft,dataset_id:id}});
+    if(request.current(state.data?.id)&&version===state.currentVersion)state.currentResult=result;
+  } catch(error) {
+    if(request.current(state.data?.id)&&version===state.currentVersion)state.currentError=error.message;
+  } finally {
+    if(request.current(state.data?.id)) {
+      state.currentBusy=false;render();
+      if(state.currentResult&&state.view==='current'){const result=$('#current-result');result?.scrollIntoView({block:'start'});result?.querySelector('h2')?.focus({preventScroll:true});}
+    }
+  }
 }
 
 async function action(name, button) {
@@ -510,7 +520,7 @@ document.addEventListener('change',event=>{
           const badge = label.querySelector('.check-state-badge');
           if (badge) {
             badge.className = 'check-state-badge ' + (isChecked ? 'state-done' : 'state-pending');
-            badge.textContent = isChecked ? '✓ Marcado como aplicado' : 'Pendiente en FM';
+            badge.textContent = isChecked ? 'Marcado como aplicado' : 'Pendiente en FM';
           }
         }
       });

@@ -60,7 +60,7 @@ try {
   });
   function send(method,params={}){return new Promise((resolve,reject)=>{const id=++sequence;pending.set(id,{resolve,reject});socket.send(JSON.stringify({id,method,params}));});}
   async function evaluate(expression){const result=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(result.exceptionDetails)throw new Error(result.exceptionDetails.exception?.description||result.exceptionDetails.text);return result.result.value;}
-  async function wait(expression,label,timeout=30000){const started=Date.now();while(Date.now()-started<timeout){if(await evaluate(expression))return;await sleep(150);}throw new Error('Timeout: '+label);}
+  async function wait(expression,label,timeout=30000){const started=Date.now();while(Date.now()-started<timeout){if(await evaluate(expression))return;await sleep(150);}fs.writeFileSync(path.join(folder,'timeout-diagnostics.json'),JSON.stringify({label,errors,hostLog,page:await evaluate(`({url:location.href,content:document.querySelector('#content')?.innerText,dialog:document.querySelector('#dialog')?.innerText,toast:document.querySelector('#toast')?.innerText})`)},null,2));throw new Error('Timeout: '+label);}
   async function check(name,fn){await fn();results.push(name);console.log('PASS '+name);}
   async function navigate(hash){await evaluate(`location.hash=${JSON.stringify(hash)}`);await sleep(100);}
   async function reload(){await evaluate(`document.documentElement.dataset.reloadPending='1'`);await send('Page.reload');await wait(`document.querySelector('#content') && !document.documentElement.dataset.reloadPending`,'fresh page document');}

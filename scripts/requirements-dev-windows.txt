@@ -1,0 +1,2 @@
+# Optional performance profiler; excluded from the application runtime.
+pyinstrument==5.1.4

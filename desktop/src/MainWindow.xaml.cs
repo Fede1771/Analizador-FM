@@ -1027,12 +1027,12 @@ public partial class MainWindow : Window
 
             _savedMerge = merge;
             var count = rowsCopy.Count(r => r.Included);
-            var successMsg = $"✓ config.xml generado exitosamente con {count:N0} mapeos.";
+            var successMsg = $"config.xml generado exitosamente con {count:N0} mapeos.";
             if (backup is not null) successMsg += $" (Copia anterior: {Path.GetFileName(backup)})";
 
             if (IsFm26Running())
             {
-                successMsg += "\n⚠️ FM26 está en ejecución: recordá reiniciar el juego para que Unity cargue los gráficos nuevos.";
+                successMsg += "\nFM26 está en ejecución: recordá reiniciar el juego para que Unity cargue los gráficos nuevos.";
             }
 
             Status(successMsg);
@@ -1068,15 +1068,27 @@ public static class ThumbnailConverter
         catch { return null; }
     }
 
-    internal static BitmapSource? Load(Stream stream, int width)
+    internal static BitmapSource? Load(Stream stream, int width, int originalWidth = 0, int originalHeight = 0)
     {
         try
         {
+            if (originalWidth <= 0 || originalHeight <= 0)
+            {
+                var position = stream.Position;
+                var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.DelayCreation, BitmapCacheOption.None);
+                originalWidth = decoder.Frames[0].PixelWidth; originalHeight = decoder.Frames[0].PixelHeight;
+                stream.Position = position;
+            }
+            // Bound the longest side and keep tiny originals at their native resolution.
+            var scale = Math.Min(1.0, (double)width / Math.Max(originalWidth, originalHeight));
+            var targetWidth = Math.Max(1, (int)Math.Round(originalWidth * scale));
+            var targetHeight = Math.Max(1, (int)Math.Round(originalHeight * scale));
             var image = new BitmapImage();
             image.BeginInit();
             image.CacheOption = BitmapCacheOption.OnLoad;
             image.CreateOptions = BitmapCreateOptions.None;
-            image.DecodePixelWidth = width;
+            if (originalHeight > originalWidth) image.DecodePixelHeight = targetHeight;
+            else image.DecodePixelWidth = targetWidth;
             image.StreamSource = stream;
             image.EndInit();
             // Materialize palette/transparency pixels while the stream is open.

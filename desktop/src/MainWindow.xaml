@@ -21,7 +21,7 @@
             <RowDefinition Height="*"/><RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <DockPanel Margin="0,0,0,14">
-            <Button DockPanel.Dock="Right" Content="Herramientas  ···" Style="{StaticResource QuietButton}" Click="Tools_Click" AutomationProperties.Name="Herramientas">
+            <Button DockPanel.Dock="Right" Content="Herramientas" local:FluentIcon.Symbol="settings" ContentTemplate="{StaticResource IconLabelTemplate}" Style="{StaticResource QuietButton}" Click="Tools_Click" AutomationProperties.Name="Herramientas">
                 <Button.ContextMenu><ContextMenu>
                     <MenuItem x:Name="Fm26ShortcutBtn" Header="Abrir carpeta de gráficos de FM26" Click="Fm26Graphics_Click"/>
                     <MenuItem Header="Abrir carpeta del pack" Click="OpenFolder_Click"/>
@@ -36,7 +36,7 @@
             </Button>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <Border Background="{StaticResource AccentBrush}" CornerRadius="7" Width="36" Height="36" Margin="0,0,12,0">
-                    <TextBlock Text="FM" Foreground="{StaticResource OnAccentBrush}" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <local:FluentIcon Kind="imageMultiple" Foreground="{StaticResource OnAccentBrush}" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
                 <StackPanel>
                     <TextBlock Text="Config FM" FontSize="{StaticResource FontHeading}" FontWeight="SemiBold"/>
@@ -46,7 +46,7 @@
         </DockPanel>
         <Border Grid.Row="1" Background="{StaticResource SurfaceBrush}" CornerRadius="{StaticResource SurfaceRadius}" Padding="16,13" Margin="0,0,0,14">
             <DockPanel>
-                <Button DockPanel.Dock="Right" Content="Elegir carpeta…" Click="Browse_Click" ToolTip="Elegir carpeta (Ctrl+O)" Margin="18,0,0,0"/>
+                <Button DockPanel.Dock="Right" Content="Elegir carpeta…" local:FluentIcon.Symbol="folderOpen" ContentTemplate="{StaticResource IconLabelTemplate}" Click="Browse_Click" ToolTip="Elegir carpeta (Ctrl+O)" Margin="18,0,0,0"/>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="Carpeta del pack" FontSize="{StaticResource FontCaption}" Foreground="{StaticResource Muted}" Margin="0,0,0,4"/>
                     <Grid>
@@ -64,9 +64,9 @@
         <StackPanel Grid.Row="2" Margin="0,0,0,12">
             <WrapPanel>
             <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                <RadioButton x:Name="CategoryFaces" Style="{StaticResource Category}" Content="Caras" Tag="face" GroupName="Category" IsChecked="True" Checked="Category_Checked"/>
-                <RadioButton x:Name="CategoryLogos" Style="{StaticResource Category}" Content="Escudos" Tag="logo" GroupName="Category" Checked="Category_Checked"/>
-                <RadioButton x:Name="CategoryKits" Style="{StaticResource Category}" Content="Camisetas" Tag="kit" GroupName="Category" Checked="Category_Checked"/>
+                <RadioButton x:Name="CategoryFaces" local:FluentIcon.Symbol="peopleTeam" ContentTemplate="{StaticResource IconLabelTemplate}" Style="{StaticResource Category}" Content="Caras" Tag="face" GroupName="Category" IsChecked="True" Checked="Category_Checked"/>
+                <RadioButton x:Name="CategoryLogos" local:FluentIcon.Symbol="shield" ContentTemplate="{StaticResource IconLabelTemplate}" Style="{StaticResource Category}" Content="Escudos" Tag="logo" GroupName="Category" Checked="Category_Checked"/>
+                <RadioButton x:Name="CategoryKits" local:FluentIcon.Symbol="shirt" ContentTemplate="{StaticResource IconLabelTemplate}" Style="{StaticResource Category}" Content="Camisetas" Tag="kit" GroupName="Category" Checked="Category_Checked"/>
             </StackPanel>
             <Grid Margin="12,0,12,4" VerticalAlignment="Center">
                 <TextBlock x:Name="FaceRuleHint" Text="Retrato normal" FontSize="{StaticResource FontCaption}" Foreground="{StaticResource Muted}"/>
@@ -83,7 +83,7 @@
                     <ComboBoxItem Content="Local" Tag="home"/><ComboBoxItem Content="Visitante" Tag="away"/><ComboBoxItem Content="Tercera" Tag="third"/>
                 </ComboBox>
             </Grid>
-                <Button x:Name="ApplyAllButton" Content="Aplicar al pack" Click="ApplyAll_Click" Padding="13,8" FontSize="{StaticResource FontCaption}" Margin="0,0,0,4" IsEnabled="False"/>
+                <Button x:Name="ApplyAllButton" local:FluentIcon.Symbol="checkmark" ContentTemplate="{StaticResource IconLabelTemplate}" Content="Aplicar al pack" Click="ApplyAll_Click" Padding="13,8" FontSize="{StaticResource FontCaption}" Margin="0,0,0,4" IsEnabled="False"/>
             </WrapPanel>
             <TextBlock x:Name="RuleScopeText" TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="{StaticResource FontCaption}" Margin="0,4,0,0"/>
         </StackPanel>
@@ -102,8 +102,8 @@
                         </TextBlock>
                     </Grid>
                     <WrapPanel VerticalAlignment="Center">
-                        <Button x:Name="BadgeTotalBtn" Style="{StaticResource QuietButton}" Click="FilterBadge_Click" Tag="All"><TextBlock x:Name="BadgeTotal" Text="0 imágenes" FontSize="{StaticResource FontCaption}"/></Button>
-                        <Button x:Name="BadgeReadyBtn" Style="{StaticResource QuietButton}" Click="FilterBadge_Click" Tag="Ready"><TextBlock x:Name="BadgeReady" Text="0 listas" Foreground="{StaticResource RuleTextBrush}" FontSize="{StaticResource FontCaption}"/></Button>
+                        <Button x:Name="BadgeTotalBtn" local:FluentIcon.Symbol="imageMultiple" ContentTemplate="{StaticResource IconLabelTemplate}" Style="{StaticResource QuietButton}" Click="FilterBadge_Click" Tag="All"><TextBlock x:Name="BadgeTotal" Text="0 imágenes" FontSize="{StaticResource FontCaption}"/></Button>
+                        <Button x:Name="BadgeReadyBtn" local:FluentIcon.Symbol="checkmarkCircle" ContentTemplate="{StaticResource IconLabelTemplate}" Style="{StaticResource QuietButton}" Click="FilterBadge_Click" Tag="Ready"><TextBlock x:Name="BadgeReady" Text="0 listas" Foreground="{StaticResource RuleTextBrush}" FontSize="{StaticResource FontCaption}"/></Button>
                         <Button x:Name="BadgeIssuesBtn" Style="{StaticResource QuietButton}" Click="FilterBadge_Click" Tag="Issues" Visibility="Collapsed"><TextBlock x:Name="BadgeIssues" Foreground="{StaticResource WarningBrush}" FontSize="{StaticResource FontCaption}"/></Button>
                         <Button x:Name="BadgeExcludedBtn" Style="{StaticResource QuietButton}" Click="FilterBadge_Click" Tag="Excluded" Visibility="Collapsed"><TextBlock x:Name="BadgeExcluded" FontSize="{StaticResource FontCaption}"/></Button>
                     </WrapPanel>
@@ -156,15 +156,15 @@
                             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="450">
                                 <TextBlock x:Name="EmptyStateTitle" Text="Tu próximo pack empieza acá" FontSize="{StaticResource FontEmptyHeading}" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap"/>
                                 <TextBlock x:Name="EmptyStateDescription" Text="Arrastrá una carpeta de imágenes o usá Elegir carpeta." Foreground="{StaticResource Muted}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,10,0,0"/>
-                                <Button x:Name="EmptyStateAction" Content="Elegir carpeta…" Click="EmptyStateAction_Click" HorizontalAlignment="Center" Margin="0,16,0,0"/>
+                                <Button x:Name="EmptyStateAction" local:FluentIcon.Symbol="folderOpen" ContentTemplate="{StaticResource IconLabelTemplate}" Content="Elegir carpeta…" Click="EmptyStateAction_Click" HorizontalAlignment="Center" Margin="0,16,0,0"/>
                             </StackPanel>
                         </Border>
                     </Grid>
                 </Border>
                 <DockPanel Grid.Row="2" Margin="0,8,0,0">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                        <Button x:Name="PreviousPageButton" Content="← Anterior" Style="{StaticResource QuietButton}" Click="Page_Click" IsEnabled="False"/>
-                        <Button x:Name="NextPageButton" Content="Siguiente →" Style="{StaticResource QuietButton}" Click="Page_Click" IsEnabled="False"/>
+                        <Button x:Name="PreviousPageButton" local:FluentIcon.Symbol="chevronLeft" ContentTemplate="{StaticResource IconLabelTemplate}" Content="Anterior" Style="{StaticResource QuietButton}" Click="Page_Click" IsEnabled="False"/>
+                        <Button x:Name="NextPageButton" local:FluentIcon.Symbol="chevronRight" ContentTemplate="{StaticResource IconLabelTemplate}" Content="Siguiente" Style="{StaticResource QuietButton}" Click="Page_Click" IsEnabled="False"/>
                     </StackPanel>
                     <TextBlock x:Name="PageLabel" Text="Página 1 de 1 · 0 resultados" Foreground="{StaticResource Muted}" VerticalAlignment="Center" FontSize="{StaticResource FontCaption}"/>
                 </DockPanel>
@@ -203,15 +203,19 @@
     </Grid>
     </ScrollViewer>
         <DockPanel Grid.Row="1" Margin="24,0,24,18">
-            <Button x:Name="GenerateButton" DockPanel.Dock="Right" Content="Generar config.xml" ToolTipService.ShowOnDisabled="True" Click="Generate_Click" IsEnabled="False"
+            <Button x:Name="GenerateButton" local:FluentIcon.Symbol="save" ContentTemplate="{StaticResource IconLabelTemplate}" DockPanel.Dock="Right" Content="Generar config.xml" ToolTipService.ShowOnDisabled="True" Click="Generate_Click" IsEnabled="False"
                     Background="{StaticResource AccentBrush}" Foreground="{StaticResource OnAccentBrush}" FontWeight="SemiBold" BorderThickness="0" Padding="22,12" Margin="20,0,0,0" VerticalAlignment="Top"/>
             <StackPanel>
-                <TextBlock x:Name="SaveStateText" Text="Elegí una carpeta para empezar" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <local:FluentIcon x:Name="SaveStateIcon" Kind="folderOpen" Foreground="{Binding Foreground, ElementName=SaveStateText}" Margin="0,0,8,0" VerticalAlignment="Top"/>
+                    <TextBlock x:Name="SaveStateText" Grid.Column="1" Text="Elegí una carpeta para empezar" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                </Grid>
                 <TextBlock x:Name="GenerationHintText" Text="Las imágenes originales se conservan." FontSize="{StaticResource FontCaption}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
                 <TextBlock x:Name="StatusLabel" Text="Elegí una carpeta para empezar." FontSize="{StaticResource FontCaption}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" MaxHeight="36" TextTrimming="CharacterEllipsis" Margin="0,6,0,0"/>
             </StackPanel>
         </DockPanel>
-        <Button x:Name="CancelOperationButton" Content="Cancelar" Click="CancelOperation_Click" Visibility="Collapsed"
+        <Button x:Name="CancelOperationButton" local:FluentIcon.Symbol="dismiss" ContentTemplate="{StaticResource IconLabelTemplate}" Content="Cancelar" Click="CancelOperation_Click" Visibility="Collapsed"
                 Grid.Row="2" HorizontalAlignment="Right" Margin="24,0,24,18" Padding="12,8"
                 AutomationProperties.Name="Cancelar operación"/>
     </Grid>

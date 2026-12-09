@@ -27,6 +27,7 @@ public partial class MainWindow
         var optionsChanged = _root is not null && (MergeCheck.IsChecked == true) != _savedMerge;
         var pending = _validation.PendingCount;
         SaveStateText.Foreground = ThemeBrush(working ? "TextBrush" : pending > 0 || optionsChanged ? "WarningBrush" : "AccentTextBrush");
+        SaveStateIcon.Kind = working ? "arrowSync" : pending > 0 || optionsChanged ? "warning" : _root is null ? "folderOpen" : "checkmarkCircle";
         SaveStateText.Text = working ? "Operación en curso"
             : _root is null ? "Elegí una carpeta para empezar"
             : _rows.Count == 0 ? "Carpeta sin imágenes compatibles"

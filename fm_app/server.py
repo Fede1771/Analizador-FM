@@ -120,7 +120,7 @@ class Handler(BaseHTTPRequestHandler):
         aliases = {'/': 'index.html', '/favicon.ico': 'fmhub.ico', '/app_icon.ico': 'fmhub.ico'}
         relative = aliases.get(path, unquote(path).lstrip('/'))
         file = (STATIC/relative).resolve()
-        if not file.is_relative_to(STATIC.resolve()) or file.suffix not in ('.html','.js','.css','.ico','.png') or not file.is_file():
+        if not file.is_relative_to(STATIC.resolve()) or file.suffix not in ('.html','.js','.css','.ico','.png','.svg','.txt','.json') or not file.is_file():
             return self.reply(404, {'error': 'No encontrado.'})
         raw = file.read_bytes()
         self.send_response(200)

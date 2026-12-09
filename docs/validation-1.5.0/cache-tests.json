@@ -1,0 +1,45 @@
+{
+  "passed": true,
+  "tests": [
+    {
+      "name": "Preview pixels stay within 32 MiB and least-recently-used images are evicted",
+      "passed": true
+    },
+    {
+      "name": "Replacing a file at the same path refreshes the preview",
+      "passed": true
+    },
+    {
+      "name": "A deleted file is removed from cache and can be recreated",
+      "passed": true
+    },
+    {
+      "name": "A failed decode does not permanently cache an error",
+      "passed": true
+    },
+    {
+      "name": "Simultaneous requests share one decode and the same frozen image",
+      "passed": true
+    },
+    {
+      "name": "Canceling one reader leaves other readers working",
+      "passed": true
+    },
+    {
+      "name": "A canceled request queues no decode",
+      "passed": true
+    },
+    {
+      "name": "Clear prevents old work from repopulating the cache",
+      "passed": true
+    },
+    {
+      "name": "Tall previews are bounded on both sides and preserve original metadata",
+      "passed": true
+    },
+    {
+      "name": "Small originals are not enlarged and thumbnail/preview resolutions stay distinct",
+      "passed": true
+    }
+  ]
+}

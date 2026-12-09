@@ -1,0 +1,39 @@
+{
+  "syntheticOnly": true,
+  "images": 512,
+  "pixels": "200x200 BGRA32",
+  "rounds": [
+    {
+      "round": 1,
+      "cold512Ms": 425.1667,
+      "hot96Ms": 0.9641,
+      "retainedEntries": 512,
+      "retainedPixelBytes": 81920000,
+      "allocatedBytes": 86899280,
+      "distinctBurstResults": 2
+    },
+    {
+      "round": 2,
+      "cold512Ms": 383.5654,
+      "hot96Ms": 0.1033,
+      "retainedEntries": 512,
+      "retainedPixelBytes": 81920000,
+      "allocatedBytes": 86856888,
+      "distinctBurstResults": 2
+    },
+    {
+      "round": 3,
+      "cold512Ms": 369.2352,
+      "hot96Ms": 0.1405,
+      "retainedEntries": 512,
+      "retainedPixelBytes": 81920000,
+      "allocatedBytes": 86851744,
+      "distinctBurstResults": 2
+    }
+  ],
+  "environment": {
+    "runtime": "10.0.16",
+    "processors": 8,
+    "architecture": "X64"
+  }
+}

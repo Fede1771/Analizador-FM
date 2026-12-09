@@ -51,7 +51,7 @@ public partial class MainWindow
             var pack = Path.Combine(output, "synthetic-pack"); Directory.CreateDirectory(pack);
             for (var i = 1; i <= 6; i++)
             {
-                var bitmap = BitmapSource.Create(1, 1, 96, 96, PixelFormats.Bgra32, null, new byte[] { 80, 160, 210, 255 }, 4);
+                var bitmap = BitmapSource.Create(200, 200, 96, 96, PixelFormats.Bgra32, null, Enumerable.Repeat(new byte[] { 80, 160, 210, 255 }, 40000).SelectMany(pixel => pixel).ToArray(), 800);
                 var png = new PngBitmapEncoder(); png.Frames.Add(BitmapFrame.Create(bitmap));
                 using var stream = File.Create(Path.Combine(pack, (9000 + i) + ".png")); png.Save(stream);
             }

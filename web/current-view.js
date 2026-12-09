@@ -1,3 +1,4 @@
+import {icon} from './icons.js';
 import {esc,number,score,pos} from './format.js';
 import {rolePlan,pitch,checkSupportRunsConflict} from './tactics-view.js';
 import {zoneMap} from './zones-view.js';
@@ -205,13 +206,13 @@ export function draftPitch(draft,phase,byId,editor) {
 
 function renderAdviceCard(a) {
   const sev = a.severity || 'warning';
-  const badge = a.badge || (sev==='danger'?'🔴 Alerta crítica':sev==='warning'?'🟡 Ajuste táctico':'🔵 Recomendación');
+  const badge = a.badge || (sev==='danger'?'Alerta crítica':sev==='warning'?'Ajuste táctico':'Recomendación');
   return `<article class="advice-card severity-${esc(sev)}">
     <div class="advice-header">
       <span class="advice-badge badge-${esc(sev)}">${esc(badge)}</span>
       <h4 class="advice-title">${esc(a.title)}</h4>
     </div>
-    ${a.action ? `<div class="advice-action"><span class="advice-action-icon">⚡</span><div class="advice-action-text"><strong>Ajuste recomendado en FM:</strong> <span>${esc(a.action)}</span></div></div>` : ''}
+    ${a.action ? `<div class="advice-action"><span class="advice-action-icon"><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#flash\"></use></svg></span><div class="advice-action-text"><strong>Ajuste recomendado en FM:</strong> <span>${esc(a.action)}</span></div></div>` : ''}
     ${Array.isArray(a.chips) && a.chips.length ? `<div class="advice-chips">${a.chips.map(c=>`<span class="advice-chip ${c.includes('baja')||c.includes('7/20')||c.includes('MPC')?'alert':''}">${esc(c)}</span>`).join('')}</div>` : ''}
     <p class="advice-detail">${esc(a.detail)}</p>
   </article>`;
@@ -225,7 +226,7 @@ export function renderDynamicChecklist(result, state) {
       <div class="match-checklist-card">
         <div class="checklist-header">
           <div class="checklist-title-box">
-            <span class="checklist-icon">✓</span>
+            <span class="checklist-icon">${icon("checkmark")}</span>
             <div>
               <h4>Once equilibrado en FM27</h4>
               <small class="checklist-subtitle">No se detectaron alertas críticas ni ajustes necesarios para este once.</small>
@@ -277,7 +278,7 @@ export function renderDynamicChecklist(result, state) {
               <div class="check-text">
                 <div class="check-top-line">
                   <span class="check-player-title"><strong>${esc(item.player_name || 'Ajuste colectivo')}</strong> · ${phaseBadge}</span>
-                  <span class="check-state-badge ${isDone ? 'state-done' : 'state-pending'}">${isDone ? '✓ Marcado como aplicado' : 'Pendiente en FM'}</span>
+                  <span class="check-state-badge ${isDone ? 'state-done' : 'state-pending'}">${isDone ? 'Marcado como aplicado' : 'Pendiente en FM'}</span>
                 </div>
                 <span class="check-action-desc">${esc(item.action)}</span>
                 ${item.detail ? `<small class="check-detail-desc">${esc(item.detail)}</small>` : ""}
@@ -288,7 +289,7 @@ export function renderDynamicChecklist(result, state) {
       </div>
 
       <div class="checklist-complete-banner" id="checklist-complete-banner" ${allChecked ? '' : 'hidden'}>
-        <span class="complete-icon">✓</span>
+        <span class="complete-icon">${icon("checkmark")}</span>
         <div>
           <strong>${actionItems.length} ajustes marcados como aplicados en tu partida</strong>
           <p>Ya completaste los ajustes tácticos registrados. Continuá tu partido dentro de Football Manager.</p>
@@ -305,7 +306,7 @@ export function renderDynamicChecklist(result, state) {
 
 function renderGroupedAdvice(result, state) {
   if (!result.advice || !result.advice.length) {
-    return '<div class="advice-card severity-success"><div class="advice-header"><span class="advice-badge badge-success">✅ Todo en orden</span><h4 class="advice-title">Estructura equilibrada</h4></div><p class="advice-detail">No se detectaron alertas con las reglas disponibles. Confirmá las órdenes pendientes y observá la táctica en partidos.</p></div>';
+    return '<div class="advice-card severity-success"><div class="advice-header"><span class="advice-badge badge-success"><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#checkmarkCircle\"></use></svg> Todo en orden</span><h4 class="advice-title">Estructura equilibrada</h4></div><p class="advice-detail">No se detectaron alertas con las reglas disponibles. Confirmá las órdenes pendientes y observá la táctica en partidos.</p></div>';
   }
 
   const playerMap = new Map();
@@ -382,7 +383,7 @@ function renderGroupedAdvice(result, state) {
                       <span class="alert-type-badge">${esc(item.badge)}</span>
                     </div>
                     <div class="advice-action">
-                      <span class="advice-action-icon">⚡</span>
+                      <span class="advice-action-icon"><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#flash\"></use></svg></span>
                       <div class="advice-action-text"><strong>Ajuste recomendado en FM:</strong> <span>${esc(item.action)}</span></div>
                     </div>
                     ${Array.isArray(item.chips) && item.chips.length ? `
@@ -456,10 +457,10 @@ export function currentView(state) {
       </div>
       <div class="status-summary-strip">
         <span class="status-pill ${result.unconfirmed_player_instructions===0?'pill-ok':'pill-pending'}">
-          ${result.unconfirmed_player_instructions===0?'✓ Órdenes individuales confirmadas':`⚠ ${result.unconfirmed_player_instructions} órdenes individuales sin confirmar`}
+          ${result.unconfirmed_player_instructions===0?'Órdenes individuales confirmadas':`Atención: ${result.unconfirmed_player_instructions} órdenes individuales sin confirmar`}
         </span>
         <span class="status-pill ${result.unconfirmed_team_instructions===0?'pill-ok':'pill-pending'}">
-          ${result.unconfirmed_team_instructions===0?'✓ Órdenes colectivas confirmadas':`⚠ ${result.unconfirmed_team_instructions} órdenes colectivas sin confirmar`}
+          ${result.unconfirmed_team_instructions===0?'Órdenes colectivas confirmadas':`Atención: ${result.unconfirmed_team_instructions} órdenes colectivas sin confirmar`}
         </span>
       </div>
       <details class="analysis-note"><summary>Cómo interpretar el índice y sus límites</summary><p>${esc(result.limits)}</p></details>
@@ -491,7 +492,7 @@ export function currentView(state) {
             <p class="muted">Desajustes detectados en tu once, roles e instrucciones, con los cambios recomendados para corregirlos en FM27.</p>
           </div>
           <span class="status-pill ${result.advice.some(a=>a.severity==='danger')?'pill-pending':'pill-ok'}">
-            ${result.advice.filter(a=>a.severity==='danger').length ? `🔴 ${result.advice.filter(a=>a.severity==='danger').length} alertas críticas` : '✓ Sin alertas críticas'}
+            ${result.advice.filter(a=>a.severity==='danger').length ? `Atención: ${result.advice.filter(a=>a.severity==='danger').length} alertas críticas` : 'Sin alertas críticas'}
           </span>
         </div>
         ${renderGroupedAdvice(result, state)}
@@ -501,13 +502,13 @@ export function currentView(state) {
     ${zoneMap(result.coverage,state.phase)}
 
     <details class="panel">
-      <summary>🔄 Ajustes de función por puesto (${result.lineup.length} jugadores)</summary>
+      <summary><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#arrowSync\"></use></svg> Ajustes de función por puesto (${result.lineup.length} jugadores)</summary>
       ${result.lineup.map(slot=>`<details><summary>${esc(state.byId.get(slot.uid).name)} · ${esc(slot[phaseKey].name)} · ${number(slot[phaseKey].score)}</summary>${rolePlan(slot[phaseKey])}<p>Alternativas por atributos, no sustituciones automáticas:</p><ul>${slot[phaseKey].alternatives.map(a=>`<li>${esc(a.name)} · ${number(a.score)}</li>`).join('')}</ul></details>`).join('')}
     </details>
   ` : ''}
 
   <details class="panel" id="current-editor-accordion" ${!result ? 'open' : ''}>
-    <summary>⚙️ Modificar alineación, puestos y roles manualmente (${d.lineup.filter(x=>x.uid).length}/11 titulares)</summary>
+    <summary><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#settings\"></use></svg> Modificar alineación, puestos y roles manualmente (${d.lineup.filter(x=>x.uid).length}/11 titulares)</summary>
     <p class="notice">${esc(stored.limitations||'La táctica activa y sus roles necesitan confirmación.')}</p>
     <div class="control-grid">
       <label>Copia guardada<select id="current-stored" data-current="stored_id">${options(stored.records.map(t=>({value:t.id,label:`${t.name} · ${data.slot_labels[t.team_slot]||'Grupo '+t.team_slot} · ${t.mentality}`})),d.stored_id,'Carga manual')}</select></label>
@@ -538,9 +539,9 @@ export function currentView(state) {
         <div class="control-grid">
           ${['ip','oop'].map(phase=>{
             const rObj = phase === 'ip' ? ipRoleObj : oopRoleObj;
-            const subpos = rObj?.subposition_rule ? `<div class="subpos-badge">🛡️ ${rObj.subposition_rule.min_central_defenders ? 'Solo zagas de 3 centrales' : 'Requiere doble pivote'}</div>` : '';
+            const subpos = rObj?.subposition_rule ? `<div class="subpos-badge"><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#shield\"></use></svg> ${rObj.subposition_rule.min_central_defenders ? 'Solo zagas de 3 centrales' : 'Requiere doble pivote'}</div>` : '';
             const behaviors = (Array.isArray(rObj?.behaviors) && rObj.behaviors.length)
-              ? `<div class="role-behaviors-chips">${rObj.behaviors.map(b=>`<span class="behavior-chip" title="Comportamiento del rol en el catálogo de referencia">⚡ ${esc(b)}</span>`).join('')}</div>`
+              ? `<div class="role-behaviors-chips">${rObj.behaviors.map(b=>`<span class="behavior-chip" title="Comportamiento del rol en el catálogo de referencia"><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#flash\"></use></svg> ${esc(b)}</span>`).join('')}</div>`
               : '';
 
             return `<fieldset>
@@ -562,7 +563,7 @@ export function currentView(state) {
         </div>
         <details id="current-instructions-${index}">
           <summary>Instrucciones individuales actuales (${row.instruction_scope || 'Posición'})</summary>
-          <p class="muted">Cada instrucción distingue el <strong>origen del valor</strong> (📥 leído del guardado, 🔒 definido por el rol, ✍️ confirmado manualmente o sin confirmar) de la <strong>disponibilidad del control según la evidencia</strong> (🔒 bloqueado comprobado, ⚙️ editable comprobado o ❓ disponibilidad no verificada).</p>
+          <p class="muted">Cada instrucción distingue el <strong>origen del valor</strong> (<svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#arrowDownload\"></use></svg> leído del guardado, <svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#lockClosed\"></use></svg> definido por el rol, <svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#edit\"></use></svg> confirmado manualmente o sin confirmar) de la <strong>disponibilidad del control según la evidencia</strong> (<svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#lockClosed\"></use></svg> bloqueado comprobado, <svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#settings\"></use></svg> editable comprobado o <svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#questionCircle\"></use></svg> disponibilidad no verificada).</p>
           <div class="instruction-grid">
             ${Object.entries(editor.player_options).map(([id,v])=>{
               const phase = v.phase === 'in_possession' ? 'ip' : 'oop';
@@ -580,35 +581,35 @@ export function currentView(state) {
                   isDisabled = true;
                   const lockedVal = ctx.locked_values[id];
                   if (lockedVal === null) {
-                    lockBadge = '<span class="inst-badge-masked" title="Tapado por ayuda emergente en captura de referencia">🔒 Bloqueado (valor tapado)</span>';
+                    lockBadge = '<span class="inst-badge-masked" title="Tapado por ayuda emergente en captura de referencia"><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#lockClosed\"></use></svg> Bloqueado (valor tapado)</span>';
                     selectedVal = null;
                   } else {
                     selectedVal = lockedVal;
                     titleAttr = `title="Bloqueado comprobado por el rol en la referencia (${ctx.evidence})"`;
-                    lockBadge = `<span class="inst-badge-lock" ${titleAttr}>🔒 Bloqueado comprobado</span>`;
+                    lockBadge = `<span class="inst-badge-lock" ${titleAttr}><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#lockClosed\"></use></svg> Bloqueado comprobado</span>`;
                   }
                 } else if (ctx.editable_groups?.includes(id)) {
                   titleAttr = `title="Editable comprobado en la referencia (${ctx.evidence})"`;
-                  lockBadge = `<span class="inst-badge-edit" ${titleAttr}>⚙️ Editable comprobado</span>`;
+                  lockBadge = `<span class="inst-badge-edit" ${titleAttr}><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#settings\"></use></svg> Editable comprobado</span>`;
                 } else {
                   titleAttr = 'title="Disponibilidad del control no verificada en FM para este contexto específico (edición permitida en borrador)"';
-                  lockBadge = `<span class="inst-badge-unverified" ${titleAttr}>❓ Disponibilidad no verificada</span>`;
+                  lockBadge = `<span class="inst-badge-unverified" ${titleAttr}><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#questionCircle\"></use></svg> Disponibilidad no verificada</span>`;
                 }
               } else {
                 titleAttr = 'title="Disponibilidad del control no verificada para este puesto, costado y ámbito (edición permitida en borrador)"';
-                lockBadge = `<span class="inst-badge-unverified" ${titleAttr}>❓ Disponibilidad no verificada</span>`;
+                lockBadge = `<span class="inst-badge-unverified" ${titleAttr}><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#questionCircle\"></use></svg> Disponibilidad no verificada</span>`;
               }
 
               const originBadge = isDisabled && selectedVal
-                ? '<span class="inst-badge-origin origin-role" title="Valor fijo impuesto por el rol en el catálogo">🔒 Definido por el rol</span>'
+                ? '<span class="inst-badge-origin origin-role" title="Valor fijo impuesto por el rol en el catálogo"><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#lockClosed\"></use></svg> Definido por el rol</span>'
                 : selectedVal && instSource === 'manual'
-                ? '<span class="inst-badge-origin origin-manual" title="Valor confirmado o editado manualmente por vos">✍️ Confirmado manualmente</span>'
+                ? '<span class="inst-badge-origin origin-manual" title="Valor confirmado o editado manualmente por vos"><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#edit\"></use></svg> Confirmado manualmente</span>'
                 : selectedVal && instSource === 'save'
-                ? '<span class="inst-badge-origin origin-save" title="Valor activo leído directamente del archivo de guardado (.fm)">📥 Leído del guardado</span>'
+                ? '<span class="inst-badge-origin origin-save" title="Valor activo leído directamente del archivo de guardado (.fm)"><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#arrowDownload\"></use></svg> Leído del guardado</span>'
                 : selectedVal && instSource === 'role'
-                ? '<span class="inst-badge-origin origin-role" title="Valor base del rol en la partida (sin modificador activo en el guardado)">🔒 Definido por el rol</span>'
+                ? '<span class="inst-badge-origin origin-role" title="Valor base del rol en la partida (sin modificador activo en el guardado)"><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#lockClosed\"></use></svg> Definido por el rol</span>'
                 : selectedVal
-                ? '<span class="inst-badge-origin origin-manual" title="Valor confirmado manualmente">✍️ Confirmado manualmente</span>'
+                ? '<span class="inst-badge-origin origin-manual" title="Valor confirmado manualmente"><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#edit\"></use></svg> Confirmado manualmente</span>'
                 : '<span class="inst-badge-origin origin-empty" title="El valor de esta instrucción aún no fue confirmado">Valor sin confirmar</span>';
 
               const isMarkingOop = (id === 'marking_target_oop');
@@ -652,13 +653,13 @@ export function currentView(state) {
 
       ${Array.isArray(editor.team_views_current) && editor.team_views_current.length ? `
         <details style="margin-bottom: 14px;">
-          <summary>📋 Registro empírico: 8 vistas y 29 estados de referencia</summary>
+          <summary><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#clipboardTaskList\"></use></svg> Registro empírico: 8 vistas y 29 estados de referencia</summary>
           <p class="muted"><small>Estados observados directamente en la interfaz del juego durante el relevamiento de la táctica:</small></p>
           <div class="team-views-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px;">
             ${(() => {
               const grouped = {};
               for (const entry of editor.team_views_current) {
-                const k = `${entry.phase === 'CP' ? '⚽ Con posesión' : '🛡️ Sin posesión'} · ${entry.area}`;
+                const k = `${entry.phase === 'CP' ? 'Con posesión' : 'Sin posesión'} · ${entry.area}`;
                 if (!grouped[k]) grouped[k] = [];
                 grouped[k].push(entry);
               }
@@ -681,7 +682,7 @@ export function currentView(state) {
         const conflict = checkSupportRunsConflict(curOverlap, curUnderlap);
         if (conflict.length > 0) {
           return `<div class="notice warning" role="alert" style="margin-bottom: 14px;">
-            <strong>⚠️ Incompatibilidad detectada en Carreras de apoyo:</strong>
+            <strong><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#warning\"></use></svg> Incompatibilidad detectada en Carreras de apoyo:</strong>
             <p>Doblar por banda («${esc(curOverlap)}») y Doblar por dentro («${esc(curUnderlap)}») coinciden en ${conflict.includes('left') && conflict.includes('right') ? 'ambas bandas' : conflict.includes('left') ? 'la banda izquierda' : 'la banda derecha'}. En el catálogo de referencia se excluyen en el mismo costado. Podés seleccionar una opción compatible en los selectores a continuación.</p>
           </div>`;
         }
@@ -723,8 +724,8 @@ export function currentView(state) {
             : '';
           const teamOriginBadge = d.team[id]
             ? (d.team_sources?.[id] === 'save'
-              ? ' <span class="inst-badge-origin origin-save" title="Valor colectivo leído directamente del archivo de guardado (.fm)">📥 Leído del guardado</span>'
-              : ' <span class="inst-badge-origin origin-manual" title="Valor colectivo confirmado o editado manualmente por vos">✍️ Confirmado manualmente</span>')
+              ? ' <span class="inst-badge-origin origin-save" title="Valor colectivo leído directamente del archivo de guardado (.fm)"><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#arrowDownload\"></use></svg> Leído del guardado</span>'
+              : ' <span class="inst-badge-origin origin-manual" title="Valor colectivo confirmado o editado manualmente por vos"><svg class=\"fluent-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/fluent/sprite.svg#edit\"></use></svg> Confirmado manualmente</span>')
             : ' <span class="inst-badge-origin origin-empty">Valor sin confirmar</span>';
           return `<label>${esc(editor.team_properties[id])}${note}${teamOriginBadge}<select id="current-team-${id}" data-current="team" data-team="${id}"><option value="">Sin confirmar</option>${filteredOpts.map(o => `<option value="${esc(o.value)}" ${d.team[id] === o.value ? 'selected' : ''} ${o.disabled ? 'disabled' : ''}>${esc(o.label)}${o.reasonMsg || ''}</option>`).join('')}</select></label>`;
         }).join('')}
