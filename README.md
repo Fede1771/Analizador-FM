@@ -6,11 +6,11 @@
 Analizador FM y Config FM en una ventana para Windows, con dos secciones
 independientes y un único instalador.
 
-[![Descargar para Windows x64](https://img.shields.io/badge/Windows_x64-Descargar_MSI-2ea44f?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Fede1771/Analizador-FM/releases/latest)
+[![Descargar para Windows x64](https://img.shields.io/badge/Windows_x64-Descargar_MSI-2ea44f?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Fede1771/FM-Hub/releases/latest)
 
-[Descargar desde el último release](https://github.com/Fede1771/Analizador-FM/releases/latest)
+[Descargar desde el último release](https://github.com/Fede1771/FM-Hub/releases/latest)
 · [Novedades de 1.4.0](docs/releases/1.4.0.md)
-· [Reportar un problema](https://github.com/Fede1771/Analizador-FM/issues)
+· [Reportar un problema](https://github.com/Fede1771/FM-Hub/issues)
 
 ## Dos herramientas, una ventana
 
