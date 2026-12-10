@@ -29,7 +29,7 @@ y `DESIGN.md` antes de modificar la experiencia de usuario.
 Después de cambios de comportamiento, ejecutá:
 
 ```powershell
-./build.ps1 -RunTests -RunPerformanceTests -OutputDirectory build/portable-1.5.0
+./build.ps1 -RunTests -RunPerformanceTests -OutputDirectory build/portable-1.6.0
 ```
 
 Las pruebas generan packs temporales, XML y capturas en `build/test-output/`.

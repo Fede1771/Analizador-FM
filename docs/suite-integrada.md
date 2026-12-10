@@ -50,10 +50,10 @@ npm ci --ignore-scripts
 npm run test:frontend
 npx playwright install chromium
 npm run test:ui
-.\.venv\Scripts\python.exe -B tools/build_installer.py --version 1.5.0
+.\.venv\Scripts\python.exe -B tools/build_installer.py --version 1.6.0
 .\.venv\Scripts\python.exe -B tools/smoke_packaged.py dist/FMHub/analyzer/TouchlineBackend.exe
 .\tools\verify_suite.ps1
-.\desktop\build.ps1 -RunTests -RunPerformanceTests -OutputDirectory build/portable-1.5.0
+.\desktop\build.ps1 -RunTests -RunPerformanceTests -OutputDirectory build/portable-1.6.0
 ```
 
 El constructor utiliza WiX y su extensión UI instalados, conserva el UpgradeCode

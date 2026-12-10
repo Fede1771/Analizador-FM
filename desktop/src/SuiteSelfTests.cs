@@ -47,6 +47,7 @@ public partial class MainWindow
             Require(configOnly._analyzerService.ProcessId is null, "Config-only left a backend running");
         });
         await Check("Config FM starts independently without starting the analyzer", async () => {
+            Require(window.Title == "FMHub", "Unexpected main window title");
             Require(!window.AnalyzerActive && window._analyzerService.ProcessId is null, "Analyzer was required for Config FM");
             var pack = Path.Combine(output, "synthetic-pack"); Directory.CreateDirectory(pack);
             for (var i = 1; i <= 6; i++)

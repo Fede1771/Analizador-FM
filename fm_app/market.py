@@ -1,4 +1,5 @@
 """Visible-attribute market search and budget-constrained joint recruitment."""
+from fm_app.solver_support import time_budget, check_outcome
 import math
 import unicodedata
 
@@ -69,6 +70,7 @@ def search_market(data, params):
 
 
 def plan_recruitment(data, params):
+    seconds = time_budget(params, 5)
     from ortools.sat.python import cp_model
     budget = amount(params.get('budget'), 'Presupuesto de fichajes')
     wage_limit = amount(params.get('wage_budget'), 'Presupuesto salarial semanal adicional', True)
@@ -135,10 +137,9 @@ def plan_recruitment(data, params):
         model.add(sum(math.ceil(wages[uid] or 0)*v for uid, v in buy.items()) <= math.floor(wage_limit))
     quality = sum(round(choices[p['uid'], i][2]*100)*v for (uid, i), v in x.items() for p in pool if p['uid'] == uid)
     model.maximize(quality*(math.floor(budget)+1)-total)
-    solver = cp_model.CpSolver(); solver.parameters.max_time_in_seconds = 5; solver.parameters.num_search_workers = 1
+    solver = cp_model.CpSolver(); solver.parameters.max_time_in_seconds = seconds; solver.parameters.num_search_workers = 1
     status = solver.solve(model)
-    if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-        raise ValueError('No hay una combinación compatible con este presupuesto y los puestos seleccionados.')
+    check_outcome(status, seconds, 'No hay una combinación compatible con este presupuesto y los puestos seleccionados.')
     changes, purchases = [], []
     for i in indices:
         p = next(p for p in pool if solver.value(x[p['uid'], i]))

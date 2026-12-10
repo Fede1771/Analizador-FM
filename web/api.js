@@ -1,5 +1,5 @@
 export class ApiError extends Error {
-  constructor(message, status) { super(message); this.status = status; }
+  constructor(message, status, details = {}) { super(message); this.status = status; this.details = details; this.code = details.code; }
 }
 
 export async function api(path, {method = 'GET', body, signal, timeout = 120000} = {}) {
@@ -13,7 +13,7 @@ export async function api(path, {method = 'GET', body, signal, timeout = 120000}
       headers: body === undefined ? {} : {'Content-Type': 'application/json', 'X-FM-App': '1'},
       body: body === undefined ? undefined : JSON.stringify(body)});
     const data = await response.json();
-    if (!response.ok) throw new ApiError(data.error || 'No se pudo completar la operación.', response.status);
+    if (!response.ok) throw new ApiError(data.error || 'No se pudo completar la operación.', response.status, data);
     return data;
   } finally {
     clearTimeout(timer);

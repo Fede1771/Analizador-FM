@@ -10,6 +10,7 @@ import sys
 from tempfile import TemporaryDirectory
 import time
 import urllib.request
+import urllib.error
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT),str(ROOT/'tests')]
@@ -56,7 +57,19 @@ def main():
             assert len(request('/api/simulate',{**body,'formation':'433'})['lineup'])==11
             assert len(request('/api/planning')['history'])==1
             planning_body={**body,'career_id':data['career_id']}
-            assert len(request('/api/matchday',{**planning_body,'formation':'433'})['games'][0]['lineup'])==11
+            match_body={**planning_body,'formation':'433'}
+            match=request('/api/matchday',match_body)
+            assert len(match['games'][0]['lineup'])==11
+            assert request('/api/matchday',match_body)==match
+            for endpoint,values in [('/api/matchday',match_body),('/api/market/plan',{**planning_body,'budget':2200,'positions':['MC']})]:
+                try:
+                    request(endpoint,{**values,'time_limit_seconds':0})
+                    raise AssertionError('Invalid solver budget accepted by packaged app')
+                except urllib.error.HTTPError as error:
+                    try:
+                        assert error.code==400
+                        assert 'tiempo de cálculo' in json.load(error)['error']
+                    finally:error.close()
             assert request('/api/performance',planning_body)['summary']['matches']==3
             assert request('/api/market/search',planning_body)['count']==6
             assert request('/api/market/plan',{**planning_body,'formation':'433','positions':['MC','DC'],'budget':2200})['spent']<=2200

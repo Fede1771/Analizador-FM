@@ -5,6 +5,7 @@ from fm_app.fm26 import ROLES
 from fm_app.tactics import FORMATIONS_BY_ID, STYLES
 from fm_app.recommendations import slot_choices, role_score
 from fm_app.performance import upcoming, fixture_view, observations, player_performance
+from fm_app.solver_support import time_budget, check_outcome
 
 
 def integer(value, label, low, high):
@@ -83,6 +84,7 @@ def readiness(data, player, fixture, overrides=None):
 
 def plan_matches(data, params):
     from ortools.sat.python import cp_model
+    seconds = time_budget(params, 6)
     count = integer(params.get('count', 1), 'Partidos', 1, 3)
     fixtures = upcoming(data, count)
     if not fixtures:
@@ -157,10 +159,9 @@ def plan_matches(data, params):
     youth = [starts[p['uid'], f] for p in players if p.get('age') is not None and p['age'] <= 21 for f in range(len(fixtures))]
     model.add(sum(youth) >= youth_starts)
     model.maximize(sum(terms))
-    solver = cp_model.CpSolver(); solver.parameters.max_time_in_seconds = 6; solver.parameters.num_search_workers = 1
+    solver = cp_model.CpSolver(); solver.parameters.max_time_in_seconds = seconds; solver.parameters.num_search_workers = 1
     status = solver.solve(model)
-    if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-        raise ValueError('No hay un plan compatible con las restricciones. Revisá fijos, descansos, disponibles, máximo de titularidades y minutos juveniles.')
+    check_outcome(status, seconds, 'No hay un plan compatible con las restricciones. Revisá fijos, descansos, disponibles, máximo de titularidades y minutos juveniles.')
     games, participation = [], {p['uid']: 0 for p in players}
     for f, fixture in enumerate(fixtures):
         lineup = []

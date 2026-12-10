@@ -48,6 +48,77 @@ class ServerEndpointsTest(unittest.TestCase):
         self.assertIn(b'<symbol id="chartMultiple"', sprite)
         self.assertEqual(self.request('/%2e%2e/fm_app/server.py')[0],404)
 
+    def test_planners_cache_results_but_replacement_snapshot_invalidates_them(self):
+        from football_fixtures import football_dataset
+        original=self.server.state.dataset
+        try:
+            self.server.state.dataset=football_dataset();data=self.server.state.dataset
+            body={'dataset_id':data['id'],'career_id':data['career_id'],'formation':'433'}
+            with patch('fm_app.server.plan_matches',return_value={'marker':'plan'}) as solve:
+                self.assertEqual(self.request('/api/matchday',body)[0],200)
+                self.assertEqual(self.request('/api/matchday',dict(reversed(list(body.items()))))[0],200)
+                self.assertEqual(solve.call_count,1)
+                self.assertEqual(self.request('/api/matchday',{**body,'required':[3]})[0],200)
+                self.assertEqual(solve.call_count,2)
+                self.server.state.dataset=dict(data)
+                self.assertEqual(self.request('/api/matchday',body)[0],200)
+                self.assertEqual(solve.call_count,3)
+            with patch('fm_app.server.plan_recruitment',return_value={'marker':'market'}) as solve:
+                for _ in range(2):self.assertEqual(self.request('/api/market/plan',{**body,'budget':2200})[0],200)
+                self.assertEqual(solve.call_count,1)
+        finally:self.server.state.dataset=original
+
+    def test_solver_http_outcomes_and_timeout_retry_are_not_cached(self):
+        from football_fixtures import football_dataset
+        from fm_app.solver_support import SolverTimeout, SolverFailure
+        original=self.server.state.dataset
+        try:
+            self.server.state.dataset=football_dataset();data=self.server.state.dataset
+            body={'dataset_id':data['id'],'career_id':data['career_id']}
+            with patch('fm_app.server.plan_matches',side_effect=[SolverTimeout(6),{'ok':True}]) as solve:
+                status,raw,_=self.request('/api/matchday',body)
+                self.assertEqual(status,408);self.assertEqual(json.loads(raw)['code'],'solver_timeout')
+                self.assertEqual(self.request('/api/matchday',body)[0],200);self.assertEqual(solve.call_count,2)
+            for code,http in [('solver_infeasible',400),('solver_model_invalid',500)]:
+                self.server.state.dataset=dict(data)
+                with patch('fm_app.server.plan_matches',side_effect=SolverFailure('Message',code,http,retryable=False)):
+                    status,raw,_=self.request('/api/matchday',body)
+                    self.assertEqual(status,http);self.assertEqual(json.loads(raw)['code'],code)
+        finally:self.server.state.dataset=original
+
+    def test_import_during_planning_does_not_block_status_or_publish_an_old_result(self):
+        from football_fixtures import football_dataset
+        from concurrent.futures import ThreadPoolExecutor
+        original=self.server.state.dataset;started=threading.Event();release=threading.Event()
+        try:
+            self.server.state.dataset=football_dataset();data=self.server.state.dataset
+            body={'dataset_id':data['id'],'career_id':data['career_id']}
+            def solve(*args):started.set();release.wait(10);return {'old':True}
+            with patch('fm_app.server.plan_matches',side_effect=solve),ThreadPoolExecutor(max_workers=1) as pool:
+                pending=pool.submit(self.request,'/api/matchday',body)
+                self.assertTrue(started.wait(10))
+                try:
+                    self.assertEqual(self.request('/api/status')[0],200)
+                    self.server.state.dataset={**data,'id':'replacement'}
+                finally:release.set()
+                self.assertEqual(pending.result(10)[0],409)
+            self.assertEqual(self.server.state.planning_cache.snapshot()['entries'],0)
+        finally:release.set();self.server.state.dataset=original
+
+    def test_timeout_for_a_replaced_snapshot_is_reported_as_stale(self):
+        from football_fixtures import football_dataset
+        from fm_app.solver_support import SolverTimeout
+        original=self.server.state.dataset
+        try:
+            self.server.state.dataset=football_dataset();data=self.server.state.dataset
+            def solve(*args):
+                self.server.state.dataset={**data,'id':'new-save'}
+                raise SolverTimeout(6)
+            with patch('fm_app.server.plan_matches',side_effect=solve):
+                status,body,_=self.request('/api/matchday',{'dataset_id':data['id'],'career_id':data['career_id']})
+                self.assertEqual(status,409);self.assertNotIn('retry_time_limit_seconds',json.loads(body))
+        finally:self.server.state.dataset=original
+
     def test_status_reports_identity_and_sync(self):
         status,body,_=self.request('/api/status');body=json.loads(body)
         self.assertEqual(status,200);self.assertEqual(body['application'],'Touchline')

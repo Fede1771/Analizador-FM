@@ -20,6 +20,7 @@ from fm_app.strategy import StrategyStore
 from fm_app.performance import PerformanceStore
 from fm_app.club_colors import ClubColors
 from fm_app.data_quality import scouting_fingerprint
+from fm_app.planning_cache import PlanningCache
 
 logger = logging.getLogger(__name__)
 
@@ -29,6 +30,7 @@ class AppState:
         self.lock = threading.RLock()
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='TouchlineImport')
         self.jobs, self.cache = OrderedDict(), OrderedDict()
+        self.planning_cache = PlanningCache()
         self.store = ImportStorage(storage)
         self.storage = self.store.root
         self.planning = PlanningStore(self.storage)
@@ -39,6 +41,16 @@ class AppState:
         self.closing = threading.Event()
         self.process = None
         self._restore()
+
+    @property
+    def dataset(self):
+        return self._dataset
+
+    @dataset.setter
+    def dataset(self, value):
+        with self.lock:
+            self._dataset = value
+            self.planning_cache.reset(value)
 
     def _restore(self):
         try:
@@ -249,6 +261,7 @@ class AppState:
             logger.exception('Falló la importación')
 
     def close(self):
+        self.planning_cache.reset(None)
         self.closing.set()
         with self.lock:
             process = self.process

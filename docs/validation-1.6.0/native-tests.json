@@ -1,0 +1,137 @@
+{
+  "passed": true,
+  "tests": [
+    {
+      "name": "numeric portrait matches original application\u0027s observed XML",
+      "passed": true
+    },
+    {
+      "name": "safe IDs: distinguish absent, inferred and ambiguous numbers",
+      "passed": true
+    },
+    {
+      "name": "PNG audit distinguishes trailing data from truncation",
+      "passed": true
+    },
+    {
+      "name": "mapping families retain supported variants without face icons",
+      "passed": true
+    },
+    {
+      "name": "face icons cannot be selected, imported or generated and are removed from merges",
+      "passed": true
+    },
+    {
+      "name": "iconfaces folders are skipped recursively and when opened directly",
+      "passed": true
+    },
+    {
+      "name": "invalid IDs and duplicate destinations block export",
+      "passed": true
+    },
+    {
+      "name": "same base PNG/JPG is ambiguous even with different IDs",
+      "passed": true
+    },
+    {
+      "name": "exclusion resolves duplicates and does not enter XML",
+      "passed": true
+    },
+    {
+      "name": "Unicode and XML attribute escaping round trip",
+      "passed": true
+    },
+    {
+      "name": "merge preserves other targets, metadata and comments",
+      "passed": true
+    },
+    {
+      "name": "repeated generation keeps formatted mappings readable without blank-line buildup",
+      "passed": true
+    },
+    {
+      "name": "atomic replacement retains exact previous bytes in backup",
+      "passed": true
+    },
+    {
+      "name": "merge removes imported mappings when an ID changes or a row is excluded",
+      "passed": true
+    },
+    {
+      "name": "stale preview cannot overwrite a changed config",
+      "passed": true
+    },
+    {
+      "name": "DTD and external entities are refused",
+      "passed": true
+    },
+    {
+      "name": "recursive scan has relative paths and case-insensitive extensions",
+      "passed": true
+    },
+    {
+      "name": "NTFS junction aliases are scanned once without duplicate images",
+      "passed": true
+    },
+    {
+      "name": "junction cycles under linked ancestors terminate without repeated images",
+      "passed": true
+    },
+    {
+      "name": "save snapshots do not mutate UI-bound rows or change when edited later",
+      "passed": true
+    },
+    {
+      "name": "config import restores ID and preset and normalizes relative separators",
+      "passed": true
+    },
+    {
+      "name": "cache cleaning never follows directory junctions outside its root",
+      "passed": true
+    },
+    {
+      "name": "webp modern image format is recognized and mapped alongside PNG and JPG",
+      "passed": true
+    },
+    {
+      "name": "incremental validation matches full validation after edits and exclusions",
+      "passed": true
+    },
+    {
+      "name": "scan uses enumerated attributes and handles a final partial batch",
+      "passed": true
+    },
+    {
+      "name": "compact save snapshots remain immutable when UI rows change",
+      "passed": true
+    },
+    {
+      "name": "namespaced metadata is not interpreted as the FM maps list",
+      "passed": true
+    },
+    {
+      "name": "streamed merge preserves metadata, unrelated records and escaping",
+      "passed": true
+    },
+    {
+      "name": "streaming importer refuses DTDs and duplicate maps lists",
+      "passed": true
+    },
+    {
+      "name": "cancellation during a 100000-record batch preserves original and removes temporary output",
+      "passed": true
+    },
+    {
+      "name": "a config changed during output preparation is never replaced",
+      "passed": true
+    },
+    {
+      "name": "streaming preview limits records while keeping full-pack validation",
+      "passed": true
+    },
+    {
+      "name": "pending edits track imported, new, excluded, reverted and saved rows incrementally",
+      "passed": true
+    }
+  ]
+}

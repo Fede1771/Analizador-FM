@@ -9,7 +9,7 @@ independientes y un único instalador.
 [![Descargar para Windows x64](https://img.shields.io/badge/Windows_x64-Descargar_MSI-2ea44f?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Fede1771/FM-Hub/releases/latest)
 
 [Descargar desde el último release](https://github.com/Fede1771/FM-Hub/releases/latest)
-· [Novedades de 1.5.0](docs/releases/1.5.0.md)
+· [Novedades de 1.6.0](docs/releases/1.6.0.md)
 · [Reportar un problema](https://github.com/Fede1771/FM-Hub/issues)
 
 ## Dos herramientas, una ventana
@@ -86,7 +86,32 @@ certifica compatibilidad adicional con otras ediciones.
 La [documentación original de Config FM](desktop/README-CONFIG-ORIGINAL.md)
 detalla las reglas y evidencias históricas.
 
-## Rendimiento e interfaz en 1.5.0
+## Planificación más rápida y mensajes claros en 1.6.0
+
+La barra de título de la ventana ahora muestra sólo **FMHub**.
+
+Los planes de partidos y de incorporaciones reutilizan resultados cuando la
+partida y todos los parámetros coinciden. Si llegan solicitudes idénticas mientras
+se está calculando, comparten ese trabajo. Una partida nueva, una carrera diferente
+o el reemplazo de los datos invalida los resultados anteriores, incluso si conserva
+los mismos identificadores. Los errores no se guardan.
+
+La caché está en memoria, con hasta **32 resultados**, **4 MiB de claves y resultados
+serializados** y **cuatro cálculos distintos simultáneos**. Usa descarte LRU y se
+vacía al cerrar la app. Estos límites no representan la RAM total del proceso.
+
+El planificador distingue entre restricciones demostradas imposibles, un cálculo
+que terminó sin encontrar solución y un problema interno del modelo. Al agotarse
+el tiempo sin una solución, podés **reintentar con hasta 30 segundos**, conservando
+las opciones actuales del formulario. Los límites iniciales siguen siendo seis
+segundos para partidos y cinco para incorporaciones. Una solución válida encontrada
+dentro del tiempo disponible se muestra aunque no se haya probado su optimalidad.
+
+Se conservan las fórmulas de encaje y las restricciones deportivas. La caché acelera
+peticiones repetidas; el primer cálculo sigue usando el optimizador.
+Consultá [mediciones y validación de 1.6.0](docs/performance-1.6.0.md).
+
+## Rendimiento e interfaz incorporados en 1.5.0
 
 Los dos módulos usan **Fluent System Icons**, con los textos y atajos conservados.
 Los vectores se distribuyen localmente: no requieren una fuente ni un servicio web.
@@ -136,15 +161,16 @@ npm run test:frontend
 npx playwright install chromium
 npm run test:ui
 node tests/browser.test.mjs
+.\.venv\Scripts\python.exe -B tools/benchmark_planning_cache.py --output build/performance/planning
 ```
 
 Para generar el instalador único, instalá PyInstaller y WiX con su extensión UI:
 
 ```powershell
-.\.venv\Scripts\python.exe -B tools/build_installer.py --version 1.5.0
+.\.venv\Scripts\python.exe -B tools/build_installer.py --version 1.6.0
 .\.venv\Scripts\python.exe -B tools/smoke_packaged.py dist/FMHub/analyzer/TouchlineBackend.exe
 .\tools\verify_suite.ps1
-.\desktop\build.ps1 -RunTests -RunPerformanceTests -OutputDirectory build/portable-1.5.0
+.\desktop\build.ps1 -RunTests -RunPerformanceTests -OutputDirectory build/portable-1.6.0
 ```
 
 Para repetir las mediciones de Python y generar un perfil opcional:
@@ -163,7 +189,7 @@ directorios aislados; incluyen cambio de módulo sin pérdida de estado,
 recuperación del Analizador, cierre coordinado y XML de 600.000 registros.
 No reemplazan una comprobación de todos los packs o partidas dentro del juego.
 
-La [evidencia de validación de 1.5.0](docs/validation-1.5.0.md) incluye los
+La [evidencia de validación de 1.6.0](docs/validation-1.6.0.md) incluye los
 informes nativos, capturas y alcance de las comprobaciones.
 
 El [workflow de GitHub Actions](.github/workflows/ci.yml) verifica y empaqueta la app.

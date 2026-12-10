@@ -21,6 +21,8 @@ from fm_app.planning import compare_players
 from fm_app.data_quality import legacy_scouting, link_legacy_scouting, scouting_report
 from fm_app.matchday import plan_matches
 from fm_app.market import search_market, plan_recruitment
+from fm_app.solver_support import SolverFailure
+from fm_app.planning_cache import SnapshotChanged
 
 STATIC = ROOT/'web'
 logger = logging.getLogger(__name__)
@@ -39,7 +41,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         try:
             self.wfile.write(raw)
-        except (BrokenPipeError, ConnectionResetError):
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
             pass
 
     def trusted(self):
@@ -133,7 +135,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         try:
             self.wfile.write(raw)
-        except (BrokenPipeError, ConnectionResetError):
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
             pass
 
     def do_POST(self):
@@ -187,11 +189,11 @@ class Handler(BaseHTTPRequestHandler):
                         value = state.performance.view(data, params, state.strategy.read(data)['interventions'])
                 # Solvers run without the application lock, keeping status and imports responsive.
                 if self.path == '/api/matchday':
-                    value = plan_matches(data, params)
+                    value = state.planning_cache.run(data, 'matchday', params, lambda: plan_matches(data, params))
                 elif self.path == '/api/market/search':
                     value = search_market(data, params)
                 elif self.path == '/api/market/plan':
-                    value = plan_recruitment(data, params)
+                    value = state.planning_cache.run(data, 'recruitment', params, lambda: plan_recruitment(data, params))
                 with state.lock:
                     if state.dataset is not data:
                         return self.reply(409, {'error': 'La partida cambió durante el cálculo. Volvé a intentarlo.'})
@@ -263,6 +265,13 @@ class Handler(BaseHTTPRequestHandler):
                         while len(state.cache) > 64:
                             state.cache.popitem(last=False)
             return self.reply(200, dict(result, dataset_id=data['id']))
+        except SnapshotChanged as error:
+            return self.reply(409, {'error': str(error)})
+        except SolverFailure as error:
+            with state.lock:
+                if state.dataset is not data:
+                    return self.reply(409, {'error': 'La partida cambió durante el cálculo. Volvé a intentarlo.'})
+            return self.reply(error.status, error.payload)
         except (ValueError, TypeError, KeyError, OSError) as error:
             return self.reply(400, {'error': str(error)})
 

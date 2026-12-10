@@ -30,7 +30,7 @@ public partial class MainWindow
 
     internal void EnableSuite(bool configFirst = false)
     {
-        Title = "FM Hub · Analizador FM y Config FM";
+        Title = "FMHub";
         Width = 1360; Height = 920; MinWidth = 720; MinHeight = 640;
         var icon = Path.Combine(AppContext.BaseDirectory, "fmhub.ico");
         if (File.Exists(icon)) Icon = System.Windows.Media.Imaging.BitmapFrame.Create(new Uri(icon));

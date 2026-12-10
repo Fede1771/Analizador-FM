@@ -9,7 +9,7 @@ export function footballController({state,render,toast,download}) {
   const post=(path,body,d=state.data)=>api(path,{method:'POST',timeout:45000,body:{...body,dataset_id:d.id,career_id:d.career_id}});
   async function load(data) {
     ++generation;
-    state.matchResult=null;state.recruitResult=null;state.marketResult=null;state.performance=null;state.footballBusy=false;state.footballError='';
+    state.matchResult=null;state.recruitResult=null;state.marketResult=null;state.performance=null;state.footballBusy=false;state.footballError='';state.footballRetry=null;
     state.marketFilters=defaultMarket(state);state.recruitSettings=null;state.marketLayout=null;state.marketColumns={};
     state.performanceFilters={competition:'all',venue:'all',limit:20,cutoff:''};
     try {
@@ -38,25 +38,37 @@ export function footballController({state,render,toast,download}) {
     else if(form.id==='performance-form')state.performanceFilters={...obj,limit:Number(obj.limit)};
     else if(form.id==='recruit-form')state.recruitSettings={...obj,budget:obj.budget===''?'':Number(obj.budget),wage_budget:obj.wage_budget===''?'':Number(obj.wage_budget),max_signings:Number(obj.max_signings),positions:fd.getAll('positions')};
   }
-  async function run(work) {
+  async function run(work, retryFormId = null) {
     if(state.footballBusy)return;
     const data=state.data,version=++generation;
-    state.footballBusy=true;state.footballError='';render();
+    state.footballBusy=true;state.footballError='';state.footballRetry=null;render();
     try{await work(data,()=>version===generation&&current(data));}
-    catch(e){if(version===generation&&current(data))state.footballError=e.message;}
-    finally{if(version===generation&&current(data)){state.footballBusy=false;render();}}
+    catch(e){if(version===generation&&current(data)) {
+      state.footballError=e.message;
+      const seconds=e.details?.retry_time_limit_seconds;
+      state.footballRetry=e.code==='solver_timeout'&&e.details?.retryable===true&&retryFormId&&Number.isInteger(seconds)&&seconds>0&&seconds<=30
+        ? {formId:retryFormId,seconds} : null;
+    }}
+    finally{if(version===generation&&current(data)){
+      state.footballBusy=false;render();
+      if(state.footballError&&retryFormId&&document.getElementById(retryFormId)) {
+        const notice=document.querySelector('#content [role="alert"]');
+        notice?.focus({preventScroll:true});notice?.scrollIntoView({block:'center'});
+      }
+    }}
   }
   async function updateStrategy(params,data) {
     const result=await post('/api/strategy',params,data);
     if(current(data))state.strategy=result;
   }
-  async function submit(form) {
+  async function submit(form, {timeLimitSeconds} = {}) {
     capture(form);
     const obj=Object.fromEntries(new FormData(form));
     return run(async(data,valid)=>{
       if(form.id==='match-form') {
         const settings=structuredClone(state.matchSettings);
-        const body={...settings,primary_slot:state.prefs.primary_slot,excluded:state.prefs.excluded||[]};
+        state.matchResult=null;
+        const body={...settings,primary_slot:state.prefs.primary_slot,excluded:state.prefs.excluded||[],...(timeLimitSeconds?{time_limit_seconds:timeLimitSeconds}:{})};
         if(settings.source==='current') {
           if(!isDraftComplete(state.currentDraft))throw new Error('Completá los once puestos y roles de Mi táctica antes de usarla como base.');
           body.draft={...structuredClone(state.currentDraft),style:settings.style};
@@ -69,12 +81,13 @@ export function footballController({state,render,toast,download}) {
       }else if(form.id==='market-form') {
         const result=await post('/api/market/search',state.marketFilters,data);if(valid())state.marketResult=result;
       }else if(form.id==='recruit-form') {
+        state.recruitResult=null;
         const v=state.recruitSettings,quotes={};
         if(v.quote_uid||v.quote_value) {
           if(!v.quote_uid||v.quote_value==='')throw new Error('Indicá UID y precio para usar una cotización.');
           quotes[v.quote_uid]=Number(v.quote_value);
         }
-        const result=await post('/api/market/plan',{...v,quotes,style:state.marketFilters.style,primary_slot:state.prefs.primary_slot,excluded:state.prefs.excluded||[]},data);
+        const result=await post('/api/market/plan',{...v,quotes,...(timeLimitSeconds?{time_limit_seconds:timeLimitSeconds}:{}),style:state.marketFilters.style,primary_slot:state.prefs.primary_slot,excluded:state.prefs.excluded||[]},data);
         if(valid())state.recruitResult=result;
       }else if(form.id==='market-preset-form') {
         await updateStrategy({action:'save_preset',name:obj.name,config:{filters:state.marketFilters,grid:gridConfig(),columns:state.marketColumns||{}}},data);
@@ -86,9 +99,15 @@ export function footballController({state,render,toast,download}) {
           const result=await post('/api/performance',state.performanceFilters,data);if(valid())state.performance=result;
         }
       }
-    });
+    }, ['match-form','recruit-form'].includes(form.id)?form.id:null);
   }
   async function action(name,button) {
+    if(name==='retry-football') {
+      const retry=state.footballRetry;
+      const form=retry&&document.getElementById(retry.formId);
+      if(form&&form.reportValidity())await submit(form,{timeLimitSeconds:retry.seconds});
+      return true;
+    }
     if(name==='export-match'){if(state.matchResult)download('fmhub-plan-partidos.json',state.matchResult);return true;}
     if(name==='market-csv'){exportMarketCSV(state,download);return true;}
     if(name==='compare-change') {

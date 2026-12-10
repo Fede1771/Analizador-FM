@@ -55,7 +55,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        Title = $"FM Hub · {typeof(MainWindow).Assembly.GetName().Version?.ToString(3)}";
+        Title = "FMHub";
         _initialized = true;
         RowsGrid.ItemsSource = _pageRows;
         Closed += (_, _) => { _closed = true; _scan?.Cancel(); _summary?.Cancel(); _operation?.Cancel(); _previewRequest?.Cancel(); };
