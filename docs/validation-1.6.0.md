@@ -32,6 +32,8 @@ La interfaz simula una respuesta de timeout y reintenta con el backend real:
 conserva fijos y presupuesto, envía 30 segundos y elimina el botón al resolver.
 Se comprueba que errores definitivos y el límite de 30 segundos no ofrezcan
 otra extensión, y que el error reciba foco y quede visible después de calcular.
+Se retrasa una auditoría de fondo y se comprueba que el foco se conserve cuando
+su respuesta vuelve a dibujar la pantalla.
 
 La suite comprueba además que el título sea **FMHub**, que Config FM funcione sin
 el Analizador, que ambas secciones conserven su estado, que la búsqueda no recorte
@@ -56,5 +58,5 @@ Captura móvil con timeout simulado y reintento disponible:
 SHA-256 del MSI local verificado:
 
 ```text
-7f46d08363c7de435b06e61e3192be40fb4e591cb974aeee7069a26786d8e082  FMHub-Setup.msi
+9940705d0cfc710a59818cb96de044e6b7fb08a983ff7996a3e1225e10d9f068  FMHub-Setup.msi
 ```

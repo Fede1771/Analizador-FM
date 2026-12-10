@@ -7,6 +7,13 @@ for(const kind of ['match','market']) {
   test(`${kind}: tiempo agotado ofrece reintento y conserva restricciones`,async({page},info)=>{
     const path=kind==='match'?'/api/matchday':'/api/market/plan';
     const form=kind==='match'?'#match-form':'#recruit-form';
+    let releaseAudit;
+    const auditReleased=new Promise(resolve=>releaseAudit=resolve);
+    await page.route('**/api/current-tactic',async route=>{
+      const response=await route.fetch();
+      await auditReleased;
+      await route.fulfill({response});
+    });
     await page.goto('/#'+(kind==='match'?'next':'scouting'));
     await expect(page.locator(form)).toBeVisible();
     if(kind==='match')await expect(page.locator('.fixture-strip article')).toHaveCount(3);
@@ -22,6 +29,11 @@ for(const kind of ['match','market']) {
     await page.locator(form+' > button.primary').click();
     await expect(page.getByRole('alert')).toContainText('No se demostró');
     await expect(page.getByRole('alert')).toBeInViewport();
+    await expect(page.getByRole('alert')).toBeFocused();
+    // A late background audit rerenders the page. Keyboard focus must survive it.
+    const oldNotice=await page.getByRole('alert').elementHandle();
+    releaseAudit();
+    await expect.poll(()=>oldNotice.evaluate(node=>node.isConnected)).toBe(false);
     await expect(page.getByRole('alert')).toBeFocused();
     if(kind==='match'){expect(bodies[0].required).toEqual([3]);await expect(page.locator(form+' [name="required"]')).toHaveValues(['3']);}
     await page.screenshot({path:`build/planning-timeout-${kind}-${info.project.name}.png`,fullPage:true});
