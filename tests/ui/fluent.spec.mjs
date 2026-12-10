@@ -12,7 +12,9 @@ test('Fluent Icons cargan geometría y conservan nombres accesibles', async ({pa
   }
   if (testInfo.project.name==='mobile') await page.getByRole('button',{name:'Abrir navegación',exact:true}).click();
   const navigation=sidebar.locator('#nav svg.fluent-icon');
-  await expect(navigation).toHaveCount(14);
+  await expect(navigation).toHaveCount(16);
+  await expect(sidebar.getByRole('link',{name:'Cuerpo técnico',exact:true})).toBeVisible();
+  await expect(sidebar.getByRole('link',{name:'Lectura en vivo',exact:true})).toBeVisible();
   await expect.poll(()=>navigation.evaluateAll(icons=>icons.every(svg=>{
     const box=svg.getBBox();
     return box.width>0 && box.height>0 && svg.getAttribute('aria-hidden')==='true';

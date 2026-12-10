@@ -35,3 +35,24 @@ actualizaciones conservan su arquitectura. Tampoco sustituye JSON por orjson:
 la medición identifica mayor costo en la planificación de partidos y el solver,
 y poco tiempo en JSON para el escenario ensayado. PerfView queda como opción
 de diagnóstico futuro, sin dependencia ni requisito nuevo para ejecutar la app.
+
+
+## Scouting y retratos en 1.7.0
+
+Los [commits de referencia](upstream-1.7.0.json) fijan la procedencia revisada.
+
+| Proyecto | Aporte a FMHub |
+|---|---|
+| [FMSuperScout](https://github.com/mavarobli/FMSuperScout) (MIT) | Seis archivos del núcleo lector adaptados en `scanner/core`, con lanzador propio de una captura y directorio aislado. |
+| [fm-scoutreporter](https://github.com/SebastianFoder/fm-scoutreporter) (MIT) | Referencia de perfiles y pesos de empleados. Sus avisos atribuyen los pesos originales a [fm-scoring](https://github.com/jamiebolden/fm-scoring) (MIT). |
+| [fm-open-scout](https://github.com/YanivGabay/fm-open-scout) (MIT) | Referencia funcional para buscar perfiles similares. FMHub implementa RMS sobre atributos visibles; no incorpora su parser, MCP ni CA/PA. |
+| [FM-Face-Processor](https://github.com/kumajia/FM-Face-Processor) (MIT) | Referencia del flujo foto → encuadre/transparencia → ID confirmado → XML. Worker e interfaz propios, sin su servicio remove.bg. |
+| [FM Graphics Manager](https://github.com/rightmateapp/FM-Graphics-Manager) | Referencia funcional para resolver conflictos entre packs. No se redistribuye su aplicación ni se copió código fuente. |
+| [YuNet / OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) | Detector de rostro local. |
+| [U-2-Net](https://github.com/xuebinqin/U-2-Net) / [rembg](https://github.com/danielgatis/rembg) | Modelo U2NetP para transparencia local. Preprocesamiento e inferencia propios de FMHub. |
+| [RapidOCR](https://github.com/RapidAI/RapidOCR) / [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) | OCR y modelos PP-OCR locales. |
+
+Las licencias están en `desktop/docs/Legal/` y en el directorio `Legal` del MSI.
+El [manifiesto de modelos](../fm_app/data/models/manifest.json) incluye hashes,
+tamaños y procedencia; las pruebas comprueban su integridad. No se distribuyen
+partidas, fotografías personales ni bases de datos extraídas del juego.

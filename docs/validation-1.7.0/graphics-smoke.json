@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "syntheticDataOnly": true,
+  "checks": [
+    "Local alpha matte, manual crop and 512px PNG",
+    "OCR reads a known synthetic ID using packaged models",
+    "Ambiguous or unrecognized face requires manual framing",
+    "Original image preserved"
+  ]
+}

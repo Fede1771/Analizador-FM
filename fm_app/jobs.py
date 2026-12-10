@@ -37,6 +37,8 @@ class AppState:
         self.strategy = StrategyStore(self.storage)
         self.performance = PerformanceStore(self.storage)
         self.club_colors = ClubColors(self.storage)
+        from fm_app.scout_tools import ScoutTools
+        self.scout_tools = ScoutTools(self.storage)
         self.dataset, self.restore_error = None, None
         self.closing = threading.Event()
         self.process = None
@@ -261,6 +263,7 @@ class AppState:
             logger.exception('Falló la importación')
 
     def close(self):
+        self.scout_tools.close()
         self.planning_cache.reset(None)
         self.closing.set()
         with self.lock:

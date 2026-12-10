@@ -47,15 +47,15 @@ export function mountWidgets(state) {
     const rows=state.marketResult.rows;
     if(document.getElementById('market-grid')&&globalThis.Tabulator) {
       supportFilterInput(document.getElementById('market-grid'));
-      const fields=[['uid','UID',100],['name','Jugador',190],['club_name','Club',170],['age','Edad',90],['position_primary','Puesto',100],['best_role','Rol',190],['score','Encaje CP',110],['transfer_value','Valor',145],['wage','Salario semanal',150]];
+      const fields=[['uid','UID',100],['name','Jugador',190],['club_name','Club',170],['age','Edad',90],['position_primary','Puesto',100],['best_role','Rol',190],['score','Encaje CP',110],['similarity','Similitud /100',130],['transfer_value','Valor',145],['wage','Salario semanal',150]];
       const config=state.marketLayout||{};
       grid=new Tabulator('#market-grid',{data:rows,index:'uid',layout:'fitDataFill',height:450,movableColumns:true,
         placeholder:'No hay perfiles para estos filtros.',pagination:true,paginationMode:'local',paginationSize:30,
         columnDefaults:{headerFilter:'input',headerFilterPlaceholder:'Filtrar…',formatter:safeText},
-        initialSort:config.sorters||[{column:'score',dir:'desc'}],initialFilter:config.filters||[],initialHeaderFilter:config.headers||[],
+        initialSort:config.sorters||[{column:state.marketResult.similarity?'similarity':'score',dir:'desc'}],initialFilter:config.filters||[],initialHeaderFilter:config.headers||[],
         columns:fields.map(([field,title,width])=>({field,title,width,visible:field==='uid'?false:state.marketColumns?.[field]!==false,
-          sorter:['age','score','transfer_value','wage','uid'].includes(field)?'number':'string',
-          formatter:['score','transfer_value','wage'].includes(field)?cell=>number(cell.getValue(),field==='score'?1:0):safeText}))});
+          sorter:['age','score','similarity','transfer_value','wage','uid'].includes(field)?'number':'string',
+          formatter:['score','similarity','transfer_value','wage'].includes(field)?cell=>number(cell.getValue(),field==='score'?1:0):safeText}))});
       grid.on('tableBuilt',()=>{gridReady=true;if(config.columns?.length)grid.setColumnLayout(config.columns);});
     }
     const points=rows.filter(r=>r.wage!=null&&r.score!=null).map(r=>({name:r.name,value:[r.wage,r.score]}));
@@ -120,7 +120,7 @@ function advancedRoster(state) {
 export function toggleColumn(field,visible,state) {state.marketColumns={...state.marketColumns,[field]:visible};if(gridReady)visible?grid.showColumn(field):grid.hideColumn(field);}
 export function exportMarketCSV(state,download) {
   const rows=grid&&gridReady?grid.getData('active'):state.marketResult?.rows||[];
-  const fields=['uid','name','club_name','age','position_primary','best_role','score','transfer_value','wage'];
+  const fields=['uid','name','club_name','age','position_primary','best_role','score','similarity','transfer_value','wage'];
   const quote=v=>'"'+String(v??'').replace(/^[=+@-]/,"'"+'$&').replaceAll('"','""')+'"';
   download('fmhub-mercado.csv','\ufeff'+[fields,...rows.map(r=>fields.map(f=>r[f]))].map(row=>row.map(quote).join(';')).join('\r\n'),'text/csv;charset=utf-8');
 }

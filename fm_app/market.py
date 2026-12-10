@@ -63,9 +63,15 @@ def search_market(data, params):
         elif row.get('scoring_style') != style:
             row['score'] = None
         rows.append(row)
-    rows.sort(key=lambda r: (-(r.get('score') if r.get('score') is not None else -1), r['name']))
+    similarity = None
+    if params.get('similar_uid') not in (None, ''):
+        from fm_app.similarity import rank_similar
+        uid = integer(params['similar_uid'], 'Jugador de referencia', 1, 2**63-1)
+        rows, similarity = rank_similar(data, rows, uid, params.get('similar_mode', 'level'))
+    else:
+        rows.sort(key=lambda r: (-(r.get('score') if r.get('score') is not None else -1), r['name']))
     return {'dataset_id': data['id'], 'career_id': data['career_id'], 'rows': rows,
-            'count': len(rows), 'source': data.get('scouting_source', {}), 'style': style,
+            'count': len(rows), 'similarity': similarity, 'source': data.get('scouting_source', {}), 'style': style,
             'limits': 'El índice de mercado evalúa el encaje individual con posesión para el estilo elegido. Disponibilidad, conocimiento del ojeador, elegibilidad, precio negociado y moneda deben confirmarse en FM. Los importes conservan la unidad monetaria de los datos de origen.'}
 
 

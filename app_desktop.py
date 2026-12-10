@@ -57,6 +57,9 @@ def find_free_port(start_port=8765, max_attempts=20):
 
 
 def main():
+    if len(sys.argv) == 3 and sys.argv[1] == '--graphics-job':
+        from fm_app.portraits import main as graphics_main
+        raise SystemExit(graphics_main(sys.argv[2]))
     if len(sys.argv) > 1 and sys.argv[1] == '--extract-save':
         from fm_app.extraction import main as extraction_main
         sys.argv.pop(1)

@@ -71,3 +71,29 @@ Las observaciones se deduplican por hash del guardado y conservan atributos orig
 Los escenarios conservan instrucciones y once como configuración independiente: su carga no sustituye el plan por la táctica del nuevo guardado. Se reconcilian jugadores, roles y preferencias; un once incompleto no recibe una puntuación. La comparación usa el motor actual y descarta respuestas anteriores si cambian los parámetros o el dataset.
 
 La cobertura contractual distingue fechas válidas, ausentes e inválidas por jugador. El ojeo con procedencia se almacena por carrera; la caché global antigua solo puede reutilizarse mediante una vinculación explícita en la interfaz, conservando su origen manual y fecha desconocida.
+
+
+## Scouting y herramientas nativas en 1.7.0
+
+`similarity.py` ordena el mercado ya filtrado por distancia RMS visible, con un
+modo que conserva nivel y otro centrado por jugador. La referencia y el modo
+son parámetros del mismo endpoint y se guardan en los presets existentes.
+
+`ScoutTools` posee un único proceso lector, con salida UUID aislada, límite de
+tres minutos y cierre/cancelación propios. Rechaza builds no verificados antes de
+publicar un snapshot. La publicación es atómica bajo su propio lock y no toca
+`AppState.dataset`. Los endpoints de empleados ejecutan el cálculo fuera del
+lock del dataset y rechazan respuestas cuando cambia la carrera.
+
+Los CSV validados se guardan por hash de carrera mediante escritura atómica.
+La captura en memoria es efímera y nunca se vincula por coincidencia de nombres.
+`staff.py` calcula cobertura ponderada y no puntúa con menos de 80 %; el modelo
+conjunto prioriza cubrir funciones y luego el índice, sin repetir personas.
+
+`GraphicsTools.cs` extiende Herramientas con ventanas del tema nativo. Retratos
+ejecuta `--graphics-job` en un proceso acotado; no inicia el servidor HTTP.
+`portraits.py` carga modelos locales solamente cuando se solicita esa función.
+El ID OCR es una sugerencia y el guardado requiere un ID confirmado.
+`PackMerge` produce un plan con conflictos y firmas de XML/archivos; copia en un
+directorio nuevo y solo publica el nombre final después de completar imágenes
+y XML. Los packs de origen y las ediciones de la ventana principal se conservan.

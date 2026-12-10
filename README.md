@@ -9,7 +9,7 @@ independientes y un único instalador.
 [![Descargar para Windows x64](https://img.shields.io/badge/Windows_x64-Descargar_MSI-2ea44f?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Fede1771/FM-Hub/releases/latest)
 
 [Descargar desde el último release](https://github.com/Fede1771/FM-Hub/releases/latest)
-· [Novedades de 1.6.0](docs/releases/1.6.0.md)
+· [Novedades de 1.7.0](docs/releases/1.7.0.md)
 · [Reportar un problema](https://github.com/Fede1771/FM-Hub/issues)
 
 ## Dos herramientas, una ventana
@@ -85,6 +85,100 @@ camisetas y formatos distintos de PNG dentro del juego. Reunir las apps no
 certifica compatibilidad adicional con otras ediciones.
 La [documentación original de Config FM](desktop/README-CONFIG-ORIGINAL.md)
 detalla las reglas y evidencias históricas.
+
+## Scouting y gráficos nuevos en 1.7.0
+
+### Jugadores similares y vistas guardadas
+
+En **Ojeo**, elegí un jugador de tu plantel en **Similar a**. Podés comparar
+**Nivel de atributos**, que conserva sus valores, o **Perfil relativo / estilo**,
+que compara la distribución después de restar la media de cada jugador.
+La similitud usa atributos visibles, separa arqueros y jugadores de campo y
+requiere al menos 80 % de atributos comparables. No usa CA, PA ni personalidad.
+Los filtros de edad, puesto y salario siguen aplicándose. La referencia y el modo
+se conservan al guardar una vista del mercado, junto con filtros y columnas.
+
+### Cuerpo técnico
+
+La sección **Cuerpo técnico** compara empleados para **17 funciones**. Elegí
+**CSV importado** o una **Captura del juego abierto** y aplicá una función.
+La plantilla CSV descargable especifica las columnas; admite nombres españoles
+de atributos, separador coma o punto y coma, hasta 500 empleados y 50.000
+caracteres. Los atributos van de 1 a 20; dejá vacíos los desconocidos. Los salarios
+son numéricos, sin separadores de miles y con punto decimal. Importar reemplaza
+el CSV anterior de esa carrera; un archivo inválido conserva el anterior.
+
+Podés personalizar los pesos entre 0 y 10 para la consulta actual. El índice
+orientativo requiere al menos 80 % del peso conocido; los atributos ausentes no
+se convierten en cero. **Proponer un cuerpo técnico** asigna hasta ocho funciones
+sin repetir personas y con un presupuesto salarial conjunto opcional, usando
+los perfiles predefinidos y hasta 200 candidatos por función. Los puestos que
+no puede cubrir se muestran explícitamente. No verifica plazas, interés,
+permisos ni negociaciones, y no reproduce las estrellas de entrenamiento de FM.
+
+El lector actual de archivos `.fm` no conoce todos los atributos valorados de
+empleados: no se inventan puntuaciones a partir de sus preferencias tácticas.
+El CSV se guarda por carrera; sin partida cargada usa un archivo local separado.
+
+### Lectura en vivo
+
+Abrí FM26 o FM27, cargá una partida y usá **Lectura en vivo → Capturar juego
+abierto**. También se puede entrar desde **Leer el juego abierto** en la bienvenida.
+Elegí base masculina, femenina o ambas. El lector incluido lee la memoria del
+proceso de Windows; no escribe en el juego ni instala mods. La captura puede
+cancelarse y tiene un máximo de tres minutos. Cerrar FMHub termina su lector.
+
+La captura tiene filtros de nombre/club, puesto, edad y salario. Se mantiene
+**separada de la partida `.fm` importada**: no sustituye su táctica, calendario,
+mercado ni carrera. Muestra origen, versión, fecha y moneda (GBP). Las fechas
+inferidas se indican como estimadas. También alimenta el origen en vivo del
+cuerpo técnico. No se usa información oculta en los índices de FMHub.
+
+Depende del build compatible con el lector; los builds no verificados se
+rechazan y conservan la captura anterior. Se acepta un único proceso de FM y una
+captura a la vez. Se retienen hasta 50.000 jugadores ordenados por suma de atributos
+visibles y 50.000 empleados, y se muestran hasta 100 jugadores por consulta o 500
+empleados. No representa toda la base ni el conocimiento real de tus ojeadores.
+Los volcados mayores de 300 MiB se rechazan; los datos brutos y el diagnóstico del
+lector se descartan al terminar. La captura útil queda en memoria hasta cerrar.
+Estos límites no describen el consumo total de RAM durante la lectura.
+
+### Preparar retratos
+
+En **Config FM → Herramientas → Preparar retrato**, elegí una foto local de hasta
+30 MiB y 24 megapíxeles. Podés detectar un único rostro con YuNet o encuadrar
+manualmente con controles de posición y acercamiento. **Quitar fondo** usa U2NetP
+local; no envía fotos a servicios externos. La salida es un PNG de 512 × 512.
+La ampliación por interpolación no recupera detalle perdido de una foto pequeña.
+
+**Leer IDs de una captura** utiliza OCR local y ofrece sugerencias. No identifica
+personas: revisá el número en FM y confirmalo antes de guardar. Si la detección
+encuentra varios rostros o ninguno, elegí otra foto o usá el encuadre manual.
+Revisá siempre el recorte y la transparencia en la vista previa. Guardar crea un
+pack nuevo con el retrato y su `config.xml`; conserva la foto y los packs anteriores.
+
+### Combinar packs
+
+En **Config FM → Herramientas → Combinar dos packs**, elegí A, B y la regla para
+imágenes sin asociación XML. Se recuperan las asociaciones reconocidas del
+`config.xml` más cercano a cada imagen, incluso en subcarpetas. Se omiten imágenes
+sin ID válido, se informa su cantidad y se rechazan duplicados internos ambiguos.
+
+Cuando ambos packs asignan una imagen al mismo destino, elegí **Usar pack B** para
+cambiar la selección predeterminada A; al seleccionar una fila podés comparar sus
+vistas previas. Exportar crea una carpeta nueva con imágenes copiadas y XML.
+No cambia los originales ni las ediciones del pack abierto. Si un XML o la fecha
+o tamaño de una imagen de origen cambió desde la comparación, pedirá comparar
+de nuevo. Si se cancela o falla, no publica el pack final; conserva los archivos
+parciales en la carpeta temporal indicada para permitir su revisión.
+
+OCR y modelos de imagen vienen incluidos y se cargan al usarlos, en un proceso
+separado. El MSI es mayor que en 1.6.0. Config FM conserva su funcionamiento
+independiente: estas herramientas no necesitan iniciar el servidor del Analizador.
+
+Los repositorios y sus aportes se detallan en [procedencia de 1.7.0](docs/upstream-1.7.0.json)
+y en [avisos de terceros](docs/third-party.md). La compatibilidad adicional dentro del
+juego necesita comprobarse con cada edición y pack; generar XML no la certifica.
 
 ## Planificación más rápida y mensajes claros en 1.6.0
 
@@ -167,10 +261,11 @@ node tests/browser.test.mjs
 Para generar el instalador único, instalá PyInstaller y WiX con su extensión UI:
 
 ```powershell
-.\.venv\Scripts\python.exe -B tools/build_installer.py --version 1.6.0
+.\.venv\Scripts\python.exe -B tools/build_installer.py --version 1.7.0
 .\.venv\Scripts\python.exe -B tools/smoke_packaged.py dist/FMHub/analyzer/TouchlineBackend.exe
+.\.venv\Scripts\python.exe -B tools/smoke_graphics.py --backend dist/FMHub/analyzer/TouchlineBackend.exe --output build/graphics-packaged-test
 .\tools\verify_suite.ps1
-.\desktop\build.ps1 -RunTests -RunPerformanceTests -OutputDirectory build/portable-1.6.0
+.\desktop\build.ps1 -RunTests -RunPerformanceTests -OutputDirectory build/portable-1.7.0
 ```
 
 Para repetir las mediciones de Python y generar un perfil opcional:
@@ -189,7 +284,7 @@ directorios aislados; incluyen cambio de módulo sin pérdida de estado,
 recuperación del Analizador, cierre coordinado y XML de 600.000 registros.
 No reemplazan una comprobación de todos los packs o partidas dentro del juego.
 
-La [evidencia de validación de 1.6.0](docs/validation-1.6.0.md) incluye los
+La [evidencia de validación de 1.7.0](docs/validation-1.7.0.md) incluye los
 informes nativos, capturas y alcance de las comprobaciones.
 
 El [workflow de GitHub Actions](.github/workflows/ci.yml) verifica y empaqueta la app.

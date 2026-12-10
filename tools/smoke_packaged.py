@@ -72,6 +72,13 @@ def main():
                     finally:error.close()
             assert request('/api/performance',planning_body)['summary']['matches']==3
             assert request('/api/market/search',planning_body)['count']==6
+            similar=request('/api/market/search',{**planning_body,'similar_uid':3,'similar_mode':'style'})
+            assert similar['similarity']['uid']==3 and similar['rows']
+            staff=request('/api/staff',{'career_id':data['career_id'],'source':'csv','role':'scout','csv':'uid;name;wage;judging_ability;judging_potential;tactical_knowledge;determination\n1;Synthetic staff;100;20;10;10;10'})
+            assert len(staff['roles'])==17 and staff['rows'][0]['score']==66.67
+            team=request('/api/staff',{'career_id':data['career_id'],'source':'csv','team_roles':['scout'],'team_budget':100})
+            assert len(team['team']['selected'])==1 and team['team']['wage']==100
+            assert request('/api/live/view',{})['state']=='idle'
             assert request('/api/market/plan',{**planning_body,'formation':'433','positions':['MC','DC'],'budget':2200})['spent']<=2200
             strategy=request('/api/strategy',{**planning_body,'action':'record_change','name':'Smoke aplicado','date':'2026-10-08'})
             assert len(strategy['interventions'])==1

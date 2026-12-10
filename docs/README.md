@@ -1,3 +1,4 @@
+- [Versión 1.7.0: scouting y gráficos](releases/1.7.0.md).
 # Documentación de Touchline
 
 - [Versión 1.3.2: colores automáticos, consulta y caché local](releases/1.3.2.md).

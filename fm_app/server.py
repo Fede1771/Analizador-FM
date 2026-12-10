@@ -161,6 +161,22 @@ class Handler(BaseHTTPRequestHandler):
                     return self.reply(503, {'error': 'Sincronizador no inicializado.'})
                 job_id = self.server.watcher.trigger_sync(params.get('filename'))
                 return self.reply(202, {'job_id': job_id})
+            if self.path in ('/api/live/start','/api/live/view','/api/live/cancel','/api/staff'):
+                if self.path == '/api/live/start':
+                    return self.reply(202, state.scout_tools.start(params.get('db','both')))
+                if self.path == '/api/live/cancel':
+                    return self.reply(200, state.scout_tools.cancel())
+                if self.path == '/api/live/view':
+                    return self.reply(200, state.scout_tools.view(params))
+                with state.lock:
+                    data = state.dataset
+                    if params.get('career_id') != (data['career_id'] if data else None):
+                        return self.reply(409, {'error':'La carrera cambió. Actualizá la pantalla.'})
+                value = state.scout_tools.staff(data, params)
+                with state.lock:
+                    if state.dataset is not data:
+                        return self.reply(409, {'error':'La carrera cambió durante la evaluación. Volvé a intentarlo.'})
+                return self.reply(200, value)
             if self.path == '/api/retention':
                 return self.reply(200, state.store.configure_retention(params))
             with state.lock:

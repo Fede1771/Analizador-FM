@@ -39,6 +39,18 @@ class ServerEndpointsTest(unittest.TestCase):
 
     def payload(self,**kwargs):return {'dataset_id':self.data['id'],**kwargs}
 
+    def test_scout_tools_http_scope_and_source_validation(self):
+        body={'career_id':self.server.state.dataset['career_id']}
+        self.assertEqual(self.request('/api/staff',{**body,'source':'csv'})[0],200)
+        self.assertEqual(self.request('/api/staff',{**body,'career_id':'wrong'})[0],409)
+        self.assertEqual(self.request('/api/staff',{**body,'source':'unknown'})[0],400)
+        self.assertEqual(self.request('/api/live/view',{'age_max':40,'max_wage':0})[0],200)
+        self.assertEqual(self.request('/api/live/start',{'db':'bad'})[0],400)
+        request=urllib.request.Request(f'http://127.0.0.1:{self.server.server_port}/api/live/start',data=b'{"db":"both"}',headers={'Content-Type':'application/json','Origin':'https://outside.invalid','X-FM-App':'1'})
+        with self.assertRaises(urllib.error.HTTPError) as rejected:urllib.request.urlopen(request)
+        self.assertEqual(rejected.exception.code,403)
+        rejected.exception.close()
+
     def test_static_modules_served_and_paths_contained(self):
         for path in ('/','/app.js','/api.js','/views.js','/session.js','/style.css','/favicon.ico','/fmhub.ico','/fmhub.png','/icons.js','/icons.css','/fluent/sprite.svg','/fluent/LICENSE.txt'):
             with self.subTest(path=path):self.assertEqual(self.request(path)[0],200)

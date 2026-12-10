@@ -330,6 +330,34 @@ public static class SelfTests
             index.MarkSaved(imported); index.MarkSaved(imported);
             Require(index.PendingCount == 0 && imported.OriginalTarget == imported.Target, "Saving twice corrupts the counter");
         });
+        Test("pack merge preserves sources, resolves conflicts and creates fresh XML",()=>{
+            var a=Path.Combine(root,"merge-a");var b=Path.Combine(root,"merge-b");Directory.CreateDirectory(a);Directory.CreateDirectory(b);
+            File.WriteAllText(Path.Combine(a,"100.png"),"first");File.WriteAllText(Path.Combine(b,"100.png"),"second");File.WriteAllText(Path.Combine(b,"200.png"),"unique");
+            var plan=PackMerge.Plan(a,b,Presets.ByKey("face"));Require(plan.Conflicts.Count==1&&plan.Unique.Count==1,"Conflict detection");plan.Conflicts[0].UseSecond=true;
+            var output=Path.Combine(root,"merged");PackMerge.Export(plan,output);
+            Require(Directory.GetFiles(output,"*.png").Select(File.ReadAllText).Order().SequenceEqual(new[]{"second","unique"}),"Conflict choice lost");
+            Require(StreamingConfig.ReadExisting(Path.Combine(output,"config.xml")).Mappings.Count==2,"Missing associations");Require(File.ReadAllText(Path.Combine(a,"100.png"))=="first"&&File.ReadAllText(Path.Combine(b,"100.png"))=="second","Sources changed");
+            try{PackMerge.Export(plan,output);throw new Exception("Existing output overwritten");}catch(IOException){}
+        });
+        Test("merge honors existing IDs and rules and refuses ambiguous source duplicates",()=>{
+            var a=Path.Combine(root,"merge-map-a");var b=Path.Combine(root,"merge-map-b");Directory.CreateDirectory(a);Directory.CreateDirectory(b);
+            File.WriteAllText(Path.Combine(a,"named.png"),"image");var row=new GraphicRow{FullPath=Path.Combine(a,"named.png"),RelativePath="named.png",ResourceId="77",Preset=Presets.ByKey("club-small")};MappingEngine.Save(a,[row],false,null);
+            var plan=PackMerge.Plan(a,b,Presets.ByKey("face"));Require(plan.Unique.Single().Target=="graphics/pictures/club/77/icon","Mapping rule lost");
+            File.WriteAllText(Path.Combine(b,"id_5.png"),"one");File.WriteAllText(Path.Combine(b,"5.png"),"two");try{PackMerge.Plan(a,b,Presets.ByKey("face"));throw new Exception("Duplicate targets accepted");}catch(IOException){}
+        });
+        Test("merge reads the closest nested config instead of guessing the filename ID",()=>{
+            var a=Path.Combine(root,"merge-nested-a");var child=Path.Combine(a,"faces");var b=Path.Combine(root,"merge-nested-b");Directory.CreateDirectory(child);Directory.CreateDirectory(b);File.WriteAllText(Path.Combine(child,"named.png"),"image");var row=new GraphicRow{FullPath=Path.Combine(child,"named.png"),RelativePath="named.png",ResourceId="987",Preset=Presets.ByKey("face")};MappingEngine.Save(child,[row],false,null);
+            var plan=PackMerge.Plan(a,b,Presets.ByKey("club-small"));Require(plan.Unique.Single().Target=="graphics/pictures/person/987/portrait","Nested association ignored");
+        });
+        Test("merge refuses a changed source config after review",()=>{
+            var a=Path.Combine(root,"merge-changed-a");var b=Path.Combine(root,"merge-changed-b");Directory.CreateDirectory(a);Directory.CreateDirectory(b);File.WriteAllText(Path.Combine(a,"55.png"),"image");
+            var plan=PackMerge.Plan(a,b,Presets.ByKey("face"));File.WriteAllText(Path.Combine(a,"config.xml"),"changed");var output=Path.Combine(root,"merge-changed-output");
+            try{PackMerge.Export(plan,output);throw new Exception("Changed config accepted");}catch(IOException){}Require(!Directory.Exists(output),"Stale pack published");
+        });
+        Test("cancelled merge does not publish an output pack",()=>{
+            var output=Path.Combine(root,"merge-cancelled");using var cancellation=new CancellationTokenSource();cancellation.Cancel();var source=Path.Combine(root,"cancel-source.png");File.WriteAllText(source,"source");
+            var row=new GraphicRow{FullPath=source,RelativePath="1.png",ResourceId="1",Preset=Presets.ByKey("face")};try{PackMerge.Export(new([row],[],0,[]),output,cancellation.Token);throw new Exception("Cancellation ignored");}catch(IOException){}Require(!Directory.Exists(output),"Partial pack was published");
+        });
         File.WriteAllText(Path.Combine(root,"test-results.json"),JsonSerializer.Serialize(new {passed=failures==0,tests=results},new JsonSerializerOptions {WriteIndented=true}));
         return failures==0?0:1;
     }

@@ -1,0 +1,41 @@
+{
+  "passed": true,
+  "tests": [
+    {
+      "name": "A Config-only window closes without starting the analyzer",
+      "passed": true
+    },
+    {
+      "name": "Config FM starts independently without starting the analyzer",
+      "passed": true
+    },
+    {
+      "name": "Both modules retain their state when switching in the same window",
+      "passed": true
+    },
+    {
+      "name": "Config FM exports every included image even with a search active",
+      "passed": true
+    },
+    {
+      "name": "Portrait tool inherits theme and prepares a synthetic image with the distributed worker",
+      "passed": true
+    },
+    {
+      "name": "Merge tool compares synthetic packs with a themed virtualized conflict table",
+      "passed": true
+    },
+    {
+      "name": "Both sections fit the compact native window",
+      "passed": true
+    },
+    {
+      "name": "Analyzer failure leaves Config FM available and supports retry",
+      "passed": true
+    },
+    {
+      "name": "Analyzer Exit closes the suite and stops its owned process",
+      "passed": true
+    }
+  ]
+}

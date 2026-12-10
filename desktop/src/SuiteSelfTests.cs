@@ -84,6 +84,35 @@ public partial class MainWindow
             Require(xml.Descendants("list").Elements("record").Count() == 6, "Search changed export scope");
             Require(xml.ToString().Contains("99001/portrait"), "Edited ID missing in export");
         });
+        IEnumerable<T> Children<T>(DependencyObject parent) where T:DependencyObject {
+            for(var i=0;i<VisualTreeHelper.GetChildrenCount(parent);i++){var child=VisualTreeHelper.GetChild(parent,i);if(child is T found)yield return found;foreach(var nested in Children<T>(child))yield return nested;}
+        }
+        void CaptureTool(Window tool,string name){tool.UpdateLayout();var bitmap=new RenderTargetBitmap((int)tool.ActualWidth,(int)tool.ActualHeight,96,96,PixelFormats.Pbgra32);bitmap.Render(tool);var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bitmap));using var file=File.Create(Path.Combine(output,name));png.Save(file);}
+        await Check("Portrait tool inherits theme and prepares a synthetic image with the distributed worker",async()=>{
+            window.Portrait_Click(window,new RoutedEventArgs());var tool=window.OwnedWindows.Cast<Window>().Single();
+            try {
+                await Until(()=>tool.IsLoaded);tool.UpdateLayout();
+                Require(tool.TryFindResource(typeof(Button)) is Style,"Tool lost the native button theme");
+                var photo=Children<TextBox>(tool).Single(c=>System.Windows.Automation.AutomationProperties.GetAutomationId(c)=="PortraitPhoto");photo.Text=Path.Combine(output,"synthetic-pack","9001.png");
+                Children<CheckBox>(tool).Single(c=>c.Content?.ToString()?.StartsWith("Detectar")==true).IsChecked=false;
+                var save=Children<Button>(tool).Single(b=>b.Content?.ToString()=="Guardar retrato en un pack nuevo…");Require(!save.IsEnabled,"Save enabled without preview");
+                Children<Button>(tool).Single(b=>b.Content?.ToString()=="Preparar vista previa").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                await Until(()=>save.IsEnabled,90);Require(Children<Image>(tool).Single().Source is BitmapSource,"Portrait preview missing");CaptureTool(tool,"suite-portrait-tool.png");
+                tool.Width=720;tool.Height=540;await Task.Delay(100);Require(Children<ScrollViewer>(tool).First().ScrollableHeight>0,"Compact portrait workflow is not scrollable");
+            } finally {tool.Close();}
+        });
+        await Check("Merge tool compares synthetic packs with a themed virtualized conflict table",async()=>{
+            var second=Path.Combine(output,"synthetic-pack-b");Directory.CreateDirectory(second);File.Copy(Path.Combine(output,"synthetic-pack","9002.png"),Path.Combine(second,"9002.png"),true);
+            window.MergePacks_Click(window,new RoutedEventArgs());var tool=window.OwnedWindows.Cast<Window>().Single();
+            try {
+                await Until(()=>tool.IsLoaded);tool.UpdateLayout();Require(tool.TryFindResource(typeof(DataGrid)) is Style,"Merge table lost its theme");
+                var boxes=Children<TextBox>(tool).Where(c=>c.IsReadOnly).ToList();boxes[0].Text=Path.Combine(output,"synthetic-pack");boxes[1].Text=second;
+                Children<Button>(tool).Single(b=>b.Content?.ToString()=="Comparar packs").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                var grid=Children<DataGrid>(tool).Single();await Until(()=>grid.Items.Count==1);Require(grid.EnableRowVirtualization,"Conflict table lost virtualization");Require(grid.Background==tool.FindResource("TableBrush"),"Conflict table lost dark background");grid.SelectedIndex=0;CaptureTool(tool,"suite-merge-tool.png");
+                var export=Children<Button>(tool).Single(b=>b.Content?.ToString()=="Exportar pack combinado…");Require(export.IsEnabled,"Valid merge not exportable");
+                var picker=Children<ComboBox>(tool).Single();picker.SelectedItem=Presets.ByKey("club-small");Require(!export.IsEnabled&&grid.Items.Count==0,"Changed rule retained an old merge plan");
+            } finally {tool.Close();}
+        });
         await Check("Both sections fit the compact native window", async () => {
             window.Width = 760; window.Height = 680; await Task.Delay(350);
             Require(window.GenerateButton.IsVisible && window._configTab!.IsVisible && window.MainViewport.ActualHeight > 0, "Compact layout hid controls");

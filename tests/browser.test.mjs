@@ -210,7 +210,7 @@ try {
   await check('preferences survive a new save',async()=>{await change({id:'save-next'});await wait(`document.querySelector('#source-label') && !document.querySelector('#activity').hidden`,'dataset refresh');await wait(`document.querySelector('#activity').hidden`,'refresh finished');await navigate('tactics');await ready();assert.equal(await evaluate(`document.querySelector('#formation-select').value`),'352');assert.equal(await evaluate(`document.querySelector('#style-select').value`),'press');});
   await check('sidebar icons and collapsible menu toggle', async () => {
     const navSvgCount = await evaluate(`document.querySelectorAll('#nav a .nav-icon svg').length`);
-    assert.equal(navSvgCount, 14);
+    assert.equal(navSvgCount, 16);
     assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#nav .workspace-label')).map(e=>e.textContent)`),['Juego','Plantel','Gestión','Ayuda']);
     assert.equal(await evaluate(`document.querySelector('#nav a[href="#insights"]')`),null);
     const toggle = await evaluate(`document.querySelector('#sidebar-toggle') !== null`);

@@ -19,6 +19,7 @@ try {
 import {api, upload, RequestGate} from './api.js';
 import {comparisonView,scenariosView,historyView} from './planning-view.js';
 import {planningController} from './planning.js';
+import {scoutTools} from './scout-tools.js';
 import {footballController} from './football.js';
 import {clubThemeController} from './club-theme.js';
 import {nextView,performanceView,marketView} from './football-view.js';
@@ -38,6 +39,7 @@ let trackedJob=null, loadVersion=0, saveQueue=Promise.resolve(), stopped=false;
 const handledJobs=new Set();
 const planning=planningController({state,render,toast,showDialog,refresh,saveCurrentDraft,loadDataset});
 const football=footballController({state,render,toast,download});
+const scout=scoutTools({state,render,toast,download});
 const appearance=clubThemeController({state,render,toast,showDialog});
 window.addEventListener('storage',event=>appearance.storage(event));
 
@@ -88,13 +90,14 @@ function render({focusHeading=false}={}) {
     const active = key===state.view ? 'aria-current="page"' : '';
     return `<a href="#${key}" ${active} title="${label}"><span class="nav-icon" aria-hidden="true">${icon}</span><span class="nav-label">${label}</span></a>`;
   };
-  $('#nav').innerHTML=[['Juego',['overview','next','performance','current','tactics','scenarios']],['Plantel',['squad','academy','loans','comparison','history']],['Gestión',['contracts','scouting']],['Ayuda',['method']]].map(([label,keys])=>`<div class="nav-group"><p class="workspace-label">${label}</p>${keys.map(navLink).join('')}</div>`).join('');
+  $('#nav').innerHTML=[['Juego',['overview','next','performance','current','tactics','scenarios']],['Plantel',['squad','academy','loans','comparison','history']],['Gestión',['contracts','scouting','staff','live']],['Ayuda',['method']]].map(([label,keys])=>`<div class="nav-group"><p class="workspace-label">${label}</p>${keys.map(navLink).join('')}</div>`).join('');
   if(navFocus&&document.body.classList.contains('menu-open'))[...$('#nav').querySelectorAll('a')].find(a=>a.getAttribute('href')===navFocus)?.focus();
   $('#source-label').textContent=state.data?`${state.data.source.filename} · ${date(state.data.date)}`:'Análisis local · Football Manager 27';
   $('#groups-button').hidden=!state.data;
   const compBtn=$('#companion-button'); if(compBtn) compBtn.hidden=!state.data;
   let html;
-  if(!state.data) html=welcome(state);
+  if(['staff','live'].includes(state.view)) html=scout.view();
+  else if(!state.data) html=welcome(state);
   else if(state.view==='overview') html=overview(state);
   else if(state.view==='current') html=currentView(state);
   else if(state.view==='tactics') html=tactics(state);
@@ -206,7 +209,7 @@ async function loadDataset(provided) {
   } else {
     state.currentDraft.confirmed=false;
   }
-  await Promise.all([refresh(),planning.load(data),football.load(data)]);
+  await Promise.all([refresh(),planning.load(data),football.load(data),scout.load().catch(error=>toast(error.message,true))]);
   if(version===loadVersion&&state.view==='comparison')planning.enterComparison();
 }
 
@@ -313,6 +316,7 @@ async function action(name, button) {
   if(name==='club-theme'){closeMenu();return appearance.open();}
   if(name==='reset-club-theme')return appearance.save(null,true);
   if(name==='refresh-club-theme')return appearance.refresh();
+  if(await scout.action(name,button))return;
   if(await football.action(name,button))return;
   if(await planning.action(name,button))return;
   if(name==='refresh-football') {
@@ -454,6 +458,7 @@ document.addEventListener('input',event=>{
   const input=event.target;
   if(input.closest('#club-theme-form')){appearance.preview(input.closest('form'));return;}
   football.capture(input.closest('form'));
+  scout.capture(input.closest('form'));
   if(input.id==='prompt-input'||input.id==='quick-prompt-input')state.promptDraft=input.value;
   if(input.id==='contracts-search') {state.contractsFilter.query=input.value;render();}
   if(input.id==='scouting-search') {state.scoutingFilter.query=input.value;render();}
@@ -464,6 +469,7 @@ document.addEventListener('change',event=>{
   const input=event.target;
   if(input.closest('#club-theme-form')){appearance.preview(input.closest('form'));return;}
   football.capture(input.closest('form'));
+  scout.capture(input.closest('form'));
   if(input.dataset.gridColumn){toggleColumn(input.dataset.gridColumn,input.checked,state);return;}
   Promise.resolve().then(async()=>{
     if(planning.change(input))return;
@@ -554,6 +560,7 @@ document.addEventListener('change',event=>{
 
 document.addEventListener('submit',event=>{
   if(event.target.id==='club-theme-form'){event.preventDefault();appearance.save(event.target);return;}
+  if(['staff-form','staff-import-form','live-start-form','live-search-form'].includes(event.target.id)){event.preventDefault();scout.submit(event.target).catch(error=>toast(error.message,true));return;}
   if(['match-form','performance-form','market-form','recruit-form','intervention-form','market-preset-form'].includes(event.target.id)){event.preventDefault();football.submit(event.target).catch(error=>toast(error.message,true));return;}
   if(['scenario-form','scenario-rename-form'].includes(event.target.id)){event.preventDefault();planning.submit(event.target).catch(error=>toast(error.message,true));return;}
   if(!['groups-form','sync-form','retention-form'].includes(event.target.id))return;
