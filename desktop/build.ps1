@@ -115,7 +115,7 @@ if ($RunTests) {
     $cacheProc = Start-Process -FilePath $exePath -ArgumentList '--cache-self-test', "`"$testOutputDir`"" -WorkingDirectory $portableDir -PassThru -WindowStyle Hidden
     $cacheProc.WaitForExit()
     if ($cacheProc.ExitCode -ne 0) { throw "Fallaron las pruebas de caché. Ver $testOutputDir" }
-    Write-Host "Pruebas de caché correctas (10 escenarios)." -ForegroundColor Green
+    Write-Host "Pruebas de caché correctas (11 escenarios)." -ForegroundColor Green
     Write-Host "Pruebas de interfaz WPF correctas. Informes: $testOutputDir" -ForegroundColor Green
 }
 

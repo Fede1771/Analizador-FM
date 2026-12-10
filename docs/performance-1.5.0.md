@@ -40,7 +40,7 @@ preserven ambos metadatos. No se hace hashing del archivo en cada lectura.
 
 La nueva caché también impide repoblar una generación limpiada, cancela trabajo
 compartido sólo cuando deja de tener lectores, vuelve a intentar decodificaciones
-fallidas y acota el lado mayor de las vistas previas. Diez pruebas cubren estos
+fallidas y acota el lado mayor de las vistas previas. Once pruebas cubren estos
 casos, reemplazo/eliminación de archivos, cancelación, proporciones y originales
 pequeños sin ampliación.
 

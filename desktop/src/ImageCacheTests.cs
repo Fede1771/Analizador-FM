@@ -81,6 +81,20 @@ public static class ImageCacheTests
             try { await first; } catch (OperationCanceledException) { }
             Require((await second)?.Image is not null, "Another reader was canceled");
         });
+        await Test("A replacement reader survives the last reader leaving", async () => {
+            var path = Image("replacement-reader", 1024, 1024);
+            for (var round = 0; round < 40; round++)
+            {
+                AsyncImageCache.Clear();
+                using var cancellation = new CancellationTokenSource();
+                var first = AsyncImageCache.Load(path, 200, cancellation.Token);
+                while (AsyncImageCache.Snapshot().InFlight == 0 && !first.IsCompleted) await Task.Yield();
+                cancellation.Cancel();
+                var replacement = AsyncImageCache.Load(path, 200, CancellationToken.None);
+                try { await first; } catch (OperationCanceledException) { }
+                Require((await replacement)?.Image is not null, "A departing reader canceled its replacement");
+            }
+        });
         await Test("A canceled request queues no decode", async () => {
             using var cancellation = new CancellationTokenSource(); cancellation.Cancel();
             try { await AsyncImageCache.Load(Image("already-canceled"), 200, cancellation.Token); throw new Exception("Cancellation ignored"); }

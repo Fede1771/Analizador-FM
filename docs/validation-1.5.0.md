@@ -10,7 +10,7 @@ Se usaron partidas y packs sintéticos en directorios de prueba aislados.
 | Navegador, recorrido extendido | 35 comprobaciones, cero errores de runtime |
 | Generador nativo | 33 pruebas correctas |
 | Controles y flujo WPF | 16 pruebas correctas |
-| Caché de imágenes | 10 pruebas correctas |
+| Caché de imágenes | 11 pruebas correctas |
 | Suite extraída del MSI | 7 pruebas correctas |
 | Pack grande | 600.000 registros; seis tandas; respaldos exactos |
 | Motor empaquetado | Restauración, análisis, escenarios, CP-SAT, mercado y cierre correctos |
@@ -28,9 +28,9 @@ incluyen tamaño mínimo y escalados de render 125/150/200 %; no sustituyen una
 sesión real con cada escalado del sistema. No se ensayaron partidas personales,
 todos los equipos Windows ni compatibilidad adicional dentro de Football Manager.
 
-Los diez casos de caché incluyen presupuesto LRU, reemplazo y eliminación del
+Los once casos de caché incluyen presupuesto LRU, reemplazo y eliminación del
 archivo, reintento de lectura fallida, lectores compartidos, cancelación,
-limpieza generacional, proporciones verticales y tamaños de miniatura/vista previa.
+limpieza generacional, reemplazo repetido del último lector, proporciones verticales y tamaños de miniatura/vista previa.
 La regresión táctica retrasa una revisión y carga otra para comprobar que la
 solicitud anterior no bloquee ni sobrescriba el resultado más reciente.
 
@@ -51,5 +51,5 @@ asignaciones acumuladas, tiempo de carga y CPU del Analizador.
 SHA-256 del MSI local verificado:
 
 ```text
-fa79f57ee1ea542743c6e454bc9e11b585710625ce8640cd4735de73cb018332  FMHub-Setup.msi
+3c528aafe4b835eb26f7547bf7e9716746e6a1065b7c0e414de953e59072c889  FMHub-Setup.msi
 ```

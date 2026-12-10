@@ -26,6 +26,10 @@
       "passed": true
     },
     {
+      "name": "A replacement reader survives the last reader leaving",
+      "passed": true
+    },
+    {
       "name": "A canceled request queues no decode",
       "passed": true
     },

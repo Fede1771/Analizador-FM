@@ -116,14 +116,15 @@ public static class AsyncImageCache
         try { return await flight!.Completion.Task.WaitAsync(token).ConfigureAwait(false); }
         finally
         {
-            bool cancel, dispose;
+            bool dispose;
             lock (Sync)
             {
                 flight!.Waiters--;
-                cancel = flight.Waiters == 0 && !flight.Completion.Task.IsCompleted;
+                // Publish cancellation before another reader can join this flight.
+                // Otherwise a replacement reader can join in the gap and be canceled too.
+                if (flight.Waiters == 0 && !flight.Completion.Task.IsCompleted) Cancel(flight);
                 dispose = flight.Waiters == 0 && flight.Completion.Task.IsCompleted;
             }
-            if (cancel) Cancel(flight);
             if (dispose) flight.Stop.Dispose();
         }
     }

@@ -155,7 +155,7 @@ Para repetir las mediciones de Python y generar un perfil opcional:
 ```
 
 El profiler es una dependencia de desarrollo; se excluye del instalador. La
-compilación nativa con ambos switches también ejecuta diez pruebas de caché y
+compilación nativa con ambos switches también ejecuta once pruebas de caché y
 su benchmark. Los informes quedan en `desktop/build/test-output/`.
 
 El resultado es **`dist/FMHub-Setup.msi`**. Las pruebas usan datos sintéticos y
