@@ -2,7 +2,7 @@ import json,hashlib,unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from PIL import Image,ImageDraw,ImageFont
-from fm_app.portraits import prepare,read_ids,load_image,MODELS
+from fm_app.portraits import prepare,prepare_batch,read_ids,load_image,MODELS
 class PortraitTests(unittest.TestCase):
  def test_models_match_manifest(self):
   for item in json.loads((MODELS/'manifest.json').read_text(encoding='utf-8')):
@@ -29,4 +29,19 @@ class PortraitTests(unittest.TestCase):
   with TemporaryDirectory() as tmp:
    source=Path(tmp)/'capture.png';image=Image.new('RGB',(1100,180),'white');draw=ImageDraw.Draw(image);font=ImageFont.truetype('C:/Windows/Fonts/arial.ttf',52);draw.text((30,50),'Player ID: 2000468148',font=font,fill='black');image.save(source)
    result=read_ids(source);self.assertIn('2000468148',[r['id'] for r in result['ids']])
+ def test_batch_prepares_multiple_portraits_with_fallback_and_id_suggestions(self):
+  with TemporaryDirectory() as tmp:
+   root=Path(tmp);a=root/'2000468148.png';b=root/'foto_90012.png';c=root/'sin_id.png'
+   Image.new('RGBA',(400,600),(30,90,140,200)).save(a);Image.new('RGB',(500,500),'white').save(b);Image.new('RGB',(200,200),'gray').save(c)
+   before_a=a.read_bytes()
+   res=prepare_batch({'photos':[str(a),str(b),str(c)],'detect':True,'fallback_manual':True},root)
+   self.assertEqual(res['ok_count'],3);self.assertEqual(res['failed_count'],0)
+   self.assertEqual([x['suggested_id'] for x in res['items']],['2000468148','90012',''])
+   self.assertTrue(all(x['fallback'] for x in res['items']))
+   self.assertEqual(a.read_bytes(),before_a)
+   with Image.open(res['items'][0]['preview']) as out:self.assertEqual(out.size,(512,512))
+   strict=prepare_batch({'photos':[str(a)],'detect':True,'fallback_manual':False},root)
+   self.assertEqual(strict['failed_count'],1);self.assertIn('único rostro',strict['items'][0]['error'])
+   with self.assertRaises(ValueError):prepare_batch({'photos':[]},root)
+   with self.assertRaises(ValueError):prepare_batch({'photos':[str(a)]*101},root)
 if __name__=='__main__':unittest.main()

@@ -24,6 +24,9 @@ class ScoutToolsTests(unittest.TestCase):
  def test_market_similarity_remains_filterable_and_excludes_self(self):
   data=football_dataset();result=search_market(data,{'similar_uid':data['players'][2]['uid'],'age_max':25,'max_wage':100,'similar_mode':'style'})
   self.assertIsNotNone(result['similarity']);self.assertTrue(all(r['age']<=25 and r['wage']<=100 for r in result['rows']))
+  capped=search_market(data,{'similar_uid':data['players'][2]['uid'],'max_value':1100,'similar_mode':'level'})
+  self.assertTrue(capped['rows'] and all(r['transfer_value']<=1100 for r in capped['rows']))
+  self.assertEqual(len(search_market(data,{'max_value':1000})['rows']),1)
  def test_csv_unknowns_and_coverage_are_explicit(self):
   rows=parse_staff_csv('uid;name;judging_ability;judging_potential;tactical_knowledge;determination\n1;Empleado;20;10;10;10\n2;Desconocido;20;;;')
   result=staff_view(rows,{'role':'scout'},{'origin':'test'})
@@ -58,8 +61,19 @@ class ScoutToolsTests(unittest.TestCase):
   with self.assertRaises(ValueError):sanitize_dump({**raw,'meta':{'versionOk':False}})
  def test_live_filters_do_not_mix_imported_data(self):
   with TemporaryDirectory() as tmp:
-   s=ScoutTools(tmp);s.snapshot={'meta':{'currency':'GBP'},'total_players':2,'staff':[],'players':[{'uid':1,'name':'Jugador','club_name':'Club','age':20,'wage':0,'positions':['MC']},{'uid':2,'name':'Otro','club_name':'Club','age':30,'wage':None,'positions':['DC']}]}
-   r=s.view({'age_max':25,'max_wage':0,'position':'MC'});self.assertEqual([p['uid'] for p in r['rows']],[1]);s.close()
+   s=ScoutTools(tmp);s.snapshot={'meta':{'currency':'GBP'},'total_players':2,'staff':[],'players':[{'uid':1,'name':'Jugador','club_name':'Club','age':20,'wage':0,'transfer_value':5000,'positions':['MC']},{'uid':2,'name':'Otro','club_name':'Club','age':30,'wage':None,'transfer_value':20000,'positions':['DC']}]}
+   r=s.view({'age_max':25,'max_wage':0,'max_value':6000,'position':'MC'});self.assertEqual([p['uid'] for p in r['rows']],[1])
+   self.assertEqual(s.view({'age_max':25,'max_value':4000})['rows'],[]);s.close()
+ def test_live_presets_persist_validate_and_cap_at_fifteen(self):
+  with TemporaryDirectory() as tmp:
+   s=ScoutTools(tmp)
+   saved=s.save_live_preset({'name':'Sub-21 baratos','filters':{'query':'Club','position':'MC','age_max':21,'max_wage':500,'max_value':10000}})
+   self.assertEqual(len(saved),1);self.assertEqual(saved[0]['filters']['max_value'],10000)
+   reopened=ScoutTools(tmp);self.assertEqual(reopened.live_presets()[0]['name'],'Sub-21 baratos')
+   with self.assertRaises(ValueError):reopened.save_live_preset({'name':' ','filters':{}})
+   for i in range(14):reopened.save_live_preset({'name':f'Filtro {i}','filters':{}})
+   with self.assertRaises(ValueError):reopened.save_live_preset({'name':'Exceso','filters':{}})
+   remaining=reopened.delete_live_preset(saved[0]['id']);self.assertEqual(len(remaining),14);s.close();reopened.close()
  def test_failed_scanner_spawn_can_be_retried(self):
   with TemporaryDirectory() as tmp:
    s=ScoutTools(tmp)

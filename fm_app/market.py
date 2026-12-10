@@ -38,6 +38,7 @@ def search_market(data, params):
     if age_min > age_max:
         raise ValueError('La edad mínima supera a la máxima.')
     max_wage = amount(params.get('max_wage'), 'Salario máximo', True)
+    max_value = amount(params.get('max_value'), 'Valor máximo', True)
     position, style = params.get('position', 'all'), params.get('style', 'possession')
     if style not in STYLES or position not in {'all', *POS_CODES_ES.values(), *POS_CODES_ES.keys(), 'DFI', 'DFD', 'MPC', 'MPI', 'MPD'}:
         raise ValueError('Posición o estilo desconocido.')
@@ -49,6 +50,8 @@ def search_market(data, params):
         if age is None or not age_min <= age <= age_max:
             continue
         if max_wage is not None and (original.get('wage') is None or original['wage'] > max_wage):
+            continue
+        if max_value is not None and (original.get('transfer_value') is None or original['transfer_value'] > max_value):
             continue
         positions = set(original.get('natural_positions') or []) | {original.get('position_primary')}
         aliases = {'DFI':'LTI','DFD':'LTD','MPC':'MP','MPI':'EXI','MPD':'EXD'}

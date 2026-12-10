@@ -101,6 +101,21 @@ public partial class MainWindow
                 tool.Width=720;tool.Height=540;await Task.Delay(100);Require(Children<ScrollViewer>(tool).First().ScrollableHeight>0,"Compact portrait workflow is not scrollable");
             } finally {tool.Close();}
         });
+        await Check("Batch portrait tool processes synthetic images and populates themed grid",async()=>{
+            window.BatchPortraits_Click(window,new RoutedEventArgs());var tool=window.OwnedWindows.Cast<Window>().Single();
+            try {
+                await Until(()=>tool.IsLoaded);tool.UpdateLayout();
+                Require(tool.TryFindResource(typeof(DataGrid)) is Style,"Batch grid lost its theme");
+                var p1=Path.Combine(output,"synthetic-pack","9001.png");var p2=Path.Combine(output,"synthetic-pack","9002.png");
+                window._batchLoader!([p1,p2]);
+                Children<CheckBox>(tool).Single(c=>c.Content?.ToString()?.StartsWith("Detectar")==true).IsChecked=false;
+                var export=Children<Button>(tool).Single(b=>b.Content?.ToString()=="Exportar pack de retratos…");Require(!export.IsEnabled,"Batch export enabled before processing");
+                Children<Button>(tool).Single(b=>b.Content?.ToString()=="Procesar lote").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                await Until(()=>export.IsEnabled,90);
+                var grid=Children<DataGrid>(tool).Single();Require(grid.Items.Count==2,"Batch grid missing processed rows");
+                grid.SelectedIndex=0;await Until(()=>Children<Image>(tool).Single().Source is BitmapSource,10);
+            } finally {tool.Close();}
+        });
         await Check("Merge tool compares synthetic packs with a themed virtualized conflict table",async()=>{
             var second=Path.Combine(output,"synthetic-pack-b");Directory.CreateDirectory(second);File.Copy(Path.Combine(output,"synthetic-pack","9002.png"),Path.Combine(second,"9002.png"),true);
             window.MergePacks_Click(window,new RoutedEventArgs());var tool=window.OwnedWindows.Cast<Window>().Single();

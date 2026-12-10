@@ -39,9 +39,9 @@ class ScoutTools:
             if self.status['state']=='scanning':raise ValueError('Ya hay una captura en curso.')
             if not self.scanner().is_file():raise ValueError('El lector en vivo no está incluido en esta compilación.')
             folder=self.root/'captures'/uuid.uuid4().hex;folder.mkdir(parents=True)
-            atomic_json(folder/'scan-config.json',{'db':db})
-            # Upstream scanner expects compact config for db selection.
-            (folder/'scan-config.json').write_text(json.dumps({'db':db},separators=(',',':')),encoding='utf-8')
+            tmp_cfg=folder/'scan-config.json.tmp'
+            tmp_cfg.write_text(json.dumps({'db':db},separators=(',',':')),encoding='utf-8')
+            os.replace(tmp_cfg,folder/'scan-config.json')
             self.status={'state':'scanning','message':'Leyendo Football Manager. Podés seguir usando la app.'}
             try:
                 self.process=subprocess.Popen([str(self.scanner()),'scan'],env={**os.environ,'FMHUB_SCAN_DIR':str(folder)},stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
@@ -70,15 +70,54 @@ class ScoutTools:
             (folder/'dump.json').unlink(missing_ok=True)
             (folder/'dump.json.tmp').unlink(missing_ok=True)
             (folder/'diagnostics.txt').unlink(missing_ok=True)
-    def view(self,params):
-        with self.lock:snap=self.snapshot;status=dict(self.status)
-        if not snap:return {**status,'rows':[],'count':0}
-        query=normalized(str(params.get('query',''))[:120]);position=params.get('position','all')
-        age=params.get('age_max',65)
+    def _live_filters(self,params):
+        if not isinstance(params,dict):raise ValueError('Filtros de lectura en vivo inválidos.')
+        query=str(params.get('query','') or '')
+        if len(query)>120:raise ValueError('La búsqueda admite hasta 120 caracteres.')
+        position=str(params.get('position','all') or 'all')
+        if position not in {'all','GK','DL','DC','DR','DM','MC','ML','MR','AML','AMC','AMR','ST','STC','WBL','WBR'}:raise ValueError('Puesto desconocido.')
+        age=params.get('age_max',40)
         if type(age) is not int or not 12<=age<=65:raise ValueError('Edad máxima inválida.')
         wage=amount(params.get('max_wage'),'Salario máximo',True)
-        rows=[p for p in snap['players'] if (not query or query in normalized(p['name']+' '+p['club_name'])) and (p['age'] is not None and p['age']<=age) and (position=='all' or position in p['positions']) and (wage is None or p['wage'] is not None and p['wage']<=wage)]
-        return {**status,'meta':snap['meta'],'rows':rows[:100],'count':len(rows),'retained':len(snap['players']),'total':snap['total_players']}
+        value=amount(params.get('max_value'),'Valor máximo',True)
+        return {'query':query,'position':position,'age_max':age,'max_wage':'' if wage is None else wage,'max_value':'' if value is None else value}
+    def live_presets(self):
+        with self.lock:
+            path=self.root/'live-presets.json'
+            data=read_json(path)
+            if data is None and not path.exists():return []
+            if not isinstance(data,dict) or not isinstance(data.get('presets'),list):raise ValueError('No se pudieron leer los filtros guardados.')
+            return [dict(p) for p in data['presets']]
+    def save_live_preset(self,params):
+        name=params.get('name')
+        if not isinstance(name,str) or not name.strip() or len(name.strip())>80:raise ValueError('Escribí un nombre de hasta 80 caracteres.')
+        filters=self._live_filters(params.get('filters'))
+        with self.lock:
+            presets=self.live_presets()
+            if len(presets)>=15:raise ValueError('Podés guardar hasta 15 filtros de lectura en vivo.')
+            presets.append({'id':uuid.uuid4().hex,'name':name.strip(),'filters':filters})
+            atomic_json(self.root/'live-presets.json',{'schema_version':1,'presets':presets})
+            return presets
+    def delete_live_preset(self,preset_id):
+        if not isinstance(preset_id,str) or not preset_id:raise ValueError('Filtro guardado inválido.')
+        with self.lock:
+            presets=[p for p in self.live_presets() if p.get('id')!=preset_id]
+            atomic_json(self.root/'live-presets.json',{'schema_version':1,'presets':presets})
+            return presets
+    def view(self,params):
+        with self.lock:snap=self.snapshot;status=dict(self.status);presets=self.live_presets()
+        if not snap:return {**status,'rows':[],'count':0,'presets':presets}
+        filters=self._live_filters({**params,'age_max':params.get('age_max',65)})
+        query=normalized(filters['query']);position=filters['position'];age=filters['age_max']
+        wage=None if filters['max_wage']=='' else filters['max_wage']
+        value=None if filters['max_value']=='' else filters['max_value']
+        rows=[p for p in snap['players']
+              if (not query or query in normalized(p['name']+' '+p['club_name']))
+              and (p['age'] is not None and p['age']<=age)
+              and (position=='all' or position in p['positions'])
+              and (wage is None or p['wage'] is not None and p['wage']<=wage)
+              and (value is None or p.get('transfer_value') is not None and p['transfer_value']<=value)]
+        return {**status,'meta':snap['meta'],'rows':rows[:100],'count':len(rows),'retained':len(snap['players']),'total':snap['total_players'],'presets':presets}
     def staff(self,data,params):
         source=params.get('source','csv')
         if source=='live':

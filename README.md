@@ -95,7 +95,7 @@ En **Ojeo**, elegí un jugador de tu plantel en **Similar a**. Podés comparar
 que compara la distribución después de restar la media de cada jugador.
 La similitud usa atributos visibles, separa arqueros y jugadores de campo y
 requiere al menos 80 % de atributos comparables. No usa CA, PA ni personalidad.
-Los filtros de edad, puesto y salario siguen aplicándose. La referencia y el modo
+Los filtros de edad, puesto, salario y valor/presupuesto máximo siguen aplicándose. La referencia y el modo
 se conservan al guardar una vista del mercado, junto con filtros y columnas.
 
 ### Cuerpo técnico
@@ -128,7 +128,8 @@ Elegí base masculina, femenina o ambas. El lector incluido lee la memoria del
 proceso de Windows; no escribe en el juego ni instala mods. La captura puede
 cancelarse y tiene un máximo de tres minutos. Cerrar FMHub termina su lector.
 
-La captura tiene filtros de nombre/club, puesto, edad y salario. Se mantiene
+La captura tiene filtros de nombre/club, puesto, edad, salario y valor máximo, con
+posibilidad de guardar y reutilizar combinaciones de filtros entre capturas. Se mantiene
 **separada de la partida `.fm` importada**: no sustituye su táctica, calendario,
 mercado ni carrera. Muestra origen, versión, fecha y moneda (GBP). Las fechas
 inferidas se indican como estimadas. También alimenta el origen en vivo del
@@ -156,6 +157,9 @@ personas: revisá el número en FM y confirmalo antes de guardar. Si la detecci�
 encuentra varios rostros o ninguno, elegí otra foto o usá el encuadre manual.
 Revisá siempre el recorte y la transparencia en la vista previa. Guardar crea un
 pack nuevo con el retrato y su `config.xml`; conserva la foto y los packs anteriores.
+También podés usar **Config FM → Herramientas → Preparar retratos en lote…** para procesar
+hasta 100 fotos locales juntas (con detección facial opcional, encuadre centrado alternativo y
+remoción de fondo local), revisar las vistas previas y confirmar los IDs antes de exportar el pack.
 
 ### Combinar packs
 

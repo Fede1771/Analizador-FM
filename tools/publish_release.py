@@ -10,7 +10,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-REPOSITORY = 'Fede1771/Analizador-FM'
+REPOSITORY = 'Fede1771/FM-Hub'
 
 
 def main():
@@ -43,7 +43,7 @@ def main():
         raw = body if isinstance(body,bytes) else (json.dumps(body).encode() if body is not None else None)
         req=urllib.request.Request(url,data=raw,method=method,headers={
             'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json',
-            'X-GitHub-Api-Version':'2022-11-28','Content-Type':content_type,'User-Agent':'Touchline-release'})
+            'X-GitHub-Api-Version':'2022-11-28','Content-Type':content_type,'User-Agent':'FMHub-release'})
         try:
             with urllib.request.urlopen(req,timeout=180) as response:
                 return json.load(response)
@@ -71,7 +71,7 @@ def main():
     checksum=(digest+'  '+args.asset.name+'\n').encode()
     if not release:
         release=request(base+'/releases','POST',{'tag_name':args.tag,'target_commitish':head,
-            'name':'Touchline '+args.tag+' · FM27','body':body,'draft':True,'prerelease':False})
+            'name':'FMHub '+args.tag,'body':body,'draft':True,'prerelease':False})
     for name, content, kind in [(args.asset.name,raw,'application/x-msi'),('SHA256SUMS.txt',checksum,'text/plain')]:
         existing=next((a for a in release.get('assets',[]) if a['name']==name),None)
         expected='sha256:'+hashlib.sha256(content).hexdigest()

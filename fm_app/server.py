@@ -50,7 +50,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def body(self):
         size = int(self.headers.get('Content-Length', '0'))
-        if not 2 <= size <= 65536:
+        limit = 262144 if self.path == '/api/staff' else 65536
+        if not 2 <= size <= limit:
             raise ValueError('Solicitud inválida o demasiado grande.')
         self.connection.settimeout(10)
         value = json.loads(self.rfile.read(size))
@@ -161,13 +162,22 @@ class Handler(BaseHTTPRequestHandler):
                     return self.reply(503, {'error': 'Sincronizador no inicializado.'})
                 job_id = self.server.watcher.trigger_sync(params.get('filename'))
                 return self.reply(202, {'job_id': job_id})
-            if self.path in ('/api/live/start','/api/live/view','/api/live/cancel','/api/staff'):
+            if self.path in ('/api/live/start','/api/live/view','/api/live/cancel','/api/live/presets','/api/staff'):
                 if self.path == '/api/live/start':
                     return self.reply(202, state.scout_tools.start(params.get('db','both')))
                 if self.path == '/api/live/cancel':
                     return self.reply(200, state.scout_tools.cancel())
                 if self.path == '/api/live/view':
                     return self.reply(200, state.scout_tools.view(params))
+                if self.path == '/api/live/presets':
+                    act = params.get('action', 'list')
+                    if act == 'list':
+                        return self.reply(200, {'presets': state.scout_tools.live_presets()})
+                    if act == 'save':
+                        return self.reply(200, {'presets': state.scout_tools.save_live_preset(params)})
+                    if act == 'delete':
+                        return self.reply(200, {'presets': state.scout_tools.delete_live_preset(params.get('id'))})
+                    raise ValueError('Acción de filtros en vivo desconocida.')
                 with state.lock:
                     data = state.dataset
                     if params.get('career_id') != (data['career_id'] if data else None):

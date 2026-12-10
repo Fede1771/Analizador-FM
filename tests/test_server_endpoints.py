@@ -253,3 +253,25 @@ class ServerEndpointsTest(unittest.TestCase):
         with self.assertRaises(urllib.error.HTTPError) as caught:urllib.request.urlopen(req,timeout=5)
         self.assertEqual(caught.exception.code,400);caught.exception.close()
         self.assertFalse(self.server.state.busy());self.assertIs(self.server.state.dataset,self.data)
+
+    def test_live_presets_work_without_dataset_and_staff_accepts_large_utf8_csv(self):
+        original=self.server.state.dataset
+        self.server.state.dataset=None
+        try:
+            code,raw,_=self.request('/api/live/presets',{'action':'save','name':'Juveniles','filters':{'age_max':21,'max_value':5000}})
+            self.assertEqual(code,200);presets=json.loads(raw)['presets'];self.assertEqual(len(presets),1)
+            code,raw,_=self.request('/api/live/presets',{'action':'list'})
+            self.assertEqual(code,200);self.assertEqual(json.loads(raw)['presets'][0]['name'],'Juveniles')
+            code,raw,_=self.request('/api/live/presets',{'action':'delete','id':presets[0]['id']})
+            self.assertEqual(code,200);self.assertEqual(json.loads(raw)['presets'],[])
+        finally:self.server.state.dataset=original
+        header='uid;Nombre;Club;Salario;Juzgar habilidad;Juzgar potencial;Conocimientos tácticos;Determinación\n'
+        row_tpl='{i};Técnico Ñoño {pad};Club Atlético;{i};15;15;15;15\n'
+        lines=[header]
+        for i in range(1,450):
+            lines.append(row_tpl.format(i=i,pad='á'*50+'a'*20))
+        csv_text=''.join(lines)[:49500].rsplit('\n',1)[0]
+        payload=json.dumps({'source':'csv','role':'scout','career_id':self.data['career_id'],'csv':csv_text},ensure_ascii=False).encode('utf-8')
+        self.assertGreater(len(payload),65536)
+        code,raw,_=self.request('/api/staff',json.loads(payload))
+        self.assertEqual(code,200);self.assertGreater(json.loads(raw)['count'],400)

@@ -28,6 +28,7 @@
                     <MenuItem Header="Abrir config.xml" Click="OpenXmlFile_Click"/>
                     <Separator Style="{StaticResource MenuSeparator}"/>
                     <MenuItem Header="Preparar retrato…" Click="Portrait_Click"/>
+                    <MenuItem Header="Preparar retratos en lote…" Click="BatchPortraits_Click"/>
                     <MenuItem Header="Combinar dos packs…" Click="MergePacks_Click"/>
                     <Separator/>
                     <MenuItem Header="Ver XML que se generará" Click="Preview_Click"/>

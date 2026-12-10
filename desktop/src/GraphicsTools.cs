@@ -8,10 +8,46 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Microsoft.Win32;
 namespace FmGraphicsStudio;
+
+public sealed class BatchPortraitItem {
+ public required string SourcePath {get;init;}
+ public string FileName => Path.GetFileName(SourcePath);
+ public string PreviewPath {get;set;}="";
+ public string Status {get;set;}="Pendiente";
+ public string ResourceId {get;set;}="";
+ public bool Included {get;set;}=true;
+ public string Error {get;set;}="";
+}
+
 public partial class MainWindow {
+ internal Action<IEnumerable<string>>? _batchLoader;
  private Window ToolWindow(string title,UIElement content) => new(){Title=title+" · FMHub",Owner=this,Resources=new ResourceDictionary{MergedDictionaries={Resources}},FontFamily=FontFamily,FontSize=(double)FindResource("FontBody"),Width=900,Height=760,MinWidth=720,MinHeight=540,Background=(Brush)FindResource("WindowBrush"),Foreground=(Brush)FindResource("TextBrush"),Content=new ScrollViewer{Content=content,VerticalScrollBarVisibility=ScrollBarVisibility.Auto},WindowStartupLocation=WindowStartupLocation.CenterOwner};
  private static TextBlock CopyText(string text)=>new(){Text=text,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,6,0,10)};
  private static BitmapImage ToolImage(string path){var bitmap=new BitmapImage();bitmap.BeginInit();bitmap.CacheOption=BitmapCacheOption.OnLoad;bitmap.DecodePixelWidth=512;bitmap.UriSource=new Uri(path);bitmap.EndInit();bitmap.Freeze();return bitmap;}
+
+ private static async Task<JsonElement> RunGraphicsJobAsync(string workDir,object request,int timeoutSeconds,Action<Process?> setWorker,CancellationToken token=default) {
+  var folder=Path.Combine(workDir,Guid.NewGuid().ToString("N"));
+  Directory.CreateDirectory(folder);
+  var job=Path.Combine(folder,"job.json");
+  await File.WriteAllTextAsync(job,JsonSerializer.Serialize(request),token);
+  var exe=Path.Combine(AppContext.BaseDirectory,"analyzer","TouchlineBackend.exe");
+  var start=new ProcessStartInfo(exe){UseShellExecute=false,CreateNoWindow=true};
+  if(!File.Exists(exe)){var root=FindSourceRoot();start.FileName=Path.Combine(root,".venv","Scripts","python.exe");start.ArgumentList.Add(Path.Combine(root,"app_desktop.py"));}
+  start.ArgumentList.Add("--graphics-job");
+  start.ArgumentList.Add(job);
+  var worker=Process.Start(start)??throw new IOException("No se pudo iniciar el procesador de imágenes.");
+  setWorker(worker);
+  using var timeout=CancellationTokenSource.CreateLinkedTokenSource(token);
+  timeout.CancelAfter(TimeSpan.FromSeconds(timeoutSeconds));
+  try{await worker.WaitForExitAsync(timeout.Token);}
+  catch{if(!worker.HasExited)worker.Kill(true);throw new IOException(token.IsCancellationRequested?"Operación cancelada.":"El procesamiento se canceló o superó el tiempo límite.");}
+  finally{setWorker(null);}
+  var result=JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(folder,"result.json"))).RootElement.Clone();
+  worker.Dispose();
+  if(!result.GetProperty("ok").GetBoolean())throw new IOException(result.GetProperty("error").GetString());
+  return result;
+ }
+
  private void Portrait_Click(object sender,RoutedEventArgs e) {
   var body=new StackPanel{Margin=new Thickness(20)};var photo=new TextBox{IsReadOnly=true};var screenshot=new TextBox{IsReadOnly=true};var uid=new TextBox();var note=CopyText("Elegí una foto, prepará la vista previa y confirmá el ID antes de guardar. Todo se procesa en tu PC.");
   var preview=new Image{Height=280,Stretch=Stretch.Uniform};var detect=new CheckBox{Content="Detectar un único rostro automáticamente",IsChecked=true};var remove=new CheckBox{Content="Quitar fondo con el modelo local",IsChecked=false};
@@ -25,22 +61,95 @@ public partial class MainWindow {
   var window=ToolWindow("Preparar retrato",body);var work=Path.Combine(Path.GetTempPath(),"FMHub","portraits",Guid.NewGuid().ToString("N"));Directory.CreateDirectory(work);string? prepared=null;Process? worker=null;bool busy=false;
   void Invalidate(){prepared=null;save.IsEnabled=false;}
   void Busy(bool value){busy=value;choose.IsEnabled=chooseId.IsEnabled=prepare.IsEnabled=detect.IsEnabled=remove.IsEnabled=x.IsEnabled=y.IsEnabled=zoom.IsEnabled=!value;save.IsEnabled=!value&&prepared is not null;}
-  async Task<JsonElement> Job(object request){
-   var folder=Path.Combine(work,Guid.NewGuid().ToString("N"));Directory.CreateDirectory(folder);var job=Path.Combine(folder,"job.json");await File.WriteAllTextAsync(job,JsonSerializer.Serialize(request));
-   var exe=Path.Combine(AppContext.BaseDirectory,"analyzer","TouchlineBackend.exe");var start=new ProcessStartInfo(exe){UseShellExecute=false,CreateNoWindow=true};
-   if(!File.Exists(exe)){var root=FindSourceRoot();start.FileName=Path.Combine(root,".venv","Scripts","python.exe");start.ArgumentList.Add(Path.Combine(root,"app_desktop.py"));}
-   start.ArgumentList.Add("--graphics-job");start.ArgumentList.Add(job);worker=Process.Start(start)??throw new IOException("No se pudo iniciar el procesador de imágenes.");
-   using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(90));try{await worker.WaitForExitAsync(timeout.Token);}catch{if(!worker.HasExited)worker.Kill(true);throw new IOException("El procesamiento se canceló o superó 90 segundos.");}
-   var result=JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(folder,"result.json"))).RootElement.Clone();worker.Dispose();worker=null;if(!result.GetProperty("ok").GetBoolean())throw new IOException(result.GetProperty("error").GetString());return result;
-  }
   choose.Click+=(_,_)=>{var picker=new OpenFileDialog{Filter="Imágenes|*.png;*.jpg;*.jpeg;*.webp"};if(picker.ShowDialog(window)==true){photo.Text=picker.FileName;Invalidate();}};
   detect.Click+=(_,_)=>Invalidate();remove.Click+=(_,_)=>Invalidate();x.ValueChanged+=(_,_)=>Invalidate();y.ValueChanged+=(_,_)=>Invalidate();zoom.ValueChanged+=(_,_)=>Invalidate();
-  prepare.Click+=async(_,_)=>{if(busy)return;Invalidate();Busy(true);note.Text="Preparando retrato…";try{var r=await Job(new{action="preview",photo=photo.Text,detect=detect.IsChecked==true,remove_background=remove.IsChecked==true,x=x.Value,y=y.Value,zoom=zoom.Value});prepared=r.GetProperty("preview").GetString();preview.Source=ToolImage(prepared!);note.Text=r.GetProperty("message").GetString();}catch(Exception ex){note.Text=ex.Message;}finally{Busy(false);}};
-  chooseId.Click+=async(_,_)=>{var picker=new OpenFileDialog{Filter="Captura de ID|*.png;*.jpg;*.jpeg"};if(picker.ShowDialog(window)!=true)return;screenshot.Text=picker.FileName;Busy(true);try{var r=await Job(new{action="ocr",screenshot=screenshot.Text});candidates.ItemsSource=r.GetProperty("ids").EnumerateArray().Select(a=>a.GetProperty("id").GetString()).ToList();note.Text="Elegí una sugerencia y confirmá el ID en FM. OCR no identifica personas.";}catch(Exception ex){note.Text=ex.Message;}finally{Busy(false);}};
+  prepare.Click+=async(_,_)=>{if(busy)return;Invalidate();Busy(true);note.Text="Preparando retrato…";try{var r=await RunGraphicsJobAsync(work,new{action="preview",photo=photo.Text,detect=detect.IsChecked==true,remove_background=remove.IsChecked==true,x=x.Value,y=y.Value,zoom=zoom.Value},90,p=>worker=p);prepared=r.GetProperty("preview").GetString();preview.Source=ToolImage(prepared!);note.Text=r.GetProperty("message").GetString();}catch(Exception ex){note.Text=ex.Message;}finally{Busy(false);}};
+  chooseId.Click+=async(_,_)=>{var picker=new OpenFileDialog{Filter="Captura de ID|*.png;*.jpg;*.jpeg"};if(picker.ShowDialog(window)!=true)return;screenshot.Text=picker.FileName;Busy(true);try{var r=await RunGraphicsJobAsync(work,new{action="ocr",screenshot=screenshot.Text},90,p=>worker=p);candidates.ItemsSource=r.GetProperty("ids").EnumerateArray().Select(a=>a.GetProperty("id").GetString()).ToList();note.Text="Elegí una sugerencia y confirmá el ID en FM. OCR no identifica personas.";}catch(Exception ex){note.Text=ex.Message;}finally{Busy(false);}};
   candidates.SelectionChanged+=(_,_)=>{if(candidates.SelectedItem is string value)uid.Text=value;};
   save.Click+=async(_,_)=>{if(prepared is null||uid.Text.Length>12||!MappingEngine.IsValidId(uid.Text)){note.Text="Confirmá un ID numérico positivo antes de guardar.";return;}var picker=new OpenFolderDialog{Title="Elegí la carpeta que contendrá el nuevo pack"};if(picker.ShowDialog(window)!=true)return;Busy(true);try{var output=Path.Combine(picker.FolderName,"FMHub-retrato-"+uid.Text+"-"+Guid.NewGuid().ToString("N")[..8]);var row=new GraphicRow{FullPath=prepared,RelativePath=uid.Text+".png",ResourceId=uid.Text,Preset=Presets.ByKey("face")};await Task.Run(()=>PackMerge.Export(new([row],[],0,[]),output));note.Text="Retrato y config.xml guardados en "+output;}catch(Exception ex){note.Text=ex.Message;}finally{Busy(false);}};
   window.Closing+=(_,_)=>{if(worker is not null&&!worker.HasExited)worker.Kill(true);};window.Show();
  }
+
+ internal void BatchPortraits_Click(object sender,RoutedEventArgs e) {
+  var body=new StackPanel{Margin=new Thickness(20)};
+  var note=CopyText("Elegí hasta 100 fotos o una carpeta, procesá el lote localmente y confirmá cada ID antes de exportar un pack nuevo (512 × 512 PNG + config.xml). Tus archivos originales no se modifican.");
+  var detect=new CheckBox{Content="Detectar un único rostro automáticamente",IsChecked=true};
+  var fallback=new CheckBox{Content="Encuadre centrado si no se detecta un único rostro",IsChecked=true};
+  var remove=new CheckBox{Content="Quitar fondo con el modelo local",IsChecked=false};
+  var pickFiles=new Button{Content="Elegir fotos…",Margin=new Thickness(0,0,8,0)};
+  var pickFolder=new Button{Content="Elegir carpeta…"};
+  var sourceButtons=new WrapPanel{Margin=new Thickness(0,4,0,8)};sourceButtons.Children.Add(pickFiles);sourceButtons.Children.Add(pickFolder);
+  var process=new Button{Content="Procesar lote",IsEnabled=false,Margin=new Thickness(0,0,8,0)};
+  var cancel=new Button{Content="Cancelar operación",IsEnabled=false,Margin=new Thickness(0,0,8,0)};
+  var export=new Button{Content="Exportar pack de retratos…",IsEnabled=false};
+  var actionButtons=new WrapPanel{Margin=new Thickness(0,6,0,8)};actionButtons.Children.Add(process);actionButtons.Children.Add(cancel);actionButtons.Children.Add(export);
+  var grid=new DataGrid{AutoGenerateColumns=false,Height=240,CanUserAddRows=false,CanUserDeleteRows=false,HeadersVisibility=DataGridHeadersVisibility.Column,GridLinesVisibility=DataGridGridLinesVisibility.None,Background=(Brush)FindResource("TableBrush"),Foreground=(Brush)FindResource("TextBrush"),BorderBrush=(Brush)FindResource("BorderBrush"),EnableRowVirtualization=true,EnableColumnVirtualization=true};
+  grid.Columns.Add(new DataGridTextColumn{Header="Archivo",Binding=new System.Windows.Data.Binding("FileName"),IsReadOnly=true,Width=new DataGridLength(1.2,DataGridLengthUnitType.Star)});
+  grid.Columns.Add(new DataGridTextColumn{Header="Estado",Binding=new System.Windows.Data.Binding("Status"),IsReadOnly=true,Width=new DataGridLength(1.2,DataGridLengthUnitType.Star)});
+  grid.Columns.Add(new DataGridTextColumn{Header="ID confirmado",Binding=new System.Windows.Data.Binding("ResourceId"){Mode=System.Windows.Data.BindingMode.TwoWay,UpdateSourceTrigger=System.Windows.Data.UpdateSourceTrigger.PropertyChanged},Width=130});
+  grid.Columns.Add(new DataGridCheckBoxColumn{Header="Incluir",Binding=new System.Windows.Data.Binding("Included"){Mode=System.Windows.Data.BindingMode.TwoWay,UpdateSourceTrigger=System.Windows.Data.UpdateSourceTrigger.PropertyChanged},Width=70});
+  var preview=new Image{Height=200,Stretch=Stretch.Uniform,Margin=new Thickness(0,10,0,0)};
+  var previewInfo=CopyText("Seleccioná una fila procesada para revisar su vista previa.");
+  AutomationProperties.SetName(grid,"Lote de retratos");AutomationProperties.SetAutomationId(grid,"BatchPortraitsGrid");
+  AutomationProperties.SetName(preview,"Vista previa del retrato seleccionado");AutomationProperties.SetAutomationId(preview,"BatchPortraitPreview");
+  var title=CopyText("Preparar retratos en lote");title.FontSize=(double)FindResource("FontHeading");title.FontWeight=FontWeights.SemiBold;
+  body.Children.Add(title);body.Children.Add(note);body.Children.Add(sourceButtons);body.Children.Add(detect);body.Children.Add(fallback);body.Children.Add(remove);body.Children.Add(actionButtons);body.Children.Add(grid);body.Children.Add(preview);body.Children.Add(previewInfo);
+  var window=ToolWindow("Preparar retratos en lote",body);
+  var work=Path.Combine(Path.GetTempPath(),"FMHub","portraits-batch",Guid.NewGuid().ToString("N"));Directory.CreateDirectory(work);
+  List<BatchPortraitItem> items=[];Process? worker=null;CancellationTokenSource? cts=null;bool busy=false;bool processed=false;
+  void RefreshExportState(){export.IsEnabled=!busy&&processed&&items.Any(i=>i.Included&&!string.IsNullOrEmpty(i.PreviewPath));}
+  void Busy(bool value){busy=value;pickFiles.IsEnabled=pickFolder.IsEnabled=detect.IsEnabled=fallback.IsEnabled=remove.IsEnabled=grid.IsEnabled=!value;process.IsEnabled=!value&&items.Count>0;cancel.IsEnabled=value;RefreshExportState();}
+  void LoadPaths(IEnumerable<string> paths){
+   var exts=new HashSet<string>(StringComparer.OrdinalIgnoreCase){".png",".jpg",".jpeg",".webp"};
+   items=paths.Where(p=>File.Exists(p)&&exts.Contains(Path.GetExtension(p))).Distinct(StringComparer.OrdinalIgnoreCase).Take(100).Select(p=>new BatchPortraitItem{SourcePath=p}).ToList();
+   processed=false;preview.Source=null;grid.ItemsSource=items;
+   note.Text=items.Count>0?$"Se cargaron {items.Count} fotos (máximo 100). Pulsá Procesar lote.":"No se encontraron imágenes PNG/JPG/WEBP.";
+   previewInfo.Text="Seleccioná una fila procesada para revisar su vista previa.";
+   Busy(false);
+  }
+  _batchLoader=LoadPaths;
+  pickFiles.Click+=(_,_)=>{var picker=new OpenFileDialog{Filter="Imágenes|*.png;*.jpg;*.jpeg;*.webp",Multiselect=true};if(picker.ShowDialog(window)==true)LoadPaths(picker.FileNames);};
+  pickFolder.Click+=(_,_)=>{var picker=new OpenFolderDialog{Title="Elegí una carpeta con retratos"};if(picker.ShowDialog(window)==true)LoadPaths(Directory.EnumerateFiles(picker.FolderName).OrderBy(f=>f,StringComparer.OrdinalIgnoreCase));};
+  grid.SelectionChanged+=(_,_)=>{if(grid.SelectedItem is BatchPortraitItem item){if(!string.IsNullOrEmpty(item.PreviewPath)&&File.Exists(item.PreviewPath)){preview.Source=ToolImage(item.PreviewPath);previewInfo.Text=$"{item.FileName} · {item.Status}";}else{preview.Source=null;previewInfo.Text=string.IsNullOrEmpty(item.Error)?item.Status:item.Error;}}};
+  process.Click+=async(_,_)=>{
+   if(busy||items.Count==0)return;
+   cts=new();Busy(true);processed=false;preview.Source=null;note.Text=$"Procesando {items.Count} fotos…";
+   try {
+    var r=await RunGraphicsJobAsync(work,new{action="batch",photos=items.Select(i=>i.SourcePath).ToArray(),detect=detect.IsChecked==true,fallback_manual=fallback.IsChecked==true,remove_background=remove.IsChecked==true},300,p=>worker=p,cts.Token);
+    var parsed=r.GetProperty("items").EnumerateArray().ToList();
+    for(int i=0;i<Math.Min(items.Count,parsed.Count);i++){
+     var el=parsed[i];var item=items[i];
+     item.PreviewPath=el.GetProperty("preview").GetString()??"";
+     item.Error=el.GetProperty("error").GetString()??"";
+     if(string.IsNullOrEmpty(item.ResourceId))item.ResourceId=el.GetProperty("suggested_id").GetString()??"";
+     if(!string.IsNullOrEmpty(item.Error)){item.Status="Error: "+item.Error;item.Included=false;}
+     else{var okDet=el.GetProperty("detected").GetBoolean();var fb=el.GetProperty("fallback").GetBoolean();item.Status=okDet?"Rostro detectado":(fb?"Encuadre centrado":"Encuadre manual");item.Included=true;}
+    }
+    processed=true;grid.Items.Refresh();note.Text=r.GetProperty("message").GetString();
+   }catch(Exception ex){note.Text=ex.Message;}finally{cts?.Dispose();cts=null;Busy(false);}
+  };
+  cancel.Click+=(_,_)=>{cts?.Cancel();if(worker is not null&&!worker.HasExited)try{worker.Kill(true);}catch{}};
+  export.Click+=async(_,_)=>{
+   if(busy)return;
+   grid.CommitEdit(DataGridEditingUnit.Cell,true);grid.CommitEdit(DataGridEditingUnit.Row,true);
+   var selected=items.Where(i=>i.Included&&!string.IsNullOrEmpty(i.PreviewPath)).ToList();
+   if(selected.Count==0){note.Text="Incluí al menos un retrato procesado.";return;}
+   var invalid=selected.FirstOrDefault(i=>i.ResourceId.Length>12||!MappingEngine.IsValidId(i.ResourceId));
+   if(invalid is not null){note.Text=$"Confirmá un ID numérico positivo válido para {invalid.FileName}.";return;}
+   if(selected.Select(i=>i.ResourceId).Distinct(StringComparer.OrdinalIgnoreCase).Count()!=selected.Count){note.Text="Hay IDs repetidos en el lote. Cada retrato incluido necesita un ID único.";return;}
+   var picker=new OpenFolderDialog{Title="Elegí la carpeta que contendrá el nuevo pack de retratos"};if(picker.ShowDialog(window)!=true)return;
+   Busy(true);
+   try {
+    var output=Path.Combine(picker.FolderName,"FMHub-retratos-"+Guid.NewGuid().ToString("N")[..8]);
+    var rows=selected.Select(i=>new GraphicRow{FullPath=i.PreviewPath,RelativePath=i.ResourceId+".png",ResourceId=i.ResourceId,Preset=Presets.ByKey("face")}).ToList();
+    await Task.Run(()=>PackMerge.Export(new(rows,[],0,[]),output));
+    note.Text=$"Pack con {rows.Count} retratos y config.xml guardado en "+output;
+   }catch(Exception ex){note.Text=ex.Message;}finally{Busy(false);}
+  };
+  window.Closing+=(_,_)=>{_batchLoader=null;cts?.Cancel();if(worker is not null&&!worker.HasExited)try{worker.Kill(true);}catch{}};
+  window.Show();
+ }
+
  private static string FindSourceRoot(){var dir=new DirectoryInfo(AppContext.BaseDirectory);while(dir is not null){if(File.Exists(Path.Combine(dir.FullName,"app_desktop.py")))return dir.FullName;dir=dir.Parent;}throw new IOException("No se encontró el procesador de imágenes. Usá el instalador completo de FMHub.");}
  private void MergePacks_Click(object sender,RoutedEventArgs e) {
   var body=new StackPanel{Margin=new Thickness(20)};var first=new TextBox{IsReadOnly=true};var second=new TextBox{IsReadOnly=true};var note=CopyText("Compará dos packs y elegí qué imagen conservar en cada coincidencia. Se exporta una carpeta nueva; tus packs y el trabajo abierto se conservan.");var presetPicker=new ComboBox{ItemsSource=Presets.All,SelectedItem=_currentPreset};var scan=new Button{Content="Comparar packs"};var export=new Button{Content="Exportar pack combinado…",IsEnabled=false};var grid=new DataGrid{AutoGenerateColumns=false,Height=220,CanUserAddRows=false,CanUserDeleteRows=false,HeadersVisibility=DataGridHeadersVisibility.Column,GridLinesVisibility=DataGridGridLinesVisibility.None,Background=(Brush)FindResource("TableBrush"),Foreground=(Brush)FindResource("TextBrush"),BorderBrush=(Brush)FindResource("BorderBrush"),EnableRowVirtualization=true,EnableColumnVirtualization=true};

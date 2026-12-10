@@ -23,7 +23,7 @@ export function footballController({state,render,toast,download}) {
       const [performance,market]=await Promise.all([post('/api/performance',state.performanceFilters,data),post('/api/market/search',state.marketFilters,data)]);
       if(current(data)){state.performance=performance;state.marketResult=market;}
     }catch(e){if(current(data))state.footballError=e.message;}
-    if(current(data))render();
+    if(current(data)&&!['staff','live'].includes(state.view))render();
   }
   function capture(form) {
     if(!form)return;
@@ -34,7 +34,7 @@ export function footballController({state,render,toast,download}) {
         availability:Object.fromEntries([...fd].filter(([k])=>k.startsWith('availability:')).map(([k,v])=>[k.slice(13),v])),
         importance:Object.fromEntries([...fd].filter(([k])=>k.startsWith('importance:')).map(([k,v])=>[k.slice(11),v]))};
       for(const k of Object.keys(state.matchSettings))if(k.includes(':'))delete state.matchSettings[k];
-    } else if(form.id==='market-form')state.marketFilters={...obj,age_min:Number(obj.age_min),age_max:Number(obj.age_max),max_wage:obj.max_wage===''?'':Number(obj.max_wage),similar_uid:obj.similar_uid?Number(obj.similar_uid):''};
+    } else if(form.id==='market-form')state.marketFilters={...obj,age_min:Number(obj.age_min),age_max:Number(obj.age_max),max_wage:obj.max_wage===''?'':Number(obj.max_wage),max_value:obj.max_value===''?'':Number(obj.max_value),similar_uid:obj.similar_uid?Number(obj.similar_uid):''};
     else if(form.id==='performance-form')state.performanceFilters={...obj,limit:Number(obj.limit)};
     else if(form.id==='recruit-form')state.recruitSettings={...obj,budget:obj.budget===''?'':Number(obj.budget),wage_budget:obj.wage_budget===''?'':Number(obj.wage_budget),max_signings:Number(obj.max_signings),positions:fd.getAll('positions')};
   }

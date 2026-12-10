@@ -8,7 +8,7 @@ Los paquetes no se consideran binariamente reproducibles entre esos entornos.
 
 | Comprobación | Resultado |
 |---|---|
-| Python | 190 pruebas: importación, cachés, optimizadores, similitud, CSV, cuerpo técnico, captura aislada, modelos e imágenes |
+| Python | 193 pruebas: importación, cachés, optimizadores, similitud, CSV, cuerpo técnico, captura aislada, filtros en vivo, modelos e imágenes |
 | Frontend | 15 pruebas |
 | Playwright | 34 casos en escritorio y móvil; los seis casos de scouting se repitieron tras ajustar foco y filtros durante una captura |
 | Navegador extendido | 35 comprobaciones, cero errores |
@@ -16,7 +16,7 @@ Los paquetes no se consideran binariamente reproducibles entre esos entornos.
 | Controles WPF | 16 pruebas |
 | Caché de imágenes | 11 escenarios |
 | Rendimiento XML | 600.000 registros sintéticos |
-| Suite empaquetada | 9 comprobaciones de ambas secciones y de las nuevas ventanas de gráficos |
+| Suite empaquetada | 10 comprobaciones de ambas secciones y de las ventanas de gráficos (incluyendo retratos en lote) |
 | Worker gráfico empaquetado | 4 comprobaciones: transparencia y PNG, OCR de ID conocido, rostro no reconocido y preservación del original |
 | MSI | Extracción administrativa, versión 1.7.0.0 y coincidencia SHA-256 de sus 2465 archivos con el payload publicado |
 | Lector sin FM | El ejecutable extraído devuelve código 2 y un aviso de partida no cargada; no deja procesos activos |
@@ -59,8 +59,8 @@ ediciones de FM. Los renders compactos no acreditan todos los escalados de Windo
 
 ![Comparación nativa de packs](validation-1.7.0/merge-tool.png)
 
-MSI local verificado: 249.83 MiB.
+MSI local verificado: 249.17 MiB.
 
 ```text
-abdcfac4ad5ba5f97384ef1a87217733aca95d74bb63e6ffc77159c15975a42e  FMHub-Setup.msi
+5fea1f5129c47732d82ac9dc27d98698e530194d903355f40827feb023ec3012  FMHub-Setup.msi
 ```

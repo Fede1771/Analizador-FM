@@ -68,6 +68,7 @@ function progress() {
 function render({focusHeading=false}={}) {
   appearance.apply(state.data);
   const content=$('#content');
+  scout.capture(content.querySelector('#staff-import-form'));
   disposeWidgets();
   const active=document.activeElement;
   const focus=content.contains(active)&&active.id?{id:active.id,start:active.selectionStart,end:active.selectionEnd}:null;
@@ -156,7 +157,8 @@ async function persist() {
 async function refresh() {
   if(!state.data) return;
   const data=state.data, prefs=structuredClone(state.prefs), request=gate.begin(data.id);
-  state.busy=true;state.error='';state.analysis=null;state.simulation=null;render();
+  const syncView=()=>{if(['staff','live'].includes(state.view)){$('#content').setAttribute('aria-busy',String(state.busy));progress();}else render();};
+  state.busy=true;state.error='';state.analysis=null;state.simulation=null;syncView();
   const body={dataset_id:data.id,...prefs};
   try {
     const analysis=await api('/api/analyze',{method:'POST',body,signal:request.signal});
@@ -164,10 +166,10 @@ async function refresh() {
     if(prefs.formation!=='auto') simulation=await api('/api/simulate',{method:'POST',body:{...body,formation:prefs.formation},signal:request.signal});
     if(!request.current(state.data?.id)) return;
     state.analysis=analysis;state.simulation=simulation;state.prefs.style=analysis.style;
-    state.busy=false;state.overrideDraft={};render();await persist();
+    state.busy=false;state.overrideDraft={};syncView();await persist();
   } catch(error) {
     if(!request.current(state.data?.id)) return;
-    state.busy=false;state.error=error.message;render();
+    state.busy=false;state.error=error.message;syncView();
     if(state.view!=='tactics')toast(error.message,true);
     if(error.status===409) await loadDataset();
   }
@@ -209,6 +211,7 @@ async function loadDataset(provided) {
   } else {
     state.currentDraft.confirmed=false;
   }
+  render();
   await Promise.all([refresh(),planning.load(data),football.load(data),scout.load().catch(error=>toast(error.message,true))]);
   if(version===loadVersion&&state.view==='comparison')planning.enterComparison();
 }
@@ -272,6 +275,7 @@ function navigate(view) {
   }
   render({focusHeading:true});
   if(state.view==='comparison'&&state.data)planning.enterComparison();
+  if(state.view==='live')scout.loadPresets();
 }
 
 function closeMenu({focusButton=false}={}) {
@@ -298,7 +302,7 @@ async function auditCurrent() {
   if(!state.data)return;
   const version=state.currentVersion, id=state.data.id;
   const request=currentAuditGate.begin(id);
-  state.currentBusy=true;state.currentError='';render();
+  state.currentBusy=true;state.currentError='';if(!['staff','live'].includes(state.view))render();
   try {
     const result=await api('/api/current-tactic',{method:'POST',signal:request.signal,body:{...state.currentDraft,dataset_id:id}});
     if(request.current(state.data?.id)&&version===state.currentVersion)state.currentResult=result;
@@ -306,7 +310,7 @@ async function auditCurrent() {
     if(request.current(state.data?.id)&&version===state.currentVersion)state.currentError=error.message;
   } finally {
     if(request.current(state.data?.id)) {
-      state.currentBusy=false;render();
+      state.currentBusy=false;if(!['staff','live'].includes(state.view))render();
       if(state.currentResult&&state.view==='current'){const result=$('#current-result');result?.scrollIntoView({block:'start'});result?.querySelector('h2')?.focus({preventScroll:true});}
     }
   }
@@ -560,7 +564,7 @@ document.addEventListener('change',event=>{
 
 document.addEventListener('submit',event=>{
   if(event.target.id==='club-theme-form'){event.preventDefault();appearance.save(event.target);return;}
-  if(['staff-form','staff-import-form','live-start-form','live-search-form'].includes(event.target.id)){event.preventDefault();scout.submit(event.target).catch(error=>toast(error.message,true));return;}
+  if(['staff-form','staff-import-form','live-start-form','live-search-form','live-preset-form'].includes(event.target.id)){event.preventDefault();scout.submit(event.target).catch(error=>toast(error.message,true));return;}
   if(['match-form','performance-form','market-form','recruit-form','intervention-form','market-preset-form'].includes(event.target.id)){event.preventDefault();football.submit(event.target).catch(error=>toast(error.message,true));return;}
   if(['scenario-form','scenario-rename-form'].includes(event.target.id)){event.preventDefault();planning.submit(event.target).catch(error=>toast(error.message,true));return;}
   if(!['groups-form','sync-form','retention-form'].includes(event.target.id))return;
